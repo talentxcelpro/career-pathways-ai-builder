@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Environment variables
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -90,3 +95,12 @@ supabase/.temp/
 claude-seo/
 *.db-shm
 *.db-wal
+
+backups/
+
+.planning/
+
+.wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*

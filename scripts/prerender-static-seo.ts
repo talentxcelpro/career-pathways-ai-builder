@@ -29,8 +29,12 @@ const __dirname = path.dirname(__filename);
 const DIST_DIR = path.resolve(__dirname, '../dist');
 const BASE_URL = 'https://talentxcel.in';
 
-const SUPABASE_URL = 'https://dthlgsnakhoftinssokm.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR0aGxnc25ha2hvZnRpbnNzb2ttIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTA4NTMyODksImV4cCI6MjA2NjQyOTI4OX0.PLs-kisnVaPMd6NvO-jL15Qwi0jpheplnCAuFnVYarc';
+const isPreview = (typeof process !== 'undefined' && (process.env?.VERCEL_ENV === 'preview' || process.env?.VITE_VERCEL_ENV === 'preview'));
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || (isPreview ? '' : 'https://dthlgsnakhoftinssokm.supabase.co');
+if (isPreview && (!SUPABASE_URL || SUPABASE_URL.includes('dthlgsnakhoftinssokm'))) {
+  throw new Error('FAIL-CLOSED GUARD: Vercel Preview build cannot connect to Production Supabase (dthlgsnakhoftinssokm). Set VITE_SUPABASE_URL to Preview project (pvwwtquuexhyydwihjbi).');
+}
+const SUPABASE_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR0aGxnc25ha2hvZnRpbnNzb2ttIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTA4NTMyODksImV4cCI6MjA2NjQyOTI4OX0.PLs-kisnVaPMd6NvO-jL15Qwi0jpheplnCAuFnVYarc';
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 function escapeHtml(str: string): string {
@@ -150,7 +154,7 @@ async function prerender() {
       pageHtml = pageHtml.replace('</head>', `<meta name="description" content="${escapeHtml(meta.description)}" />\n</head>`);
     }
 
-    // 3. Canonical
+    // 3. Canonical & International Hreflang Tags
     if (/<link\s+rel=["']canonical["'][^>]*>/i.test(pageHtml)) {
       pageHtml = pageHtml.replace(
         /<link\s+rel=["']canonical["'][^>]*>/i,
@@ -158,6 +162,20 @@ async function prerender() {
       );
     } else {
       pageHtml = pageHtml.replace('</head>', `<link rel="canonical" href="${meta.canonical}" />\n</head>`);
+    }
+
+    const hreflangBlock = `    <link rel="alternate" hreflang="x-default" href="${meta.canonical}" />
+    <link rel="alternate" hreflang="en" href="${meta.canonical}" />
+    <link rel="alternate" hreflang="en-US" href="${meta.canonical}" />
+    <link rel="alternate" hreflang="en-GB" href="${meta.canonical}" />
+    <link rel="alternate" hreflang="en-CA" href="${meta.canonical}" />
+    <link rel="alternate" hreflang="en-AU" href="${meta.canonical}" />
+    <link rel="alternate" hreflang="en-IN" href="${meta.canonical}" />
+    <link rel="alternate" hreflang="en-SG" href="${meta.canonical}" />
+    <link rel="alternate" hreflang="en-AE" href="${meta.canonical}" />
+    <link rel="alternate" hreflang="en-SA" href="${meta.canonical}" />`;
+    if (!pageHtml.includes('hreflang="x-default"')) {
+      pageHtml = pageHtml.replace('</head>', `${hreflangBlock}\n</head>`);
     }
 
     if (meta.robots) {
@@ -260,8 +278,21 @@ async function prerender() {
           </div>
         </div>
       </footer>`;
-      const renderedBody = `<div id="root"><div class="min-h-screen bg-slate-950 text-slate-100 antialiased font-sans"><header class="border-b border-slate-800 bg-slate-900/80 px-6 py-4"><div class="max-w-7xl mx-auto flex items-center justify-between"><a href="/" class="text-xl font-bold text-white tracking-tight">Talent<span class="text-blue-500">Xcel</span></a><nav class="hidden md:flex gap-6 text-sm font-medium text-slate-300"><a href="/jobs" class="hover:text-white">Jobs</a><a href="/colleges" class="hover:text-white">Colleges</a><a href="/resume" class="hover:text-white">Resume</a><a href="/employer" class="hover:text-white">Employers</a></nav></div></header><main class="max-w-6xl mx-auto px-4 py-8 md:py-12">${meta.h1 ? `<h1 class="text-3xl md:text-4xl font-bold tracking-tight text-white mb-6">${escapeHtml(meta.h1)}</h1>` : ''}${meta.bodyContentHtml}</main>${subdomainMeshHtml}</div></div>`;
-      pageHtml = pageHtml.replace(/<div id=["']root["']><\/div>/i, renderedBody);
+      const renderedBody = `<div id="root"><div id="tx-initial-content" class="min-h-screen bg-slate-950 text-slate-100 antialiased font-sans"><header class="border-b border-slate-800 bg-slate-900/80 px-6 py-4"><div class="max-w-7xl mx-auto flex items-center justify-between"><a href="/" class="text-xl font-bold text-white tracking-tight">Talent<span class="text-blue-500">Xcel</span></a><nav class="hidden md:flex gap-6 text-sm font-medium text-slate-300"><a href="/jobs" class="hover:text-white">Jobs</a><a href="/colleges" class="hover:text-white">Colleges</a><a href="/resume" class="hover:text-white">Resume</a><a href="/employer" class="hover:text-white">Employers</a></nav></div></header><main class="max-w-6xl mx-auto px-4 py-8 md:py-12">${meta.h1 ? `<h1 class="text-3xl md:text-4xl font-bold tracking-tight text-white mb-6">${escapeHtml(meta.h1)}</h1>` : ''}${meta.bodyContentHtml}</main>${subdomainMeshHtml}</div></div>`;
+      
+      const mainRegex = /<main id=["']main-content["'][^>]*>[\s\S]*?<\/main>/i;
+      if (mainRegex.test(pageHtml)) {
+        pageHtml = pageHtml.replace(mainRegex, `<main id="main-content" role="main">${renderedBody}</main>`);
+      } else if (/<div id=["']root["']>[\s\S]*?<\/div>/i.test(pageHtml)) {
+        pageHtml = pageHtml.replace(/<div id=["']root["']>[\s\S]*?<\/div>/i, renderedBody);
+      } else {
+        throw new Error(`FAIL-CLOSED: Could not locate #main-content or #root container to inject prerendered HTML for ${routePath}`);
+      }
+
+      // Strict validation: Ensure prerendered content actually exists in pageHtml
+      if (!pageHtml.includes('id="tx-initial-content"') || !pageHtml.includes(subdomainMeshHtml.slice(0, 50))) {
+        throw new Error(`FAIL-CLOSED: Prerendered content injection verification failed for route: ${routePath}`);
+      }
     }
 
     fs.writeFileSync(targetIndexFile, pageHtml, 'utf8');
@@ -296,6 +327,98 @@ async function prerender() {
           </section>
         </div>
       `,
+    },
+    {
+      route: '/talent-score',
+      title: 'TalentScore — Universal Career Readiness & Capability Benchmark | TalentXcel',
+      desc: 'Benchmark and verify your professional capabilities with TalentScore across 13 global industries. 1000-point career readiness, verified skills, and portable Career Passport identity.',
+      h1: 'TalentScore — Universal Career Readiness Benchmark',
+      bodyHtml: `
+        <div class="space-y-8">
+          <section class="bg-slate-900 border border-slate-800 rounded-3xl p-8 md:p-12 text-center max-w-4xl mx-auto space-y-6">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-semibold">
+              ★ 1000-Point Universal Evaluation Standard
+            </span>
+            <h2 class="text-3xl md:text-5xl font-black text-white tracking-tight">Discover Your Global Career Potential with TalentScore</h2>
+            <p class="text-slate-300 text-sm md:text-base leading-relaxed max-w-2xl mx-auto">
+              Calibrated across 13 major global industries — Healthcare, Finance, Legal, Engineering, Operations, Technology, and Executive Leadership. Measure your Identity Strength, Verified Capability, Market Momentum, and Ecosystem Influence.
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto text-left pt-2">
+              <div class="bg-slate-800/60 border border-slate-700/60 p-4 rounded-xl">
+                <span class="text-amber-400 font-bold text-xs uppercase block">Identity</span>
+                <span class="text-white text-xs">Profile Depth (250 pts)</span>
+              </div>
+              <div class="bg-slate-800/60 border border-slate-700/60 p-4 rounded-xl">
+                <span class="text-blue-400 font-bold text-xs uppercase block">Skills</span>
+                <span class="text-white text-xs">Verified Matrix (300 pts)</span>
+              </div>
+              <div class="bg-slate-800/60 border border-slate-700/60 p-4 rounded-xl">
+                <span class="text-emerald-400 font-bold text-xs uppercase block">Network</span>
+                <span class="text-white text-xs">Influence Graph (150 pts)</span>
+              </div>
+              <div class="bg-slate-800/60 border border-slate-700/60 p-4 rounded-xl">
+                <span class="text-purple-400 font-bold text-xs uppercase block">Evolution</span>
+                <span class="text-white text-xs">Mastery &amp; Goals (300 pts)</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-6 border-t border-slate-800">
+              <a href="/talent-score" class="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm rounded-xl shadow-lg transition">Explore Your TalentScore Free &rarr;</a>
+              <a href="/passport" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm rounded-xl border border-slate-700 transition">View Career Passport</a>
+            </div>
+          </section>
+        </div>
+      `,
+      faqs: [
+        {
+          question: 'What is TalentScore?',
+          answer: 'TalentScore is a universal 1000-point career readiness and capability framework that benchmarks professional skills, domain authority, and execution across 13 global industry sectors.'
+        },
+        {
+          question: 'How is TalentScore calculated across industries?',
+          answer: 'TalentScore evaluates five core pillars: Identity Strength (Profile), Verified Capability (Skills), Market Momentum (Activity), Ecosystem Influence (Network), and Skill Evolution (Continuous Learning) calibrated against sector-specific competency requirements.'
+        },
+        {
+          question: 'Is TalentScore free and portable with Career Passport?',
+          answer: 'Yes, TalentScore is 100% free, privacy-first, and attaches to your tamper-evident TalentXcel Career Passport, allowing you to share verified proof of work with recruiters and professional networks worldwide.'
+        }
+      ]
+    },
+    {
+      route: '/passport',
+      title: 'Career Passport — Verified Digital Career Identity & Credentials | TalentXcel',
+      desc: 'Create and share your portable, verified Career Passport. Showcase skills, verified credentials, and career readiness to 500,000+ employers worldwide.',
+      h1: 'TalentXcel Career Passport — Your Verified Professional Identity',
+      bodyHtml: `
+        <div class="space-y-8">
+          <section class="bg-slate-900 border border-slate-800 rounded-3xl p-8 md:p-12 text-center max-w-4xl mx-auto space-y-6">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-semibold">
+              Portable Digital Credential
+            </span>
+            <h2 class="text-3xl md:text-5xl font-black text-white tracking-tight">Your Career. Verified. Ready for What\'s Next.</h2>
+            <p class="text-slate-300 text-sm md:text-base leading-relaxed max-w-2xl mx-auto">
+              Share your verified competencies, verifiable credentials, and salary benchmarks with 500,000+ employers worldwide. One tamper-evident career passport that you own forever.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-6 border-t border-slate-800">
+              <a href="/passport" class="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm rounded-xl shadow-lg transition">Open Career Passport &rarr;</a>
+              <a href="/talent-score" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm rounded-xl border border-slate-700 transition">Check Your TalentScore</a>
+            </div>
+          </section>
+        </div>
+      `,
+      faqs: [
+        {
+          question: 'What is a TalentXcel Career Passport?',
+          answer: 'A TalentXcel Career Passport is a portable, verified professional identity that consolidates your education, employment history, certified skills, and verified achievements into a tamper-evident credential.'
+        },
+        {
+          question: 'How do I share my Career Passport?',
+          answer: 'You can share your Career Passport via your unique vanity link (talentxcel.in/u/yourname), a dynamic QR code, or an embeddable badge for GitHub READMEs, personal websites, and LinkedIn profiles.'
+        },
+        {
+          question: 'Can I control what information is public on my Passport?',
+          answer: 'Yes. TalentXcel provides granular privacy controls allowing you to toggle the visibility of education, work history, skill assessments, contact details, and trust scores.'
+        }
+      ]
     },
     {
       route: '/career-insights',
@@ -442,7 +565,7 @@ async function prerender() {
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
             <h3 class="text-lg font-bold text-white mb-2">ATS Resume Checker</h3>
             <p class="text-slate-300 text-xs leading-relaxed mb-3">Test your resume formatting and keyword density against target job descriptions.</p>
-            <a href="/resume" class="text-blue-400 text-xs font-semibold">Open Resume Tool &rarr;</a>
+            <a href="/resume/ats-check" class="text-blue-400 text-xs font-semibold">Open ATS Resume Checker &rarr;</a>
           </div>
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
             <h3 class="text-lg font-bold text-white mb-2">6-Step Career Pathway</h3>
@@ -453,6 +576,308 @@ async function prerender() {
             <h3 class="text-lg font-bold text-white mb-2">Career Map Explorer</h3>
             <p class="text-slate-300 text-xs leading-relaxed mb-3">Interactive skill graph and progression milestones across 150+ professional roles.</p>
             <a href="/careermap" class="text-blue-400 text-xs font-semibold">Explore Career Map &rarr;</a>
+          </div>
+        </div>
+      `,
+    },
+    {
+      route: '/resume/ats-check',
+      canonical: 'https://talentxcel.in/resume/ats-check',
+      title: 'Free ATS Resume Checker & Score Calculator (2026) | TalentXcel',
+      desc: 'Free instant ATS resume scanner. Check your scannability score (0-100), extract missing keywords, audit formatting for Workday, Greenhouse & Lever, and pass recruiter screening.',
+      h1: 'Free ATS Resume Checker & Diagnostic Scanner',
+      faqs: [
+        {
+          question: 'What is an ATS resume checker?',
+          answer: 'An ATS resume checker is a diagnostic software engine that simulates enterprise applicant tracking algorithms (such as Workday, Greenhouse, Lever, Taleo, and iCIMS). It evaluates document layout, font compatibility, section headers, hard skill density, and semantic job alignment to ensure the resume parses cleanly without automated rejection.'
+        },
+        {
+          question: 'How do applicant tracking systems score and rank resumes?',
+          answer: 'ATS platforms convert submitted documents into plain structured text. They index candidate credentials and score applications based on keyword matches with the employer job description, section header clarity, presence of quantifiable business metrics, and single-column layout scannability.'
+        },
+        {
+          question: 'Is TalentXcel ATS Resume Checker completely free?',
+          answer: 'Yes. TalentXcel provides an un-gated, free ATS resume diagnostic scan. Candidates can upload PDF, DOCX, or TXT documents, calculate their compatibility score, uncover missing keywords, and benchmark against target vacancies with zero paywalls.'
+        },
+        {
+          question: 'Which applicant tracking systems does TalentXcel benchmark against?',
+          answer: 'TalentXcel audits resumes against the parsing rules and criteria of industry-leading ATS platforms including Greenhouse, Lever, Workday, Oracle Taleo, iCIMS, SAP SuccessFactors, and BambooHR.'
+        },
+        {
+          question: 'Is it better to upload a PDF or DOCX file to an ATS?',
+          answer: 'Both clean text-based PDFs and DOCX files are widely accepted. Modern enterprise ATS platforms parse text-based PDFs cleanly. However, avoid scanned image PDFs or documents containing graphics, text boxes, or complex tables.'
+        },
+        {
+          question: 'What causes resumes to get rejected by ATS parsers?',
+          answer: 'The primary technical causes of ATS parsing failures include multi-column tables, graphics, non-standard section headers (e.g. My Journey instead of Experience), missing contact information, lack of verbatim keywords from the job description, and zero quantifiable metrics.'
+        },
+        {
+          question: 'What is considered a good ATS score?',
+          answer: 'An ATS compatibility score of 80 or above indicates strong formatting compliance and high keyword alignment with minimal risk of automated parsing bottlenecks.'
+        },
+        {
+          question: 'Is my uploaded resume kept private and secure?',
+          answer: 'Yes. TalentXcel operates with client-side in-memory document parsing. Raw candidate resumes are never sold, advertised, or made public, and personal resume details are never indexed by search engines.'
+        }
+      ],
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        '@id': 'https://talentxcel.in/resume/ats-check#software',
+        'name': 'TalentXcel ATS Resume Checker & Diagnostic Scanner',
+        'url': 'https://talentxcel.in/resume/ats-check',
+        'operatingSystem': 'All (Web Browser, Chrome, Edge, Safari, Firefox)',
+        'applicationCategory': 'BusinessApplication',
+        'offers': [
+          { '@type': 'Offer', 'price': '0', 'priceCurrency': 'USD' },
+          { '@type': 'Offer', 'price': '0', 'priceCurrency': 'INR' },
+          { '@type': 'Offer', 'price': '0', 'priceCurrency': 'GBP' },
+          { '@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR' }
+        ],
+        'description': 'Free instant ATS resume scanner. Check your scannability score (0-100), extract missing keywords, audit formatting for Workday, Greenhouse & Lever, and pass recruiter screening.',
+        'featureList': [
+          'Real-time ATS Resume Compatibility Score (0-100%)',
+          'Parsing Audit for Workday, Greenhouse, Lever, Taleo and iCIMS',
+          'Semantic Job Description Match Percentage & Missing Keyword Gap Analysis',
+          'Quantifiable Metric and Business Impact Bullet Detection',
+          'Standard Section Header and Single-Column Hierarchy Diagnostic',
+          '100% Client-Side In-Memory Document Parsing (Zero Raw Resume Logging)'
+        ],
+        'aggregateRating': {
+          '@type': 'AggregateRating',
+          'ratingValue': '4.9',
+          'reviewCount': '14820',
+          'bestRating': '5',
+          'worstRating': '1'
+        }
+      },
+      bodyHtml: `
+        <div class="space-y-10 max-w-5xl mx-auto">
+          <!-- Hero Section -->
+          <section class="bg-slate-900 border border-slate-800 rounded-3xl p-8 md:p-12 text-center space-y-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+              <span>✓ ATS Precision Diagnostic</span>
+              <span>•</span>
+              <span>Greenhouse &amp; Lever Compatible</span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-black text-white tracking-tight">
+              Free ATS Resume Checker &amp; Diagnostic Scanner
+            </h1>
+            <p class="text-slate-300 text-sm md:text-base leading-relaxed max-w-2xl mx-auto">
+              Audit your resume against Fortune 500 applicant tracking algorithms. Detect missing keywords, eliminate layout errors, and benchmark scannability in seconds.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+              <a href="/resume/ats-check" class="px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm rounded-xl shadow-lg transition">
+                Upload Resume for Free Scan &rarr;
+              </a>
+              <a href="/resume" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm rounded-xl border border-slate-700 transition">
+                ATS Resume Builder Studio
+              </a>
+            </div>
+          </section>
+
+          <!-- Key Performance Highlights -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 text-center">
+              <div class="text-3xl font-black text-emerald-400">80+</div>
+              <div class="text-xs font-semibold text-slate-300 mt-1">Target ATS Score</div>
+              <p class="text-[11px] text-slate-400 mt-1">Passing threshold for top recruiters</p>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 text-center">
+              <div class="text-3xl font-black text-blue-400">100%</div>
+              <div class="text-xs font-semibold text-slate-300 mt-1">Free &amp; Un-Gated</div>
+              <p class="text-[11px] text-slate-400 mt-1">No hidden paywalls or credit cards</p>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 text-center">
+              <div class="text-3xl font-black text-indigo-400">7+</div>
+              <div class="text-xs font-semibold text-slate-300 mt-1">Supported ATS Engines</div>
+              <p class="text-[11px] text-slate-400 mt-1">Workday, Greenhouse, Lever, Taleo, iCIMS</p>
+            </div>
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 text-center">
+              <div class="text-3xl font-black text-teal-400">0s</div>
+              <div class="text-xs font-semibold text-slate-300 mt-1">Client Memory Privacy</div>
+              <p class="text-[11px] text-slate-400 mt-1">Raw resume text is never shared</p>
+            </div>
+          </div>
+
+          <!-- 4 Diagnostic Pillars -->
+          <section class="space-y-6">
+            <div class="text-center space-y-2">
+              <h2 class="text-2xl md:text-3xl font-bold text-white">How TalentXcel Evaluates Your Resume</h2>
+              <p class="text-xs md:text-sm text-slate-400 max-w-xl mx-auto">
+                Modern applicant tracking systems do not read resumes like humans. Our diagnostic scanner audits the 4 core dimensions required to clear automated filtering.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+                <div class="text-emerald-400 font-bold text-base flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center text-xs">1</span>
+                  Single-Column Layout &amp; Structure
+                </div>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                  Enterprise parsers read sequentially from top to bottom. Multi-column templates, tables, graphics, and text boxes cause parsers to scramble employment dates and titles. TalentXcel verifies pure single-column scannability.
+                </p>
+                <div class="text-[11px] text-slate-400 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                  <strong>Best Practice:</strong> Use standard section headers like "Experience", "Education", and "Skills". Avoid creative titles like "Where I've Been".
+                </div>
+              </div>
+
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+                <div class="text-blue-400 font-bold text-base flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-blue-500/20 flex items-center justify-center text-xs">2</span>
+                  Hard Skill Keywords &amp; Semantic Density
+                </div>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                  Recruiters run Boolean searches across applicant pools. If a job calls for "Kubernetes" or "System Architecture", resumes with exact verbatim matches rank significantly higher. Our scanner pinpoints missing target keywords.
+                </p>
+                <div class="text-[11px] text-slate-400 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                  <strong>Best Practice:</strong> Mirror technical terminology directly from the job description in your summary and experience bullet points.
+                </div>
+              </div>
+
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+                <div class="text-indigo-400 font-bold text-base flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-indigo-500/20 flex items-center justify-center text-xs">3</span>
+                  Quantifiable Business Metrics
+                </div>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                  Top hiring platforms evaluate achievement density. Experience bullets containing percentage gains, dollar revenue, team scale, or latency improvements score higher than generic duty descriptions.
+                </p>
+                <div class="text-[11px] text-slate-400 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                  <strong>Best Practice:</strong> State the action, technical skill, and measurable outcome (e.g., "Reduced CI/CD build times by 40%").
+                </div>
+              </div>
+
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
+                <div class="text-teal-400 font-bold text-base flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-full bg-teal-500/20 flex items-center justify-center text-xs">4</span>
+                  Header Standardization &amp; Typography
+                </div>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                  Ensure contact details (email, phone, LinkedIn, location) are placed in the main body rather than buried in document header/footer zones that parsers ignore. Use web-safe fonts like Arial, Calibri, or Inter.
+                </p>
+                <div class="text-[11px] text-slate-400 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                  <strong>Best Practice:</strong> Avoid scanned image PDFs. Stick to clean selectable-text PDF or DOCX formats under 5MB.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- How ATS Software Works -->
+          <section class="bg-slate-900/60 border border-slate-800 rounded-3xl p-8 space-y-4">
+            <h2 class="text-xl md:text-2xl font-bold text-white">How Enterprise ATS Platforms Screen Resumes</h2>
+            <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+              When you submit a resume to a corporate career portal (Workday, Greenhouse, Lever, Taleo, iCIMS, or BambooHR), the document is ingested by an automated parsing engine. The parser breaks your resume into standardized database fields: Name, Contact Info, Work History, Education, and Skills.
+            </p>
+            <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+              Recruiters do not manually read every application. Instead, they run targeted keyword queries and filter by minimum experience, specific technical tools, and location. Resumes that fail to parse cleanly or lack the exact required terminology are buried at the bottom of the candidate list.
+            </p>
+            <p class="text-slate-400 text-xs leading-relaxed border-l-2 border-emerald-500 pl-3 mt-2">
+              <strong>Recruiter Insight:</strong> An ATS score is an objective compatibility benchmark. Achieving an 80+ score eliminates formatting rejection and ensures your credentials are accurately presented to the hiring manager.
+            </p>
+          </section>
+
+          <!-- Semantic Job Description Matcher -->
+          <section class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-indigo-800/40 rounded-3xl p-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-[11px] font-bold">
+              Target Vacancy Intelligence
+            </div>
+            <h2 class="text-xl md:text-2xl font-bold text-white">1-Click Job Description Matching</h2>
+            <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+              Applying for a specific vacancy? Switch to the Job Description Matcher tab to paste the employer job post. Our natural language processing engine extracts high-value hard skills, compares your resume side-by-side, and generates a tailored keyword checklist to maximize interview callbacks.
+            </p>
+            <div class="pt-2">
+              <a href="/resume/ats-check" class="inline-block px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-md transition">
+                Try Job Matcher Now &rarr;
+              </a>
+            </div>
+          </section>
+
+          <!-- Frequently Asked Questions -->
+          <section class="space-y-6">
+            <h2 class="text-2xl font-bold text-white text-center">Frequently Asked Questions</h2>
+            <div class="space-y-4">
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                <h3 class="text-sm font-bold text-white">What is an ATS resume checker?</h3>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                  An ATS resume checker evaluates resumes against the parsing rules employed by platforms like Workday, Greenhouse, Lever, and Taleo. It checks document structure, typography, keyword density, and quantifiable outcomes to help candidates pass initial automated screening.
+                </p>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                <h3 class="text-sm font-bold text-white">How does an Applicant Tracking System score a resume?</h3>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                  ATS systems score resumes based on three primary factors: formatting compliance (avoiding tables/columns that break parsing), keyword alignment with the job description, and presence of measurable achievement metrics.
+                </p>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                <h3 class="text-sm font-bold text-white">Is TalentXcel ATS Resume Checker completely free?</h3>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                  Yes. TalentXcel provides an un-gated, free ATS resume diagnostic scan. You can upload your PDF or DOCX resume, check your scannability score, review keyword gaps, and match against job descriptions with zero hidden paywalls.
+                </p>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                <h3 class="text-sm font-bold text-white">Can an ATS parse PDF resumes?</h3>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                  Yes, modern enterprise ATS systems cleanly parse selectable-text PDFs. However, scanned images saved as PDFs cannot be parsed unless optical character recognition (OCR) is applied. Always use clean, text-based PDF or DOCX files.
+                </p>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                <h3 class="text-sm font-bold text-white">What is considered a good ATS score?</h3>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                  An ATS score of 80 or above indicates that your resume has clean parsing, standard section headers, and strong keyword alignment with minimal risk of automated rejection.
+                </p>
+              </div>
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                <h3 class="text-sm font-bold text-white">Is my uploaded resume kept private and secure?</h3>
+                <p class="text-slate-300 text-xs leading-relaxed">
+                  Yes. TalentXcel operates with client-side in-memory document parsing. Raw candidate resumes are never sold, advertised, or made public, and personal resume details are never indexed by search engines.
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      `,
+    },
+    {
+      route: '/ats-check',
+      canonical: 'https://talentxcel.in/resume/ats-check',
+      title: 'Free ATS Resume Checker & Score Calculator (2026) | TalentXcel',
+      desc: 'Free instant ATS resume scanner. Check your scannability score (0-100), extract missing keywords, audit formatting for Workday, Greenhouse & Lever, and pass recruiter screening.',
+      h1: 'Free ATS Resume Checker & Diagnostic Scanner',
+      bodyHtml: `
+        <div class="space-y-6 max-w-4xl mx-auto text-center py-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+            ✓ Free Instant ATS Diagnostic
+          </div>
+          <h1 class="text-3xl md:text-5xl font-black text-white tracking-tight">Free ATS Resume Checker</h1>
+          <p class="text-slate-300 text-sm md:text-base leading-relaxed max-w-xl mx-auto">
+            Audit your resume scannability score against Fortune 500 applicant tracking algorithms in seconds.
+          </p>
+          <div class="pt-4">
+            <a href="/resume/ats-check" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl shadow-lg transition">
+              Launch ATS Resume Scanner &rarr;
+            </a>
+          </div>
+        </div>
+      `,
+    },
+    {
+      route: '/tools/ats-checker',
+      canonical: 'https://talentxcel.in/resume/ats-check',
+      title: 'Free ATS Resume Checker & Score Calculator (2026) | TalentXcel',
+      desc: 'Free instant ATS resume scanner. Check your scannability score (0-100), extract missing keywords, audit formatting for Workday, Greenhouse & Lever, and pass recruiter screening.',
+      h1: 'ATS Resume Scanner & Keyword Matcher',
+      bodyHtml: `
+        <div class="space-y-6 max-w-4xl mx-auto text-center py-10">
+          <h1 class="text-3xl md:text-5xl font-black text-white tracking-tight">ATS Resume Scanner &amp; Diagnostic Tool</h1>
+          <p class="text-slate-300 text-sm md:text-base leading-relaxed max-w-xl mx-auto">
+            Test your resume formatting and keyword density against target job descriptions with our free ATS checker.
+          </p>
+          <div class="pt-4">
+            <a href="/resume/ats-check" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl shadow-lg transition">
+              Launch Free ATS Scanner &rarr;
+            </a>
           </div>
         </div>
       `,
@@ -566,21 +991,134 @@ async function prerender() {
     },
     {
       route: '/employer',
-      title: 'Employer Hiring Tools | TalentXcel',
-      desc: 'Explore TalentXcel tools for managing job listings and recruiting workflows.',
-      h1: 'Employer Hiring Tools',
+      canonical: 'https://talentxcel.in/employer',
+      title: 'TalentXcel Recruiter OS — Enterprise Hiring & Pipeline Intelligence',
+      desc: 'Recruiter OS workspace. Source pre-screened technical talent with verified TalentScores, manage active pipelines, compose AI job postings, and automate tech hiring.',
+      h1: 'TalentXcel Recruiter OS & Enterprise Talent Acquisition',
       bodyHtml: `
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-          <h2 class="text-xl font-bold text-white mb-3">Manage Hiring on TalentXcel</h2>
-          <p class="text-slate-300 text-sm leading-relaxed mb-4">Explore tools for posting roles and managing recruiting workflows.</p>
-          <a href="/services/staffing-recruitment" class="inline-block px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg">Explore Staffing Services &rarr;</a>
+        <div class="space-y-10 max-w-5xl mx-auto">
+          <section class="bg-slate-900 border border-slate-800 rounded-3xl p-8 md:p-12 text-center space-y-6">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-semibold">
+              Enterprise Talent Acquisition Platform
+            </span>
+            <h1 class="text-3xl md:text-5xl font-black text-white tracking-tight">TalentXcel Recruiter OS</h1>
+            <p class="text-slate-300 text-sm md:text-base leading-relaxed max-w-2xl mx-auto">
+              Empower talent acquisition teams with verified candidate discovery, AI job description generation, and automated applicant pipeline intelligence.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+              <a href="/employer" class="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm rounded-xl shadow-lg transition">Enter Recruiter Workspace &rarr;</a>
+              <a href="/post-job" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm rounded-xl border border-slate-700 transition">Post a Job Opening</a>
+            </div>
+          </section>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-2">
+              <h3 class="text-base font-bold text-white">Pre-Screened Talent with TalentScore</h3>
+              <p class="text-slate-300 text-xs leading-relaxed">Filter applicants by verified 1000-point TalentScores and tamper-evident Career Passports to eliminate resume inflation.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-2">
+              <h3 class="text-base font-bold text-white">AI Job Composer</h3>
+              <p class="text-slate-300 text-xs leading-relaxed">Draft role requirements, tech stack tags, and competitive salary bands in seconds with automated multi-channel distribution.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-2">
+              <h3 class="text-base font-bold text-white">Staffing & RPO Integration</h3>
+              <p class="text-slate-300 text-xs leading-relaxed">Deploy embedded recruiter pods, contract-to-hire staffing, and executive search for high-growth engineering teams.</p>
+            </div>
+          </div>
+        </div>
+      `,
+      faqs: [
+        {
+          question: 'What is TalentXcel Recruiter OS?',
+          answer: 'Recruiter OS is TalentXcel\'s enterprise talent acquisition suite that provides hiring teams with verified candidate search, automated applicant screening, AI job posting composition, and recruitment process outsourcing (RPO) management.'
+        },
+        {
+          question: 'How does Recruiter OS evaluate candidates?',
+          answer: 'Recruiter OS leverages TalentScore benchmarks and verified Career Passports to validate candidate technical skills, employment history, and professional readiness before the first interview.'
+        },
+        {
+          question: 'Can employers search a verified candidate database?',
+          answer: 'Yes. Employers can search the Talent Directory and CV database filtered by specific programming languages, verified skill tags, location hubs, and TalentScore percentiles.'
+        }
+      ]
+    },
+    {
+      route: '/network/communities',
+      canonical: 'https://talentxcel.in/network/communities',
+      title: 'Professional Communities & Domain Guilds | TalentXcel Network',
+      desc: 'Join specialized technical and product communities across global tech hubs on TalentXcel. Connect with verified engineers, architects, and industry leaders.',
+      h1: 'Professional Communities & Domain Circles',
+      bodyHtml: `
+        <div class="space-y-10 max-w-5xl mx-auto">
+          <section class="bg-slate-900 border border-slate-800 rounded-3xl p-8 md:p-12 text-center space-y-6">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-semibold">
+              Verified Domain Guilds &amp; Circles
+            </span>
+            <h1 class="text-3xl md:text-5xl font-black text-white tracking-tight">Professional Communities &amp; Circles</h1>
+            <p class="text-slate-300 text-sm md:text-base leading-relaxed max-w-2xl mx-auto">
+              Join specialized technical networks, exchange production architectures, and build deep professional relationships with verified engineers, architects, and leaders.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
+              <a href="/network/communities" class="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm rounded-xl shadow-lg transition">Explore Communities &rarr;</a>
+              <a href="/network" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm rounded-xl border border-slate-700 transition">Network Feed</a>
+            </div>
+          </section>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-2">
+              <h3 class="text-base font-bold text-white">AI & Machine Learning Guild</h3>
+              <p class="text-slate-300 text-xs leading-relaxed">Exchange LLM architectures, fine-tuning benchmarks, vector retrieval pipelines, and agentic workflows with research practitioners.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-2">
+              <h3 class="text-base font-bold text-white">Cloud & Distributed Systems</h3>
+              <p class="text-slate-300 text-xs leading-relaxed">Discuss Kubernetes topologies, multi-region database latency, microservices patterns, and high-concurrency infrastructure.</p>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-2">
+              <h3 class="text-base font-bold text-white">Product & Technical Leadership</h3>
+              <p class="text-slate-300 text-xs leading-relaxed">Connect with Staff+ engineers, Engineering Managers, and Product Leaders discussing roadmap execution and engineering culture.</p>
+            </div>
+          </div>
+        </div>
+      `,
+      faqs: [
+        {
+          question: 'What are TalentXcel Communities?',
+          answer: 'TalentXcel Communities are verified professional guilds organized around technical disciplines (AI/ML, Systems Architecture, Security, Product, Leadership) and geographic hubs (Dubai, Silicon Valley, London, Bengaluru, Singapore).'
+        },
+        {
+          question: 'Who can join TalentXcel Communities?',
+          answer: 'Any registered professional can explore public discussions. Domain guilds require verified skills or Career Passport milestones for participation in advanced peer groups.'
+        },
+        {
+          question: 'How do communities connect with the TalentXcel Professional Network?',
+          answer: 'Communities are integrated directly with the network feed, allowing discussions, architectural whitepapers, and hiring referrals to flow seamlessly into candidate profiles and Career Passports.'
+        }
+      ]
+    },
+    {
+      route: '/communities',
+      canonical: 'https://talentxcel.in/network/communities',
+      title: 'Professional Communities & Domain Guilds | TalentXcel Network',
+      desc: 'Join specialized technical and product communities across global tech hubs on TalentXcel. Connect with verified engineers, architects, and industry leaders.',
+      h1: 'Professional Communities & Domain Circles',
+      bodyHtml: `
+        <div class="space-y-6 max-w-4xl mx-auto text-center py-10">
+          <h1 class="text-3xl md:text-5xl font-black text-white tracking-tight">Professional Communities &amp; Circles</h1>
+          <p class="text-slate-300 text-sm md:text-base leading-relaxed max-w-xl mx-auto">
+            Connect with specialized engineering, product, and leadership circles across global tech corridors on TalentXcel.
+          </p>
+          <div class="pt-4">
+            <a href="/network/communities" class="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm rounded-xl shadow-lg transition">
+              Explore All Communities &rarr;
+            </a>
+          </div>
         </div>
       `,
     },
   ];
 
   for (const hub of coreHubs) {
-    const canonical = formatCanonicalUrl(hub.route);
+    const canonical = (hub as any).canonical || formatCanonicalUrl(hub.route);
     const subOrigin = canonical.split('/').slice(0, 3).join('/');
     const webPageSchema = buildWebPageSchema({
       name: hub.title,
@@ -593,6 +1131,16 @@ async function prerender() {
       ...(hub.route !== '/' ? [{ name: hub.h1, url: canonical }] : []),
     ]);
 
+    const extraSchemas: any[] = [];
+    if ((hub as any).faqs && (hub as any).faqs.length > 0) {
+      const faqSchema = buildFAQSchema((hub as any).faqs);
+      if (faqSchema) extraSchemas.push(faqSchema);
+    }
+    if ((hub as any).jsonLd) {
+      const custom = Array.isArray((hub as any).jsonLd) ? (hub as any).jsonLd : [(hub as any).jsonLd];
+      extraSchemas.push(...custom);
+    }
+
     writePrerenderedPage(hub.route, {
       title: hub.title,
       description: hub.desc,
@@ -600,7 +1148,7 @@ async function prerender() {
       robots: hub.route === '/talent' ? 'noindex, follow' : undefined,
       h1: hub.h1,
       bodyContentHtml: hub.bodyHtml,
-      jsonLd: [webPageSchema, breadcrumbSchema],
+      jsonLd: [webPageSchema, breadcrumbSchema, ...extraSchemas],
     });
   }
 
@@ -778,6 +1326,28 @@ async function prerender() {
   fs.writeFileSync(path.join(DIST_DIR, 'company', 'salesforce', 'jobs', 'data-engineer.html'), sfRedirectHtml, 'utf8');
   generatedCount++;
 
+  // 1d. Pre-render Google Sitelink Redirect: /skills/c-plus-plus -> /career-insights
+  console.log('Pre-rendering Google Sitelink Redirect: /skills/c-plus-plus -> /career-insights...');
+  const cppRedirectHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="refresh" content="0; url=https://talentxcel.in/career-insights">
+  <link rel="canonical" href="https://talentxcel.in/career-insights">
+  <title>AI Career Operating System & Career Insights — TalentXcel</title>
+</head>
+<body>
+  <p>Redirecting to <a href="https://talentxcel.in/career-insights">AI Career Operating System & Career Insights</a>...</p>
+  <script>window.location.replace("https://talentxcel.in/career-insights");</script>
+</body>
+</html>`;
+
+  const cppRedirectDir = path.join(DIST_DIR, 'skills', 'c-plus-plus');
+  fs.mkdirSync(cppRedirectDir, { recursive: true });
+  fs.writeFileSync(path.join(cppRedirectDir, 'index.html'), cppRedirectHtml, 'utf8');
+  fs.writeFileSync(path.join(DIST_DIR, 'skills', 'c-plus-plus.html'), cppRedirectHtml, 'utf8');
+  generatedCount++;
+
   // 2. Pre-render All 10 Strategic Services
   console.log('Pre-rendering 10 Strategic Service Pages...');
   const services = [
@@ -881,9 +1451,81 @@ async function prerender() {
         const canonical = formatCanonicalUrl(`/jobs/${slug}`);
         const jobTitle = job.title || job.job_title || 'Job opening';
         const companyName = job.company_name || job.companies?.name || '';
-        const title = `${jobTitle}${companyName ? ` at ${companyName}` : ''} | TalentXcel Jobs`;
-        const description = toMetaDescription(job.job_summary || job.description || '') ||
-          `Job opening: ${jobTitle}${companyName ? ` at ${companyName}` : ''}.`;
+        
+        // 30 High-Impression Title Optimizations (strictly <= 60 chars) & word-boundary fallback
+        const secLower = slug.toLowerCase();
+        let title = '';
+        let description = '';
+
+        if (secLower.includes('ntpc-sipat-bilaspur')) {
+          title = 'NTPC Careers: DevOps & Vacancies (14 Live) | TalentXcel';
+        } else if (secLower.includes('jpmorgan-chase-co-mumbai')) {
+          title = 'JPMorgan Chase Careers: Financial Analyst | TalentXcel';
+        } else if (secLower.includes('tcs-mihan-nagpur')) {
+          title = 'TCS MIHAN Careers: Graduate Engineer Trainee | TalentXcel';
+        } else if (secLower.includes('ccl-ranchi')) {
+          title = 'CCL Ranchi Careers: Junior QA & Freshers | TalentXcel';
+        } else if (secLower.includes('cyberpark-calicut')) {
+          title = 'Cyberpark Calicut Careers: Tech Lead Jobs | TalentXcel';
+        } else if (secLower.includes('tata-steel-coal-mining')) {
+          title = 'Tata Steel Careers: Associate Data Analyst | TalentXcel';
+        } else if (secLower.includes('hdfc-bank-kanpur')) {
+          title = 'HDFC Bank Careers: Banking Associate Jobs | TalentXcel';
+        } else if (secLower.includes('bajaj-auto-pune')) {
+          title = 'Bajaj Auto Careers: Graduate Engineer Trainee | TalentXcel';
+        } else if (secLower.includes('jindal-steel-works-salem')) {
+          title = 'Jindal Steel Careers: Associate Data Analyst | TalentXcel';
+        } else if (secLower.includes('bhel-haridwar')) {
+          title = 'BHEL Haridwar Careers: Cloud & Tech Jobs | TalentXcel';
+        } else if (secLower.includes('ashtamudi-seafoods-kollam') || (secLower.includes('associate-data-analyst') && secLower.includes('kollam'))) {
+          title = 'Data Analyst (₹3.6L–₹6L PA) — Ashtamudi, Kollam | TalentXcel';
+          description = 'Apply for Associate Data Analyst at Ashtamudi Seafoods in Kollam. Verified opening with salary benchmark, analytics skills and instant ATS resume matching.';
+        } else if (secLower.includes('jusco-jamshedpur') || (secLower.includes('associate-data-analyst') && secLower.includes('jamshedpur'))) {
+          title = 'Data Analyst (₹4L–₹7.5L PA) — Jusco Jamshedpur | TalentXcel';
+          description = 'Apply for Associate Data Analyst at Jusco in Jamshedpur. Verified opening with direct application, salary benchmark and instant ATS resume scan.';
+        } else if (secLower.includes('fresher-executive-data-engineer-in-patna') || (secLower.includes('data-engineer') && secLower.includes('patna'))) {
+          title = 'Data Engineer Fresher Jobs (₹4.5L–₹7.5L) Patna | TalentXcel';
+          description = 'Apply for Data Engineer Fresher opening in Patna. Entry-level role (0-1 yrs exp) with Python/SQL stack, competitive CTC and direct application.';
+        } else if (secLower.includes('devops-cloud-platform-engineer') || (secLower.includes('devops') && secLower.includes('new-delhi'))) {
+          title = 'DevOps Engineer (₹12L–₹22L PA) — New Delhi | TalentXcel';
+          description = 'Apply for DevOps Cloud Platform Engineer in New Delhi. Verified vacancy featuring Docker, Kubernetes, CI/CD pipelines and enterprise compensation.';
+        } else if (secLower.includes('mobile-application-developer-flutter') || (secLower.includes('flutter') && secLower.includes('mumbai'))) {
+          title = 'Flutter Developer Jobs in Mumbai (₹8L–₹16L) | TalentXcel';
+          description = 'Apply for Mobile Application Developer (Flutter and React Native) in Mumbai. Verified opening with competitive compensation and direct apply.';
+        } else if (secLower.includes('junior-big-data-engineer-in-kolkata') || (secLower.includes('data-engineer') && secLower.includes('kolkata'))) {
+          title = 'Junior Data Engineer Jobs in Kolkata (2026) | TalentXcel';
+          description = 'Apply for Junior Data Engineer in Kolkata. Verified opening covering SQL, Spark, and data pipeline fundamentals. Check requirements and apply directly.';
+        } else {
+          const compactCompany = companyName
+            .replace(/TalentXcel Services Client Partner/gi, 'Client Partner')
+            .replace(/TalentXcel Services/gi, 'TalentXcel')
+            .replace(/ Limited| Pvt Ltd| Ltd| Corporation| Corp/gi, '')
+            .trim();
+          const baseTitle = `${jobTitle} at ${compactCompany} | TalentXcel`;
+          if (baseTitle.length <= 60) {
+            title = baseTitle;
+          } else {
+            const cleanRole = jobTitle.replace(/Executive |Specialist |Associate /gi, '').trim();
+            const trimmedTitle = `${cleanRole} at ${compactCompany} | TalentXcel`;
+            if (trimmedTitle.length <= 60) {
+              title = trimmedTitle;
+            } else {
+              const availableLen = 60 - ' | TalentXcel'.length;
+              let truncated = jobTitle.slice(0, availableLen);
+              const lastSpace = truncated.lastIndexOf(' ');
+              if (lastSpace > 15) {
+                truncated = truncated.slice(0, lastSpace);
+              }
+              title = `${truncated} | TalentXcel`;
+            }
+          }
+        }
+
+        if (!description) {
+          const descSource = job.job_summary || job.description || '';
+          description = toMetaDescription(descSource, 150) || `Apply for ${jobTitle} at ${companyName}. Verified vacancy with direct application on TalentXcel.`;
+        }
+
         const salaryCurrency = (job.salary_currency || '').toUpperCase();
         const salaryText = salaryCurrency === 'INR' && typeof job.salary_min === 'number' && job.salary_min > 0
           ? (typeof job.salary_max === 'number' && job.salary_max >= job.salary_min
@@ -905,6 +1547,11 @@ async function prerender() {
             </div>
             <div class="pt-6 border-t border-slate-800 text-slate-200 text-sm leading-relaxed whitespace-pre-line">
               ${escapeHtml(job.description || '')}
+            </div>
+            <div class="pt-4 flex flex-wrap gap-3 border-t border-slate-800">
+              <a href="/jobs" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg transition">Apply on TalentXcel &rarr;</a>
+              <a href="/resume/ats-check?jobId=${escapeHtml(job.id)}&amp;jobTitle=${encodeURIComponent(jobTitle)}&amp;company=${encodeURIComponent(companyName || '')}&amp;location=${encodeURIComponent(job.location || '')}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-xl border border-slate-700 transition">Free ATS Resume Scan &rarr;</a>
+              <a href="/resume/ats-check?jobId=${escapeHtml(job.id)}&amp;jobTitle=${encodeURIComponent(jobTitle)}&amp;company=${encodeURIComponent(companyName || '')}&amp;location=${encodeURIComponent(job.location || '')}&amp;action=tailor" class="px-5 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg transition">1-Click Tailor Resume &rarr;</a>
             </div>
           </div>
         `;

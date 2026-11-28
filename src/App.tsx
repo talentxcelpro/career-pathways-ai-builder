@@ -15,7 +15,6 @@ import { PageFallbackSkeleton } from '@/components/navigation/PageFallbackSkelet
 import { RouteTransition } from '@/components/navigation/RouteTransition';
 import { FooterWrapper } from "./components/layout/FooterWrapper";
 import { OptimizedAuthProvider } from "./contexts/OptimizedAuthContext";
-import { RegionProvider } from "@/contexts/RegionContext";
 import { VoicePlayerProvider } from "@/contexts/VoicePlayerContext";
 import { VoiceMiniPlayer } from "@/components/voice/VoiceMiniPlayer";
 import { TXCAutoMiner } from '@/components/txc/TXCAutoMiner';
@@ -40,19 +39,19 @@ import ProfileUrlRedirect from "@/components/profile/ProfileUrlRedirect";
 import UniversalProfileRouteHandler from "@/components/profile/UniversalProfileRouteHandler";
 import FastPassportRedirect from "@/components/passport/FastPassportRedirect";
 import { EnhancedSEODemoWrapper } from "@/components/seo/EnhancedSEODemoWrapper";
+import { RouteErrorBoundary } from "@/components/shared/RouteErrorBoundary";
 const JobDetails = lazy(() => import("@/pages/jobs/JobDetails"));
+const JobApply = lazy(() => import("@/pages/jobs/JobApply"));
 const Blog = lazy(() => import("@/pages/Blog"));
 const BlogPost = lazy(() => import("@/pages/BlogPost"));
 const BlogRedirect = lazy(() => import("@/pages/BlogRedirect"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const ResourceDetail = lazy(() => import("@/pages/resources/ResourceDetail"));
 const SlugProfile = lazy(() => import("@/pages/SlugProfile"));
-const WhatsAppAlertsAdmin = lazy(() => import("@/pages/admin/WhatsAppAlertsAdmin"));
-const DistributionCommandCentre = lazy(() => import("@/pages/admin/DistributionCommandCentre"));
 const SocialMarketingDashboard = lazy(() => import("@/pages/admin/SocialMarketingDashboard"));
 const SocialContentStudio = lazy(() => import("@/pages/admin/SocialContentStudio"));
 const SocialMarketingCalendar = lazy(() => import("@/pages/admin/SocialMarketingCalendar"));
-import UDXDiscoveryDashboard from "@/pages/discovery/UDXDiscoveryDashboard";
+const UDXDiscoveryDashboard = lazy(() => import("@/pages/discovery/UDXDiscoveryDashboard"));
 import { UDXSuperAdminGuard } from "@/components/auth/UDXSuperAdminGuard";
 const BenchmarkResultsPage = lazy(() => import("@/pages/BenchmarkResultsPage"));
 const GrowthControlPlane = lazy(() => import("@/pages/growth/GrowthControlPlane"));
@@ -76,11 +75,18 @@ const UnsubscribePage = lazy(() => import('@/pages/email/UnsubscribePage'));
 const DirectoryHubPage = lazy(() => import('@/pages/directory/DirectoryHubPage'));
 const IndiaTechSalaryReport2026 = lazy(() => import('@/pages/benchmarks/IndiaTechSalaryReport2026'));
 const Tier2CityJobsIndex2026 = lazy(() => import('@/pages/benchmarks/Tier2CityJobsIndex2026'));
+const EmbedDirectoryPage = lazy(() => import('@/pages/embed/EmbedDirectoryPage'));
+const EmbedStandaloneView = lazy(() => import('@/pages/embed/EmbedStandaloneView'));
+const EmbedDistributionAdmin = lazy(() => import('@/pages/admin/EmbedDistributionAdmin'));
+const EmbedGrowthCampaignDashboard = lazy(() => import('@/pages/admin/EmbedGrowthCampaignDashboard'));
+const PeerEndorsementPage = lazy(() => import('@/pages/passport/PeerEndorsementPage'));
+const ReferralShortlinkRedirect = lazy(() => import('@/components/referral/ReferralShortlinkRedirect'));
 
 import { GoogleAnalytics } from "./components/analytics/GoogleAnalytics";
 import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { AdminLayout } from "./components/admin/AdminLayout";
 import { PublicAccessGuard } from "./components/auth/PublicAccessGuard";
+import { EmployerAccessGuard } from "./components/employer/EmployerAccessGuard";
 import { GoogleOneTapLogin } from "./components/auth/GoogleOneTapLogin";
 import { useOptimizedAuth } from "./hooks/useOptimizedAuth";
 import { SilentAuthHandler } from "./components/auth/SilentAuthHandler";
@@ -111,7 +117,6 @@ const CareerInsightsPage              = lazy(() => import('./pages/CareerInsight
 const CareerAnalyticsPage             = lazy(() => import('./pages/learning/CareerAnalytics'));
 const PublicInterviewPrep             = lazy(() => import('./pages/tools/PublicInterviewPrep'));
 const ResumeChecker                   = lazy(() => import('./pages/tools/ResumeChecker'));
-const PublicAtsCheck                  = lazy(() => import('./pages/PublicAtsCheck'));
 const CoverLetterGenerator            = lazy(() => import('./pages/tools/CoverLetterGenerator'));
 const InterviewPrep                   = lazy(() => import('./pages/tools/InterviewPrep'));
 const ProfileOptimizer                = lazy(() => import('./pages/tools/ProfileOptimizer').then(m => ({ default: m.ProfileOptimizer })));
@@ -178,16 +183,12 @@ const ProviderPage                    = lazy(() => import('./pages/learning/Prov
 const CareerPassportDashboard         = lazy(() => import('./pages/passport/CareerPassportDashboard'));
 const PassportLayout                  = lazy(() => import('./pages/passport/PassportLayout'));
 const PublicPassport                  = lazy(() => import('./pages/passport/PublicPassport'));
-const PublicVanityPassport            = lazy(() => import('./pages/passport/PublicVanityPassport'));
-const PeerEndorsementPage             = lazy(() => import('./pages/passport/PeerEndorsementPage'));
-const PublicReelPage                  = lazy(() => import('./pages/reels/PublicReelPage'));
-const EmployerJobsEmbed               = lazy(() => import('./pages/embed/EmployerJobsEmbed'));
-const ExplorePage                     = lazy(() => import('./pages/ExplorePage'));
 const ProofRedirect                   = lazy(() => import('./pages/passport/components/ProofRedirect'));
 const CVDatabase                      = lazy(() => import('@/components/employer/CVDatabase').then(m => ({ default: m.CVDatabase })));
 const VideoCall                       = lazy(() => import('@/components/realtime/VideoCall').then(m => ({ default: m.VideoCall })));
 const RealTimeChat                    = lazy(() => import('@/components/realtime/RealTimeChat').then(m => ({ default: m.RealTimeChat })));
 const NetworkMainPage                 = lazy(() => import('./pages/Network'));
+const AffiliatePage                   = lazy(() => import('./pages/AffiliatePage'));
 const CommunitiesPage                 = lazy(() => import('./pages/network/Communities'));
 const MessagesPage                    = lazy(() => import('./pages/network/Messages'));
 const NotificationsPage               = lazy(() => import('./pages/NotificationsPage'));
@@ -224,6 +225,7 @@ const CompanyOSLayout                 = lazy(() => import('./pages/company-os/Co
 const CEODashboard                    = lazy(() => import('./pages/company-os/CEODashboard'));
 const CompanyPublicProfile            = lazy(() => import('./pages/companies/CompanyPublicProfile'));
 const PublicPostPage                  = lazy(() => import('./pages/posts/PublicPostPage'));
+const PublicNetworkDiscoveryHub       = lazy(() => import('./pages/network/PublicNetworkDiscoveryHub'));
 const TopicHubPage                    = lazy(() => import('./pages/topics/TopicHubPage'));
 const ServiceLandingPage              = lazy(() => import('./pages/services/ServiceLandingPage'));
 const DecisionQueue                   = lazy(() => import('./pages/company-os/DecisionQueue'));
@@ -279,6 +281,7 @@ const AggregatedCourseDetail = lazy(() => import('@/pages/learning/AggregatedCou
 const LearningPathsPage = lazy(() => import('@/pages/learning/LearningPathsPage'));
 const Certificates = lazy(() => import('@/pages/learning/Certificates'));
 const SalaryGuidePage = lazy(() => import('./pages/seo/SalaryGuidePage'));
+const InterviewQuestionsPage = lazy(() => import('@/pages/seo/InterviewQuestionsPage').then(m => ({ default: m.InterviewQuestionsPage })));
 const Companies = lazy(() => import('./pages/Companies'));
 const SubdomainLandingPage = lazy(() => import('./components/landing/SubdomainLandingPage'));
 
@@ -325,7 +328,7 @@ const queryClient = new QueryClient({
       refetchInterval: false, // No global auto-polling - prevents exceeding Supabase bandwidth
       refetchIntervalInBackground: false,
       refetchOnWindowFocus: false, // Don't burn egress on tab focus
-      refetchOnReconnect: 'always',
+      refetchOnReconnect: false, // Prevent thundering herd re-query storms on reconnect
       retry: 1,
       gcTime: 30 * 60 * 1000,
       networkMode: 'online',
@@ -391,9 +394,9 @@ const App = () => {
           <BrowserRouter>
             <TopLoadingBar />
             <ScrollRestoration />
+            <GoogleAnalytics measurementId="G-CMYNTTNT56" />
             <OptimizedAuthProvider>
-            <RegionProvider>
-              <GoogleOneTapLogin autoSelect={true} />
+                          <GoogleOneTapLogin autoSelect={true} />
               <VoicePlayerProvider>
               <NotificationProvider>
               <Suspense fallback={<PageFallbackSkeleton />}>
@@ -574,7 +577,7 @@ const App = () => {
                                       <Route path="/rpo" element={<Suspense fallback={<div className="min-h-screen bg-slate-950 flex items-center justify-center text-white">Loading Recruiter OS...</div>}><RecruiterLandingPage /></Suspense>} />
                                       <Route path="/post-job" element={<Suspense fallback={null}><GlobalEmployerAcquisition /></Suspense>} />
                                       <Route path="/talent" element={<Suspense fallback={<div>Loading...</div>}><PeopleDirectoryPage /></Suspense>} />
-                                      <Route path="/cv-database" element={<Suspense fallback={null}><CVDatabase /></Suspense>} />
+                                      <Route path="/cv-database" element={<Suspense fallback={null}><EmployerAccessGuard><CVDatabase /></EmployerAccessGuard></Suspense>} />
                                     </>
                                   )}
 
@@ -655,8 +658,8 @@ const App = () => {
                                       <Route path="/negotiation" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Negotiation Coach...</div>}><SalaryAnalyzer defaultTab="negotiation" /></Suspense>} />
                                       <Route path="/goals" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Salary Goals...</div>}><SalaryAnalyzer defaultTab="goals" /></Suspense>} />
                                       <Route path="/skills-gap" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Skills Gap...</div>}><SalaryAnalyzer defaultTab="skills-gap" /></Suspense>} />
-                                      <Route path="/salary/:role" element={<Suspense fallback={<div>Loading Salary Guide...</div>}><SalaryGuidePage /></Suspense>} />
-                                      <Route path="/salary/:role/:location" element={<Suspense fallback={<div>Loading Salary Guide...</div>}><SalaryGuidePage /></Suspense>} />
+                                      <Route path="/salary/:role" element={<RouteErrorBoundary name="Salary Guide"><Suspense fallback={<div>Loading Salary Guide...</div>}><SalaryGuidePage /></Suspense></RouteErrorBoundary>} />
+                                      <Route path="/salary/:role/:location" element={<RouteErrorBoundary name="Salary Guide"><Suspense fallback={<div>Loading Salary Guide...</div>}><SalaryGuidePage /></Suspense></RouteErrorBoundary>} />
                                       <Route path="/analyzer" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Salary Analyzer...</div>}><SalaryAnalyzer /></Suspense>} />
                                       <Route path="/tools/salary-analyzer" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Salary Analyzer...</div>}><SalaryAnalyzer /></Suspense>} />
                                     </>
@@ -680,7 +683,7 @@ const App = () => {
                                       <Route path="/build" element={<UnifiedResumeBuilder />} />
                                       <Route path="/build/:id" element={<UnifiedResumeBuilder />} />
                                       <Route path="/dashboard" element={<MyResumes />} />
-                                      <Route path="/ats-check" element={<PublicAtsCheck />} />
+                                      <Route path="/ats-check" element={<ATSChecker />} />
                                       <Route path="/ats-score" element={<Navigate to="/ats-check" replace />} />
                                       <Route path="/free-ats-check" element={<Navigate to="/ats-check" replace />} />
                                       <Route path="/templates" element={<ResumeTemplates />} />
@@ -732,8 +735,8 @@ const App = () => {
                 <Route path="/salary/goals" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Salary Goals...</div>}><SalaryAnalyzer defaultTab="goals" /></Suspense>} />
                 <Route path="/salary/skills-gap" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Skills Gap...</div>}><SalaryAnalyzer defaultTab="skills-gap" /></Suspense>} />
                 <Route path="/salary/jobs" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Matching Jobs...</div>}><SalaryAnalyzer defaultTab="jobs" /></Suspense>} />
-                <Route path="/salary/:role" element={<Suspense fallback={<div>Loading Salary Guide...</div>}><SalaryGuidePage /></Suspense>} />
-                <Route path="/salary/:role/:location" element={<Suspense fallback={<div>Loading Salary Guide...</div>}><SalaryGuidePage /></Suspense>} />
+                <Route path="/salary/:role" element={<RouteErrorBoundary name="Salary Guide"><Suspense fallback={<div>Loading Salary Guide...</div>}><SalaryGuidePage /></Suspense></RouteErrorBoundary>} />
+                <Route path="/salary/:role/:location" element={<RouteErrorBoundary name="Salary Guide"><Suspense fallback={<div>Loading Salary Guide...</div>}><SalaryGuidePage /></Suspense></RouteErrorBoundary>} />
                 <Route path="/analyzer" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Salary Analyzer...</div>}><SalaryAnalyzer /></Suspense>} />
                 <Route path="/salaries" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Salary Analyzer...</div>}><SalaryAnalyzer /></Suspense>} />
 
@@ -745,14 +748,22 @@ const App = () => {
                 <Route path="/learning/paths" element={<Suspense fallback={null}><LearningPathsPage /></Suspense>} />
                 <Route path="/learning/paths/:id" element={<Suspense fallback={null}><AggregatedCourseDetail /></Suspense>} />
                 <Route path="/learning/certificates" element={<Suspense fallback={null}><Certificates /></Suspense>} />
+                <Route path="/courses" element={<Suspense fallback={null}><AllCourses /></Suspense>} />
+                <Route path="/courses/:id" element={<Suspense fallback={null}><AggregatedCourseDetail /></Suspense>} />
+                <Route path="/courses/category/:category" element={<Suspense fallback={null}><AllCourses /></Suspense>} />
 
                 <Route path="/career-map" element={<AICareerHub />} />
                 <Route path="/career-map/ai-roadmap-builder" element={<InteractiveCareerRoadmapBuilder />} />
                 <Route path="/career-map/my-roadmaps" element={<CareerDashboard />} />
                 <Route path="/career-map/skills-gap" element={<SkillsGap />} />
                 <Route path="/career-map/:id" element={<InteractiveCareerRoadmapBuilder />} />
+                <Route path="/careers" element={<AICareerHub />} />
+                <Route path="/careers/:role" element={<CareerRoadmapGenerator />} />
 
-                <Route path="/career-insights" element={<Suspense fallback={<div className="p-8 text-center text-xs font-semibold">Loading Career Insights...</div>}><CareerInsightsPage /></Suspense>} />
+                <Route path="/career-insights" element={<RouteErrorBoundary name="Career Insights"><Suspense fallback={<div className="p-8 text-center text-xs font-semibold">Loading Career Insights...</div>}><CareerInsightsPage /></Suspense></RouteErrorBoundary>} />
+                <Route path="/career-insights/salary/:slug" element={<RouteErrorBoundary name="Salary Guide"><Suspense fallback={<div className="p-8 text-center text-xs font-semibold">Loading Salary Guide...</div>}><SalaryGuidePage /></Suspense></RouteErrorBoundary>} />
+                <Route path="/career-insights/salary/:role/:location" element={<RouteErrorBoundary name="Salary Guide"><Suspense fallback={<div className="p-8 text-center text-xs font-semibold">Loading Salary Guide...</div>}><SalaryGuidePage /></Suspense></RouteErrorBoundary>} />
+                <Route path="/career-insights/salary" element={<RouteErrorBoundary name="Salary Analyzer"><Suspense fallback={<div className="p-8 text-center text-xs font-semibold">Loading Salary Analyzer...</div>}><SalaryAnalyzer /></Suspense></RouteErrorBoundary>} />
                 <Route path="/insights" element={<Suspense fallback={<div className="p-8 text-center text-xs font-semibold">Loading Career Insights...</div>}><CareerInsightsPage /></Suspense>} />
                 <Route path="/public/market-insights" element={<Suspense fallback={<div>Loading Market Insights...</div>}><PublicMarketInsights /></Suspense>} />
                 <Route path="/tools/market-insights" element={<Suspense fallback={<div>Loading Market Insights...</div>}><PublicMarketInsights /></Suspense>} />
@@ -765,12 +776,14 @@ const App = () => {
                 <Route path="/resume/templates" element={<ResumeTemplates />} />
                 <Route path="/resume/cover-letter" element={<CoverLetterStudio />} />
                 <Route path="/resume/interview-prep" element={<InterviewPrepSuite />} />
+                <Route path="/resume/interview-prep/:slug" element={<Suspense fallback={null}><InterviewQuestionsPage /></Suspense>} />
                 <Route path="/resume-builder" element={<UnifiedResumeBuilder />} />
                 <Route path="/resume-templates" element={<ResumeTemplates />} />
                 <Route path="/ats-checker" element={<ATSChecker />} />
 
                 <Route path="/passport" element={<Suspense fallback={null}><CareerPassportDashboard /></Suspense>} />
                 <Route path="/passport/public/:identifier" element={<Suspense fallback={null}><PublicPassport /></Suspense>} />
+                <Route path="/passport/proof/:credentialId" element={<Suspense fallback={<div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-400">Loading proof...</div>}><ProofRedirect /></Suspense>} />
 
                 <Route path="/colleges" element={<Suspense fallback={null}><Colleges /></Suspense>} />
                 <Route path="/colleges/:id" element={<Suspense fallback={null}><CollegeDetail /></Suspense>} />
@@ -790,7 +803,11 @@ const App = () => {
                 <Route path="/join" element={<Suspense fallback={<PageFallbackSkeleton />}><AuthPage mode="signup" /></Suspense>} />
                 <Route path="/register" element={<Suspense fallback={<PageFallbackSkeleton />}><AuthPage mode="signup" /></Suspense>} />
                 <Route path="/auth/signup" element={<Suspense fallback={<PageFallbackSkeleton />}><AuthPage mode="signup" /></Suspense>} />
+                <Route path="/auth" element={<Suspense fallback={<PageFallbackSkeleton />}><AuthPage /></Suspense>} />
                 <Route path="/network" element={<Suspense fallback={<PageFallbackSkeleton />}><NetworkMainPage /></Suspense>} />
+                <Route path="/affiliate" element={<Suspense fallback={<PageFallbackSkeleton />}><AffiliatePage /></Suspense>} />
+                <Route path="/affiliates" element={<Navigate to="/affiliate" replace />} />
+                <Route path="/affiliate-marketplace" element={<Navigate to="/affiliate" replace />} />
                 <Route path="/pricing" element={<Suspense fallback={<div className="min-h-screen bg-slate-950 flex items-center justify-center text-white">Loading Plans...</div>}><ProSubscription /></Suspense>} />
                 <Route path="/subscription" element={<Suspense fallback={<div className="min-h-screen bg-slate-950 flex items-center justify-center text-white">Loading Plans...</div>}><ProSubscription /></Suspense>} />
                 <Route path="/plans" element={<Suspense fallback={<div className="min-h-screen bg-slate-950 flex items-center justify-center text-white">Loading Plans...</div>}><ProSubscription /></Suspense>} />
@@ -821,6 +838,47 @@ const App = () => {
                     <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading Communities...</div>
                   }>
                     <CommunitiesPage />
+                  </Suspense>
+                } />
+                <Route path="/communities/:slug" element={
+                  <Suspense fallback={
+                    <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading Communities...</div>
+                  }>
+                    <CommunitiesPage />
+                  </Suspense>
+                } />
+                <Route path="/network/communities" element={
+                  <Suspense fallback={
+                    <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading Communities...</div>
+                  }>
+                    <CommunitiesPage />
+                  </Suspense>
+                } />
+                <Route path="/network/communities/:slug" element={
+                  <Suspense fallback={
+                    <div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading Communities...</div>
+                  }>
+                    <CommunitiesPage />
+                  </Suspense>
+                } />
+                <Route path="/network/locations/:slug" element={
+                  <Suspense fallback={<PageFallbackSkeleton />}>
+                    <PublicNetworkDiscoveryHub type="location" />
+                  </Suspense>
+                } />
+                <Route path="/network/skills/:slug" element={
+                  <Suspense fallback={<PageFallbackSkeleton />}>
+                    <PublicNetworkDiscoveryHub type="skill" />
+                  </Suspense>
+                } />
+                <Route path="/network/industries/:slug" element={
+                  <Suspense fallback={<PageFallbackSkeleton />}>
+                    <PublicNetworkDiscoveryHub type="industry" />
+                  </Suspense>
+                } />
+                <Route path="/network/segments/:slug" element={
+                  <Suspense fallback={<PageFallbackSkeleton />}>
+                    <PublicNetworkDiscoveryHub type="segment" />
                   </Suspense>
                 } />
                 <Route path="/messages" element={
@@ -904,7 +962,7 @@ const App = () => {
                 <Route path="/tools/skill-assessment-engine" element={<SkillAssessmentEngine />} />
                 <Route path="/tools/skill-assessment" element={<SkillAssessmentEngine />} />
                 {/* Free Un-Gated Public ATS Resume Checker */}
-                <Route path="/ats-check" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading ATS Checker...</div>}><PublicAtsCheck /></Suspense>} />
+                <Route path="/ats-check" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading ATS Checker...</div>}><ATSChecker /></Suspense>} />
                 <Route path="/ats-score" element={<Navigate to="/ats-check" replace />} />
                 <Route path="/free-ats-check" element={<Navigate to="/ats-check" replace />} />
                 {/* Core Candidate & Career Tools (Explicit Precedence over /tools/:tool generic fallback) */}
@@ -927,6 +985,7 @@ const App = () => {
                 <Route path="/resources" element={<BlogRedirect />} />
                 <Route path="/blog/:slug" element={<Suspense fallback={null}><BlogPost /></Suspense>} />
                 <Route path="/blog" element={<Suspense fallback={null}><Blog /></Suspense>} />
+                <Route path="/skills/c-plus-plus" element={<Navigate to="/career-insights" replace />} />
                 <Route path="/skills/:skill/:subtopic" element={<Suspense fallback={null}><JobsBySkill /></Suspense>} />
                 <Route path="/skills/:p1/:p2/:subtopic" element={<Suspense fallback={null}><JobsBySkill /></Suspense>} />
                 <Route path="/skills/:skill" element={<JobsBySkill />} />
@@ -1015,22 +1074,41 @@ const App = () => {
                 <Route path="/jobs/vadodara" element={<Suspense fallback={<div>Loading...</div>}><JobLocationPage /></Suspense>} />
                 <Route path="/jobs/mysuru" element={<Suspense fallback={<div>Loading...</div>}><JobLocationPage /></Suspense>} />
 
+                {/* Direct Job Application Route */}
+                <Route path="/jobs/:id/apply" element={
+                  <RouteErrorBoundary name="Job Application">
+                    <Suspense fallback={<div>Loading Application...</div>}>
+                      <JobApply />
+                    </Suspense>
+                  </RouteErrorBoundary>
+                } />
+
                 {/* Specific Job Detail Routes - UUID and slug patterns */}
                 <Route path="/jobs/:slugOrId" element={
-                  <Suspense fallback={<div>Loading...</div>}>
-                    <JobDetails />
-                  </Suspense>
+                  <RouteErrorBoundary name="Job Details">
+                    <Suspense fallback={<div>Loading...</div>}>
+                      <JobDetails />
+                    </Suspense>
+                  </RouteErrorBoundary>
                 } />
                 
                 {/* Job Detail Route fallback for complex slugs */}
                 <Route path="/job/:slugOrId" element={
-                  <Suspense fallback={<div>Loading...</div>}>
-                    <JobDetails />
-                  </Suspense>
+                  <RouteErrorBoundary name="Job Details">
+                    <Suspense fallback={<div>Loading...</div>}>
+                      <JobDetails />
+                    </Suspense>
+                  </RouteErrorBoundary>
                 } />
                 
                 {/* TalentXcel SEO Blueprint Routes */}
-                <Route path="/jobs" element={<Suspense fallback={<div>Loading...</div>}><JobsPage /></Suspense>} />
+                <Route path="/jobs" element={
+                  <RouteErrorBoundary name="Jobs Directory">
+                    <Suspense fallback={<div>Loading...</div>}>
+                      <JobsPage />
+                    </Suspense>
+                  </RouteErrorBoundary>
+                } />
                 
                 {/* Government Jobs Intelligence Network Routes */}
                 <Route path="/government-jobs" element={<Suspense fallback={<div>Loading...</div>}><GovernmentJobs /></Suspense>} />
@@ -1048,6 +1126,11 @@ const App = () => {
                 <Route path="/jobs/post/multi-location" element={<Suspense fallback={null}><MultiLocationJobComposer /></Suspense>} />
                 <Route path="/about/talentxcel" element={<Suspense fallback={null}><AboutTalentXcelAI /></Suspense>} />
                 
+                {/* ── GSC Recovery Redirects: Resolving Historical Malformed / Dual-City URLs ── */}
+                <Route path="/jobs/software-engineer/freshers/bangalore/nagpur" element={<Navigate to="/jobs/software-engineer/freshers/bangalore" replace />} />
+                <Route path="/jobs/biomedical-engineer/chennai/bangalore" element={<Navigate to="/jobs/biomedical-engineer/bangalore" replace />} />
+                <Route path="/jobs/experience/entry-level/bangalore/pune" element={<Navigate to="/jobs/software-engineer/freshers/bangalore" replace />} />
+
                 {/* Global & India Jobs Matrix Engine (Role x Experience x City) */}
                 <Route path="/jobs/:role/:experience/:country/:city" element={<Suspense fallback={<div>Loading...</div>}><JobsByRoleExperienceCity /></Suspense>} />
                 <Route path="/jobs/:role/:experience/:city" element={<Suspense fallback={<div>Loading...</div>}><JobsByRoleExperienceCity /></Suspense>} />
@@ -1126,14 +1209,14 @@ const App = () => {
                                  {/* Vanity Career Passport & Viral Peer Endorsements (High-Converting PLG Engine) */}
                                  <Route path="/u/:username" element={<UniversalProfileRouteHandler />} />
   <Route path="/u/@:username" element={<UniversalProfileRouteHandler />} />
-                                 <Route path="/verify/:username" element={<Suspense fallback={null}><PeerEndorsementPage /></Suspense>} />
-                                 <Route path="/resume/:role" element={<Suspense fallback={null}><UnifiedResumeBuilder /></Suspense>} />
+                                                                  <Route path="/resume/:role" element={<Suspense fallback={null}><UnifiedResumeBuilder /></Suspense>} />
 
                                   {/* Phase 2 Ecosystem Loops: Public Reels, Recruiter OS Embeds & Explore Hub */}
-                                  <Route path="/reels/:id" element={<Suspense fallback={null}><PublicReelPage /></Suspense>} />
-                                  <Route path="/embed/jobs/:employerSlug" element={<Suspense fallback={null}><EmployerJobsEmbed /></Suspense>} />
-                                  <Route path="/explore" element={<Suspense fallback={null}><ExplorePage /></Suspense>} />
-
+                                  <Route path="/embeds" element={<Suspense fallback={<div className="min-h-screen bg-[#070b14] flex items-center justify-center text-white text-xs">Loading Embed Directory...</div>}><EmbedDirectoryPage /></Suspense>} />
+                                  <Route path="/embed/:category/:slug" element={<Suspense fallback={null}><EmbedStandaloneView /></Suspense>} />
+                                  <Route path="/embed/:assetId" element={<Suspense fallback={null}><EmbedStandaloneView /></Suspense>} />
+                                  <Route path="/embed/jobs/:employerSlug" element={<Suspense fallback={null}><EmbedStandaloneView /></Suspense>} />
+                                                                                                      
                                  <Route path="/profile/:username" element={<UniversalProfileRouteHandler />} />
 
                                 {/* Legacy UUID-based profile redirects */}
@@ -1159,11 +1242,9 @@ const App = () => {
 
                 {/* All other routes */}
                 <Route path="/career-dashboard" element={
-                  <ProtectedRoute>
-                    <Suspense fallback={<div>Loading...</div>}>
-                      <CareerDashboard />
-                    </Suspense>
-                  </ProtectedRoute>
+                  <Suspense fallback={<div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center text-slate-500">Loading Career Pathfinder Hub...</div>}>
+                    <CareerDashboard />
+                  </Suspense>
                 } />
                 <Route path="/ai/advanced-hub" element={<AIAgentDashboard />} />
                 <Route path="/ai-career-hub" element={<AICareerHub />} />
@@ -1222,12 +1303,11 @@ const App = () => {
                                   </ProtectedRoute>
                                 } />
                                 <Route path="/talent-score" element={
-                                  <ProtectedRoute>
-                                    <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading TalentScore...</div>}>
-                                      <TalentScorePage />
-                                    </Suspense>
-                                  </ProtectedRoute>
+                                  <Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading TalentScore...</div>}>
+                                    <TalentScorePage />
+                                  </Suspense>
                                 } />
+                                <Route path="/talentscore" element={<Navigate to="/talent-score" replace />} />
                                 <Route path="/mobile/reels" element={<Suspense fallback={<div>Loading...</div>}><MobileReelsPage /></Suspense>} />
                                  <Route path="/mobile/passport" element={<MobilePassport />} />
                                  
@@ -1278,7 +1358,7 @@ const App = () => {
                                   <Route path="/resume/templates" element={<ResumeTemplates />} />
                                   <Route path="/resume/ai-enhancement" element={<AIEnhancement />} />
                                 <Route path="/admin/users" element={<AdminLayout><UserManagement /></AdminLayout>} />
-                                <Route path="/talent-database" element={<AdminLayout><TalentDatabase /></AdminLayout>} />
+                                <Route path="/talent-database" element={<ProtectedRoute><AdminLayout><TalentDatabase /></AdminLayout></ProtectedRoute>} />
                                 <Route path="/admin/security" element={<AdminLayout><SecurityCenter /></AdminLayout>} />
                                 <Route path="/admin/prd" element={<AdminLayout><ProductRequirementDocument /></AdminLayout>} />
                                 <Route path="/seo-suite" element={<SEOSuite />} />
@@ -1290,12 +1370,11 @@ const App = () => {
                                 <Route path="/admin/email-automation" element={<AdminLayout><EmailAutomation /></AdminLayout>} />
                                 <Route path="/admin/populate-courses" element={<AdminLayout><PopulateCoursesAdmin /></AdminLayout>} />
                                 <Route path="/admin/video-manager" element={<AdminLayout><AdminVideoManager /></AdminLayout>} />
-                                 <Route path="/admin/whatsapp-alerts" element={<AdminLayout><WhatsAppAlertsAdmin /></AdminLayout>} />
-                                 <Route path="/admin/distribution-command-centre" element={<AdminLayout><DistributionCommandCentre /></AdminLayout>} />
-                                 <Route path="/admin/distribution" element={<AdminLayout><DistributionCommandCentre /></AdminLayout>} />
-                                 <Route path="/admin/social-marketing" element={<AdminLayout><SocialMarketingDashboard /></AdminLayout>} />
+                                                                                                                                    <Route path="/admin/social-marketing" element={<AdminLayout><SocialMarketingDashboard /></AdminLayout>} />
                                  <Route path="/admin/social-marketing/studio" element={<AdminLayout><SocialContentStudio /></AdminLayout>} />
                                  <Route path="/admin/social-marketing/calendar" element={<AdminLayout><SocialMarketingCalendar /></AdminLayout>} />
+                                 <Route path="/admin/embeds" element={<AdminLayout><Suspense fallback={null}><EmbedDistributionAdmin /></Suspense></AdminLayout>} />
+                                 <Route path="/admin/embed-growth" element={<AdminLayout><Suspense fallback={null}><EmbedGrowthCampaignDashboard /></Suspense></AdminLayout>} />
                                  {/* Explicit Public Learning Provider Directory Routes */}
                                  <Route path="/learning/providers" element={<AllProvidersPage />} />
                                  <Route path="/learning/providers/:slug" element={<ProviderPage />} />
@@ -1317,7 +1396,7 @@ const App = () => {
                                 </Route>
                                 <Route path="/news" element={<NewsPage />} />
                                 <Route path="/news/:slug" element={<NewsPage />} />
-                                <Route path="/employer/cv-database" element={<CVDatabase />} />
+                                <Route path="/employer/cv-database" element={<Suspense fallback={null}><EmployerAccessGuard><CVDatabase /></EmployerAccessGuard></Suspense>} />
 
                                 {/* Communication Routes */}
                                 <Route path="/communication" element={<Navigate to="/messages" replace />} />
@@ -1360,6 +1439,10 @@ const App = () => {
                                  <Route path="/world" element={<Suspense fallback={<div>Loading...</div>}><RegionalMarketHub /></Suspense>} />
                                  <Route path="/world/:subSurface" element={<Suspense fallback={<div>Loading...</div>}><RegionalMarketHub /></Suspense>} />
 
+                                 {/* Viral Growth & Referral Shortlink Routing */}
+                                 <Route path="/r/:code" element={<Suspense fallback={<PageFallbackSkeleton />}><ReferralShortlinkRedirect /></Suspense>} />
+                                 <Route path="/verify/:username" element={<Suspense fallback={<PageFallbackSkeleton />}><PeerEndorsementPage /></Suspense>} />
+
                                 {/* Legacy /resume-scanner redirect before username catch-all */}
                                  <Route path="/resume-scanner" element={<Navigate to="/resume/ats-check" replace />} />
                                  <Route path="/:username" element={<UniversalProfileRouteHandler />} />
@@ -1382,8 +1465,7 @@ const App = () => {
                     </NotificationProvider>
                     <VoiceMiniPlayer />
                   </VoicePlayerProvider>
-                  </RegionProvider>
-                  </OptimizedAuthProvider>
+                                    </OptimizedAuthProvider>
               </BrowserRouter>
            </HelmetProvider>
            {/* Mobile Status Bar - Shows offline/battery status */}

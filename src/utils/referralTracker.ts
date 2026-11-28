@@ -10,7 +10,6 @@ const STORAGE_KEY_CHANNEL = 'txc_referral_channel';
 const STORAGE_KEY_CAMPAIGN = 'txc_referral_campaign';
 const STORAGE_KEY_TIMESTAMP = 'txc_referral_timestamp';
 const STORAGE_KEY_VISITOR = 'txc_visitor_id';
-const STORAGE_KEY_PRODUCT = 'txc_affiliate_product';
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -24,33 +23,27 @@ export function getOrCreateVisitorId(): string {
   return vid;
 }
 
-export function getStoredReferral(): { code: string | null; channel: ReferralChannel; campaignId: string | null; productSlug: string | null } {
+export function getStoredReferral(): { code: string | null; channel: ReferralChannel; campaignId: string | null } {
   if (typeof window === 'undefined') {
-    return { code: null, channel: 'direct', campaignId: null, productSlug: null };
+    return { code: null, channel: 'direct', campaignId: null };
   }
 
   const code = localStorage.getItem(STORAGE_KEY_CODE);
   const tsStr = localStorage.getItem(STORAGE_KEY_TIMESTAMP);
   const channel = (localStorage.getItem(STORAGE_KEY_CHANNEL) as ReferralChannel) || 'direct';
   const campaignId = localStorage.getItem(STORAGE_KEY_CAMPAIGN);
-  const productSlug = localStorage.getItem(STORAGE_KEY_PRODUCT);
 
   if (!code || !tsStr) {
-    return { code: null, channel: 'direct', campaignId: null, productSlug: null };
+    return { code: null, channel: 'direct', campaignId: null };
   }
 
   const ts = parseInt(tsStr, 10);
   if (Date.now() - ts > THIRTY_DAYS_MS) {
     clearStoredReferral();
-    return { code: null, channel: 'direct', campaignId: null, productSlug: null };
+    return { code: null, channel: 'direct', campaignId: null };
   }
 
-  return { code, channel, campaignId, productSlug };
-}
-
-export function getStoredAffiliateProduct(): string | null {
-  if (typeof window === 'undefined') return null;
-  return localStorage.getItem(STORAGE_KEY_PRODUCT);
+  return { code, channel, campaignId };
 }
 
 export function clearStoredReferral(): void {
@@ -58,7 +51,6 @@ export function clearStoredReferral(): void {
   localStorage.removeItem(STORAGE_KEY_CODE);
   localStorage.removeItem(STORAGE_KEY_CHANNEL);
   localStorage.removeItem(STORAGE_KEY_CAMPAIGN);
-  localStorage.removeItem(STORAGE_KEY_PRODUCT);
   localStorage.removeItem(STORAGE_KEY_TIMESTAMP);
 }
 
@@ -73,39 +65,34 @@ export async function initReferralCapture(): Promise<void> {
   const ref = params.get('ref') || params.get('referral');
   const source = (params.get('utm_source') as ReferralChannel) || 'direct';
   const campaign = params.get('utm_campaign');
-  const affProd = params.get('aff_prod') || params.get('product');
 
   if (ref && ref.trim()) {
     const cleanCode = ref.trim().toUpperCase();
     localStorage.setItem(STORAGE_KEY_CODE, cleanCode);
     localStorage.setItem(STORAGE_KEY_CHANNEL, source);
     if (campaign) localStorage.setItem(STORAGE_KEY_CAMPAIGN, campaign);
-    if (affProd) localStorage.setItem(STORAGE_KEY_PRODUCT, affProd);
     localStorage.setItem(STORAGE_KEY_TIMESTAMP, Date.now().toString());
 
-    // Record link_open telemetry
+    // Record link_open telemetry cleanly on same-origin Vercel API (avoids 404 Edge Function CORS errors)
     const visitorId = getOrCreateVisitorId();
-    try {
-      await supabase.functions.invoke('track-referral-event', {
-        body: {
-          referral_code: cleanCode,
-          event_type: 'link_open',
-          channel: source,
-          campaign_id: campaign || null,
-          visitor_id: visitorId,
-        },
-      });
-
-      // Record affiliate click telemetry
-      await supabase.rpc('record_affiliate_click', {
-        p_referral_code: cleanCode,
-        p_product_slug: affProd || null,
-        p_channel: source,
-        p_campaign_id: campaign || null,
-        p_visitor_id: visitorId,
-      });
-    } catch {
-      // Non-blocking telemetry
+    const sessionSentKey = `txc_ref_ping_${cleanCode}`;
+    if (!sessionStorage.getItem(sessionSentKey)) {
+      sessionStorage.setItem(sessionSentKey, '1');
+      try {
+        await fetch('/api/growth/referral-attribution', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            referral_code: cleanCode,
+            visitor_id: visitorId,
+            landing_path: window.location.pathname || '/',
+            channel: source,
+            campaign: campaign || null,
+          }),
+        });
+      } catch {
+        // Non-blocking telemetry
+      }
     }
   }
 }
@@ -114,17 +101,19 @@ export async function initReferralCapture(): Promise<void> {
  * Records a share click event when a user clicks any sharing button.
  */
 export async function trackShareClick(code: string, channel: ReferralChannel, campaignId?: string | null): Promise<void> {
-  if (!code) return;
+  if (!code || typeof window === 'undefined') return;
   const visitorId = getOrCreateVisitorId();
   try {
-    await supabase.functions.invoke('track-referral-event', {
-      body: {
+    await fetch('/api/growth/referral-attribution', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
         referral_code: code.trim().toUpperCase(),
-        event_type: 'share_click',
-        channel,
-        campaign_id: campaignId || null,
         visitor_id: visitorId,
-      },
+        landing_path: window.location.pathname || '/',
+        channel,
+        campaign: campaignId || null,
+      }),
     });
   } catch {
     // Non-blocking
@@ -136,23 +125,31 @@ export async function trackShareClick(code: string, channel: ReferralChannel, ca
  */
 export async function attributeStoredReferral(): Promise<boolean> {
   const { code, channel, campaignId } = getStoredReferral();
-  if (!code) return false;
+  if (!code || typeof window === 'undefined') return false;
 
   const visitorId = getOrCreateVisitorId();
 
   try {
-    const { data, error } = await supabase.functions.invoke('attribute-referral', {
-      body: {
+    const { data: { user } } = await supabase.auth.getUser();
+    const res = await fetch('/api/growth/referral-attribution', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
         referral_code: code,
-        channel,
-        campaign_id: campaignId,
         visitor_id: visitorId,
-      },
+        landing_path: window.location.pathname || '/',
+        channel,
+        campaign: campaignId || null,
+        user_id: user?.id || null,
+      }),
     });
 
-    if (!error && data?.success) {
-      clearStoredReferral();
-      return true;
+    if (res.ok) {
+      const data = await res.json().catch(() => null);
+      if (data?.success && data?.result?.success !== false) {
+        clearStoredReferral();
+        return true;
+      }
     }
   } catch {
     // Non-blocking

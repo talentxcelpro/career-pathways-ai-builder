@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { resolvePostAuthDestination } from '@/utils/intentRouting';
 import { trackAuthSession, AuthMethod } from '@/lib/analytics/conversionTracker';
+import { attributeStoredReferral } from '@/utils/referralTracker';
 
 const OAuthCallback = () => {
   const navigate = useNavigate();
@@ -30,10 +31,14 @@ const OAuthCallback = () => {
           setStatus('retrying');
           // Small delay so the user sees the retrying state, then re-initiate
           await new Promise(r => setTimeout(r, 800));
+          const returnToParam = requestUrl.searchParams.get('returnTo');
+          const retryCallback = returnToParam
+            ? `${window.location.origin}/auth/callback?returnTo=${encodeURIComponent(returnToParam)}`
+            : `${window.location.origin}/auth/callback`;
           const { error: retryError } = await supabase.auth.signInWithOAuth({
             provider: 'linkedin_oidc',
             options: {
-              redirectTo: `${window.location.origin}/auth/callback`,
+              redirectTo: retryCallback,
               scopes: 'openid profile email',
             },
           });
@@ -69,6 +74,7 @@ const OAuthCallback = () => {
               const provider = (oAuthUser.app_metadata?.provider || '').toLowerCase();
               const method: AuthMethod = provider.includes('linkedin') ? 'linkedin' : provider.includes('google') ? 'google' : 'email';
               trackAuthSession(oAuthUser, method);
+              await attributeStoredReferral().catch(() => {});
             }
             if (oAuthUser?.email) {
               const isRecentRegistration = oAuthUser.created_at && (Date.now() - new Date(oAuthUser.created_at).getTime()) < 15 * 60 * 1000;
@@ -141,6 +147,7 @@ const OAuthCallback = () => {
           const provider = (fallbackUser.app_metadata?.provider || '').toLowerCase();
           const method: AuthMethod = provider.includes('linkedin') ? 'linkedin' : provider.includes('google') ? 'google' : 'email';
           trackAuthSession(fallbackUser, method);
+          await attributeStoredReferral().catch(() => {});
           const dest = resolvePostAuthDestination({
             searchParams: requestUrl.searchParams,
             userMetadata: data.session.user.user_metadata,

@@ -55,34 +55,206 @@ Allow: /
 
 
 # ------------------------------
-# Generative AI Search Discovery Crawlers (Real-Time Citations & Search)
+# Generative AI & Search Discovery Crawlers (Real-Time Search Indexing & Citations)
+# Explicitly allowed across Core Platform, TalentScore, Network, Jobs, Resume, Talent, Salary & Sitemaps
 # ------------------------------
 
-User-agent: OAI-SearchBot
+User-agent: Googlebot
 Allow: /
+Allow: /talent-score
+Allow: /network
+Allow: /jobs
+Allow: /talent
+Allow: /reels
+Allow: /communities
+Allow: /passport
+Allow: /career-map
+Allow: /salary
+Allow: /resume
+Allow: /colleges
+Allow: /learning
+Allow: /explore
+Allow: /u/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /.well-known/
+
+User-agent: OAI-SearchBot
+# ChatGPT Search live indexation crawler
+Allow: /
+Allow: /talent-score
+Allow: /network
+Allow: /jobs
+Allow: /talent
+Allow: /reels
+Allow: /communities
+Allow: /passport
+Allow: /career-map
+Allow: /salary
+Allow: /resume
+Allow: /colleges
+Allow: /learning
+Allow: /explore
+Allow: /u/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /.well-known/
 
 User-agent: PerplexityBot
+# Perplexity AI live search engine crawler
 Allow: /
+Allow: /talent-score
+Allow: /network
+Allow: /jobs
+Allow: /talent
+Allow: /reels
+Allow: /communities
+Allow: /passport
+Allow: /career-map
+Allow: /salary
+Allow: /resume
+Allow: /colleges
+Allow: /learning
+Allow: /explore
+Allow: /u/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /.well-known/
+
+User-agent: ClaudeBot
+# Anthropic search and real-time retrieval crawler
+Allow: /
+Allow: /talent-score
+Allow: /network
+Allow: /jobs
+Allow: /talent
+Allow: /reels
+Allow: /communities
+Allow: /passport
+Allow: /career-map
+Allow: /salary
+Allow: /resume
+Allow: /colleges
+Allow: /learning
+Allow: /explore
+Allow: /u/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /.well-known/
 
 User-agent: Claude-User
 Allow: /
+Allow: /talent-score
+Allow: /network
+Allow: /jobs
+Allow: /talent
+Allow: /reels
+Allow: /communities
+Allow: /passport
+Allow: /career-map
+Allow: /salary
+Allow: /resume
+Allow: /colleges
+Allow: /learning
+Allow: /explore
+Allow: /u/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /.well-known/
 
 User-agent: Bingbot
 Allow: /
+Allow: /talent-score
+Allow: /network
+Allow: /jobs
+Allow: /talent
+Allow: /reels
+Allow: /communities
+Allow: /passport
+Allow: /career-map
+Allow: /salary
+Allow: /resume
+Allow: /colleges
+Allow: /learning
+Allow: /explore
+Allow: /u/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /.well-known/
+
+User-agent: Applebot
+# Apple Intelligence and Siri search crawler
+Allow: /
+Allow: /talent-score
+Allow: /network
+Allow: /jobs
+Allow: /talent
+Allow: /salary
+Allow: /resume
+Allow: /llms.txt
+
+User-agent: DuckAssistBot
+# DuckDuckGo AI assistant crawler
+Allow: /
+Allow: /talent-score
+Allow: /network
+Allow: /jobs
+Allow: /talent
+Allow: /salary
+Allow: /resume
+Allow: /llms.txt
+
+User-agent: YouBot
+# You.com AI search crawler
+Allow: /
+Allow: /talent-score
+Allow: /network
+Allow: /jobs
+Allow: /talent
+Allow: /salary
+Allow: /resume
+Allow: /llms.txt
 
 
 # ------------------------------
-# Generative AI & Model Training Crawlers (Restricted to preserve crawl budget & bandwidth)
+# User-Triggered Interactive Fetchers & AI Search Engine Crawlers
+# Allows ChatGPT and search assistants to browse and cite live public jobs, scores & directories
 # ------------------------------
-
-User-agent: GPTBot
-Disallow: /
 
 User-agent: ChatGPT-User
-Disallow: /
+Allow: /
+Allow: /talent-score
+Allow: /jobs/
+Allow: /locations/
+Allow: /u/
+Allow: /talent
+Allow: /network
+Allow: /salary
+Allow: /resume
+Allow: /explore
+Allow: /llms.txt
 
-User-agent: ClaudeBot
-Disallow: /
+User-agent: GPTBot
+Allow: /
+Allow: /talent-score
+Allow: /jobs/
+Allow: /locations/
+Allow: /talent
+Allow: /network
+Allow: /salary
+Allow: /resume
+Allow: /explore
+Allow: /llms.txt
+Disallow: /admin/
+Disallow: /api/auth/
+Disallow: /api/private/
+Disallow: /dashboard/
+Disallow: /employer/dashboard/
+Disallow: /passport/edit/
+
+# ------------------------------
+# Offline Model Pre-Training Scrapers (Restricted to preserve bandwidth & user privacy)
+# ------------------------------
 
 User-agent: anthropic-ai
 Disallow: /
@@ -127,14 +299,16 @@ Disallow: /
 User-agent: *
 Allow: /
 
-# ------------------------------
-# Private app routes are crawlable so search engines can read their noindex
-# response headers. Application authentication remains the access control.
-# ------------------------------
-
+# Private app routes
+Disallow: /admin/
 Disallow: /api/auth/
 Disallow: /api/user/
 Disallow: /api/private/
+Disallow: /dashboard/
+Disallow: /employer/dashboard/
+Disallow: /passport/edit/
+Disallow: /embed/
+Disallow: /api/embed/
 
 # Allow search engine rendering assets
 Allow: /assets/
@@ -142,11 +316,11 @@ Allow: /*.js$
 Allow: /*.css$
 Allow: /*.png$
 Allow: /*.jpg$
+Allow: /*.webp$
 Allow: /*.svg$
-
-# ==========================================================
-# PARAMETER URL CONTROL (Prevent Crawl-Budget Exhaustion)
-# ==========================================================
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /.well-known/
 
 # Block internal search/filter parameter URLs to protect crawl budget
 Disallow: /*?*search=
@@ -155,15 +329,19 @@ Disallow: /*?*q=
 Disallow: /*?*filter=
 Disallow: /*?*sort=
 Disallow: /*?*page=
-Disallow: /*?*utm_
-Disallow: /*?*ref=
-Disallow: /*?*gclid=
-Disallow: /*?*fbclid=
 
 
 # ==========================================================
-# SITEMAP
+# SITEMAP & KNOWLEDGE SPECIFICATIONS
 # ==========================================================
 
 Sitemap: https://talentxcel.in/sitemap.xml
 Sitemap: https://jobs.talentxcel.in/sitemap-jobs.xml
+Sitemap: https://colleges.talentxcel.in/sitemap-colleges.xml
+Sitemap: https://salary.talentxcel.in/sitemap-salary.xml
+Sitemap: https://resume.talentxcel.in/sitemap-resume.xml
+Sitemap: https://careers.talentxcel.in/sitemap-careers.xml
+Sitemap: https://government.talentxcel.in/sitemap-government.xml
+Sitemap: https://employers.talentxcel.in/sitemap-employers.xml
+Sitemap: https://learning.talentxcel.in/sitemap-learning.xml
+Sitemap: https://passport.talentxcel.in/sitemap-passport.xml

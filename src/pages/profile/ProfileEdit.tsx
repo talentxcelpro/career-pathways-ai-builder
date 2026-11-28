@@ -161,8 +161,7 @@ const ProfileEdit = () => {
                 // Heal in database silently
                 supabase.from('profiles').update({
                   profile_picture_url: publicUrl,
-                  profile_photo_url: publicUrl,
-                  updated_at: new Date().toISOString()
+                  profile_photo_url: publicUrl
                 }).eq('id', currentUser.id);
               }
             }
@@ -208,8 +207,38 @@ const ProfileEdit = () => {
         } catch (_) { /* ignore */ }
       }
 
-      // Build safe update payload - NEVER include 'id' in update body to avoid FK validation errors
-      // profile_visibility is managed exclusively via the affirmative-consent RPC (set_public_profile_consent)
+      // 1. Synchronize affirmative consent record with profile_visibility via authorized RPC
+      if (data.profile_visibility) {
+        try {
+          const isPublicConsent = (data.profile_visibility || 'public') === 'public';
+          await supabase.rpc('set_public_profile_consent', {
+            p_granted: isPublicConsent,
+            p_visibility: data.profile_visibility || 'public',
+            p_source: 'profile_settings'
+          });
+        } catch (consentErr) {
+          console.warn('Consent RPC update notice:', consentErr);
+        }
+      }
+
+      // 2. Synchronize auth user metadata so session-based avatars and names update immediately
+      try {
+        await supabase.auth.updateUser({
+          data: {
+            ...(data.full_name?.trim() ? { full_name: data.full_name.trim() } : {}),
+            ...(cleanPictureUrl ? { 
+              avatar_url: cleanPictureUrl,
+              picture: cleanPictureUrl,
+              profile_picture_url: cleanPictureUrl
+            } : {})
+          }
+        });
+      } catch (authErr) {
+        console.warn('Auth metadata sync notice:', authErr);
+      }
+
+      // 3. Build safe update payload strictly matching user-permitted CLS columns
+      // (NEVER include updated_at, created_at, id, or system columns to avoid Postgres 42501 error)
       const updatePayload: Record<string, any> = {
         full_name: data.full_name?.trim() || null,
         title: data.title?.trim() || null,
@@ -225,36 +254,10 @@ const ProfileEdit = () => {
         profile_picture_url: cleanPictureUrl,
         profile_photo_url: cleanPictureUrl,
         resume_url: data.resume_url?.trim() || null,
-        updated_at: new Date().toISOString()
       };
-
-      if (data.social_links && typeof data.social_links === 'object') {
-        updatePayload.social_links = data.social_links;
-      }
-
-      if (normalizedWorkExperiences && normalizedWorkExperiences.length > 0) {
-        updatePayload.work_experiences = normalizedWorkExperiences;
-      }
 
       if (data.email && data.email.trim()) {
         updatePayload.email = data.email.trim();
-      }
-
-      if (data.custom_profile_url && data.custom_profile_url.trim()) {
-        updatePayload.custom_profile_url = data.custom_profile_url.trim();
-      }
-
-      // Handle affirmative consent & visibility via secure RPC if changed
-      if (data.profile_visibility && data.profile_visibility !== profile?.profile_visibility) {
-        try {
-          await supabase.rpc('set_public_profile_consent', {
-            p_granted: data.profile_visibility === 'public',
-            p_visibility: data.profile_visibility,
-            p_source: 'profile_settings'
-          });
-        } catch (consentErr) {
-          console.warn('Consent RPC update notice:', consentErr);
-        }
       }
 
       // Try to update existing profile first
@@ -266,18 +269,6 @@ const ProfileEdit = () => {
         .maybeSingle();
 
       if (updateError) {
-        // If unique constraint violation on custom_profile_url, retry without custom_profile_url
-        if (updateError.code === '23505' && updatePayload.custom_profile_url) {
-          delete updatePayload.custom_profile_url;
-          const { data: retryUpdated, error: retryError } = await supabase
-            .from('profiles')
-            .update(updatePayload)
-            .eq('id', activeUser.id)
-            .select()
-            .maybeSingle();
-          if (retryError) throw retryError;
-          return retryUpdated;
-        }
         console.error('Profile update failed:', updateError);
         throw updateError;
       }
@@ -329,13 +320,39 @@ const ProfileEdit = () => {
       }
       return inserted;
     },
-    onSuccess: () => {
+    onSuccess: (savedData: any) => {
       queryClient.invalidateQueries({ queryKey: ['profile'] });
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
+      queryClient.invalidateQueries({ queryKey: ['live-user-profile-card'] });
+      queryClient.invalidateQueries({ queryKey: ['network-feed'] });
       toast({
         title: "Profile Updated",
         description: "Your profile has been successfully updated.",
       });
+
+      // Trigger authenticated edge cache purge & IndexNow search discovery webhook
+      try {
+        const username = savedData?.username || profile?.username;
+        const userId = currentUser?.id || savedData?.id;
+        const isPublic = formData.profile_visibility === 'public';
+        const action = isPublic ? 'update' : 'revoke';
+
+        supabase.auth.getSession().then(({ data: { session } }) => {
+          if (session?.access_token && (username || userId)) {
+            fetch('/api/notify-search-engines', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${session.access_token}`,
+              },
+              body: JSON.stringify({ username, userId, action }),
+            }).catch(() => {});
+          }
+        }).catch(() => {});
+      } catch {
+        // non-blocking background notification
+      }
+
       navigate('/profile');
     },
     onError: (error: unknown) => {

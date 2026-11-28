@@ -74,7 +74,7 @@ export function generateSubdomainHomepages() {
       html = html.replace('</head>', `<meta name="description" content="${identity.description}">\n</head>`);
     }
 
-    // 3. Remove all existing canonical tags and inject single authoritative self-referencing canonical
+    // 3. Remove all existing canonical tags and inject the subdomain's authoritative root canonical
     html = html.replace(/<link[^>]*rel=["']canonical["'][^>]*>\s*/gi, '');
     const canonicalTag = `<link rel="canonical" href="${identity.canonical}" />\n`;
     html = html.replace('</head>', `${canonicalTag}</head>`);

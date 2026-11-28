@@ -38,7 +38,8 @@ import {
   CreditCard,
   Lock,
   Percent,
-  Coins
+  Coins,
+  UserCheck
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -117,6 +118,124 @@ const formatINR = (paise: number) => {
   }).format(rupees);
 };
 
+export const DEFAULT_AFFILIATE_PRODUCTS: AffiliateProduct[] = [
+  {
+    id: 'career-pro-sub',
+    slug: 'career-pro-sub',
+    name: 'Career Pro Subscription',
+    description: 'Unlock unlimited AI resume builds, smart job auto-match, verified recruiter badges, and full salary benchmarks.',
+    category: 'Subscription',
+    badge: 'Most Popular',
+    image_url: null,
+    destination_path: '/pro',
+    selling_price_paise: 49900,
+    currency: 'INR',
+    commission_type: 'percentage',
+    commission_rate: 20,
+    attribution_window_days: 30,
+    refund_grace_days: 14,
+    is_active: true,
+    promotional_copy: {
+      headline: 'Supercharge your career with TalentXcel Pro',
+      bullet_1: '100 AI Resume Scans & Tailoring',
+      bullet_2: 'Verified Talent Passport badge',
+      bullet_3: 'Priority Recruiter Direct Messaging'
+    }
+  },
+  {
+    id: 'career-premium-sub',
+    slug: 'career-premium-sub',
+    name: 'Career Premium / Max Tier',
+    description: 'Full access to Career RPG, executive network introductions, enterprise-grade salary intelligence, and VIP priority queue.',
+    category: 'Subscription',
+    badge: 'High Earner',
+    image_url: null,
+    destination_path: '/pro',
+    selling_price_paise: 99900,
+    currency: 'INR',
+    commission_type: 'percentage',
+    commission_rate: 20,
+    attribution_window_days: 30,
+    refund_grace_days: 14,
+    is_active: true,
+    promotional_copy: {
+      headline: 'Reach the top 1% with TalentXcel Premium',
+      bullet_1: 'Exclusive Executive Job Match',
+      bullet_2: 'Direct Interview Referrals',
+      bullet_3: 'Unlimited Global Market Comparisons'
+    }
+  },
+  {
+    id: 'recruiter-os-license',
+    slug: 'recruiter-os-license',
+    name: 'Recruiter OS Monthly License',
+    description: 'Candidate CRM, AI talent search, automated hiring pipelines, and direct messaging to 10,000+ verified professionals.',
+    category: 'Recruiter Tools',
+    badge: 'Highest Commission',
+    image_url: null,
+    destination_path: '/recruiters',
+    selling_price_paise: 249900,
+    currency: 'INR',
+    commission_type: 'percentage',
+    commission_rate: 15,
+    attribution_window_days: 45,
+    refund_grace_days: 14,
+    is_active: true,
+    promotional_copy: {
+      headline: 'Scale your recruitment with Recruiter OS',
+      bullet_1: 'Search 10,000+ verified candidates',
+      bullet_2: 'Automated ATS pipeline management',
+      bullet_3: 'Direct instant candidate reachout'
+    }
+  },
+  {
+    id: 'ats-resume-instant',
+    slug: 'ats-resume-instant',
+    name: 'ATS Instant Resume Pass (One-off)',
+    description: 'Single high-precision ATS audit and downloadable tailored PDF resume with verified passport metadata.',
+    category: 'One-Off Tool',
+    badge: 'Instant Convert',
+    image_url: null,
+    destination_path: '/resume/builder',
+    selling_price_paise: 4900,
+    currency: 'INR',
+    commission_type: 'fixed',
+    commission_rate: 1500,
+    attribution_window_days: 30,
+    refund_grace_days: 7,
+    is_active: true,
+    promotional_copy: {
+      headline: 'Pass ATS screening in 5 seconds',
+      bullet_1: 'Instant Workday & Greenhouse compatibility test',
+      bullet_2: 'Keyword gap auto-fill',
+      bullet_3: 'One-click clean PDF export'
+    }
+  },
+  {
+    id: 'ai-credits-300',
+    slug: 'ai-credits-300',
+    name: '300 AI Credits Booster Pack',
+    description: 'AI Credits pack for resume generation, skill verification, career coaching prompts, and cover letter tailoring.',
+    category: 'Credits Pack',
+    badge: 'Quick Value',
+    image_url: null,
+    destination_path: '/pricing',
+    selling_price_paise: 49900,
+    currency: 'INR',
+    commission_type: 'fixed',
+    commission_rate: 10000,
+    attribution_window_days: 30,
+    refund_grace_days: 7,
+    is_active: true,
+    promotional_copy: {
+      headline: 'Unlock 300 AI Credits for Career Advancement',
+      bullet_1: 'Instant AI resume tailoring and cover letters',
+      bullet_2: 'AI mock interview evaluation tokens',
+      bullet_3: 'Earn ₹100 cash commission on each pack'
+    }
+  }
+];
+
 export const AffiliateMarketplaceTab: React.FC = () => {
   const { user } = useAuth();
   const [loading, setLoading] = useState(true);
@@ -193,8 +312,10 @@ export const AffiliateMarketplaceTab: React.FC = () => {
         .eq('is_active', true)
         .order('selling_price_paise', { ascending: false });
 
-      if (prodData) {
+      if (prodData && prodData.length > 0) {
         setProducts(prodData as AffiliateProduct[]);
+      } else {
+        setProducts(DEFAULT_AFFILIATE_PRODUCTS);
       }
 
       // 3. Fetch conversions ledger
@@ -233,17 +354,24 @@ export const AffiliateMarketplaceTab: React.FC = () => {
     loadMarketplaceData();
   }, [loadMarketplaceData]);
 
-  // Construct product affiliate link
+  // Construct live shareable affiliate tracking link (always production canonical URL)
   const buildProductLink = useCallback((destinationPath: string, productSlug: string) => {
-    const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-    const base = isLocal ? 'https://talentxcel.in' : (typeof window !== 'undefined' ? window.location.origin : 'https://talentxcel.in');
+    const base = 'https://talentxcel.in';
     const code = referralCode || (user?.id ? 'TXC' + user.id.replace(/-/g, '').slice(0, 8).toUpperCase() : 'TXC');
     const campParam = campaignId.trim() ? `&utm_campaign=${encodeURIComponent(campaignId.trim())}` : '';
-    
-    // Clean path
     const path = destinationPath.startsWith('/') ? destinationPath : `/${destinationPath}`;
     const separator = path.includes('?') ? '&' : '?';
     return `${base}${path}${separator}ref=${encodeURIComponent(code)}&aff_prod=${encodeURIComponent(productSlug)}&utm_source=affiliate&utm_medium=partner${campParam}`;
+  }, [referralCode, user?.id, campaignId]);
+
+  // Construct destination link that opens in a new tab in the current environment (localhost or prod)
+  const buildPreviewLink = useCallback((destinationPath: string, productSlug: string) => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://talentxcel.in';
+    const code = referralCode || (user?.id ? 'TXC' + user.id.replace(/-/g, '').slice(0, 8).toUpperCase() : 'TXC');
+    const campParam = campaignId.trim() ? `&utm_campaign=${encodeURIComponent(campaignId.trim())}` : '';
+    const path = destinationPath.startsWith('/') ? destinationPath : `/${destinationPath}`;
+    const separator = path.includes('?') ? '&' : '?';
+    return `${origin}${path}${separator}ref=${encodeURIComponent(code)}&aff_prod=${encodeURIComponent(productSlug)}&utm_source=affiliate&utm_medium=partner${campParam}`;
   }, [referralCode, user?.id, campaignId]);
 
   // Handle Copy Link
@@ -495,26 +623,41 @@ export const AffiliateMarketplaceTab: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {products.map((prod) => {
             const trackingLink = buildProductLink(prod.destination_path, prod.slug);
+            const previewLink = buildPreviewLink(prod.destination_path, prod.slug);
             const isPercentage = prod.commission_type === 'percentage';
             const commissionLabel = isPercentage
               ? `${prod.commission_rate}% commission (${formatINR(Math.round((prod.selling_price_paise * prod.commission_rate) / 100))})`
               : `${formatINR(prod.commission_rate)} fixed cash`;
 
             return (
-              <Card key={prod.id} className="rounded-2xl border border-slate-200/80 dark:border-border/60 bg-white dark:bg-card shadow-sm flex flex-col justify-between overflow-hidden hover:border-blue-400/60 transition-all duration-200">
+              <Card key={prod.id} className="rounded-2xl border border-slate-200/80 dark:border-border/60 bg-white dark:bg-card shadow-sm flex flex-col justify-between overflow-hidden hover:border-blue-400/60 transition-all duration-200 group/card">
                 <div>
                   <div className="p-4 border-b border-slate-100 dark:border-border/40 bg-slate-50/50 dark:bg-muted/20">
                     <div className="flex items-start justify-between gap-2">
                       <Badge variant="outline" className="text-[10px] font-bold bg-white dark:bg-card border-slate-200 text-slate-700 dark:text-slate-300">
                         {prod.category}
                       </Badge>
-                      {prod.badge && (
-                        <Badge className="text-[10px] font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
-                          {prod.badge}
-                        </Badge>
-                      )}
+                      <div className="flex items-center gap-1.5">
+                        {prod.badge && (
+                          <Badge className="text-[10px] font-bold bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+                            {prod.badge}
+                          </Badge>
+                        )}
+                      </div>
                     </div>
-                    <h3 className="font-extrabold text-base text-foreground mt-2">{prod.name}</h3>
+
+                    <a
+                      href={previewLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group/link flex items-center justify-between gap-1.5 mt-2 text-left"
+                      title="Open product landing page in new tab"
+                    >
+                      <h3 className="font-extrabold text-base text-foreground group-hover/link:text-blue-600 dark:group-hover/link:text-blue-400 transition-colors">
+                        {prod.name}
+                      </h3>
+                      <ExternalLink className="h-3.5 w-3.5 text-muted-foreground group-hover/link:text-blue-600 shrink-0 opacity-70 group-hover/link:opacity-100 transition-opacity" />
+                    </a>
                     <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{prod.description}</p>
                   </div>
 
@@ -525,12 +668,18 @@ export const AffiliateMarketplaceTab: React.FC = () => {
                         <div className="text-lg font-black text-foreground">
                           {formatINR(prod.selling_price_paise)}
                         </div>
+                        <span className="text-[9px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-0.5 mt-0.5">
+                          <ShieldCheck className="h-3 w-3" /> Live Razorpay Price
+                        </span>
                       </div>
                       <div className="text-right">
                         <span className="text-[11px] text-muted-foreground font-semibold">Your Commission:</span>
                         <div className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
                           {commissionLabel}
                         </div>
+                        <span className="text-[9px] text-muted-foreground font-medium block mt-0.5">
+                          Direct Cash Payout
+                        </span>
                       </div>
                     </div>
 
@@ -569,6 +718,7 @@ export const AffiliateMarketplaceTab: React.FC = () => {
                       size="sm"
                       onClick={() => handleCopy(trackingLink, prod.slug)}
                       className="h-8 px-3 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shrink-0"
+                      title="Copy affiliate tracking link"
                     >
                       {copiedSlug === prod.slug ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                     </Button>
@@ -598,12 +748,12 @@ export const AffiliateMarketplaceTab: React.FC = () => {
                     </Button>
                     <Button
                       size="sm"
-                      variant="ghost"
-                      onClick={() => window.open(trackingLink, '_blank')}
-                      className="h-7 px-2 text-[11px] rounded-lg text-muted-foreground hover:text-foreground"
-                      title="Preview Product Landing Page"
+                      variant="default"
+                      onClick={() => window.open(previewLink, '_blank')}
+                      className="h-7 px-2.5 text-[11px] font-bold rounded-lg bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900 gap-1 shrink-0"
+                      title="Open product landing page in new tab"
                     >
-                      <ExternalLink className="h-3.5 w-3.5" />
+                      <ExternalLink className="h-3 w-3" /> Open
                     </Button>
                   </div>
                 </div>

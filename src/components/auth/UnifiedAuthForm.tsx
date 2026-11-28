@@ -11,8 +11,9 @@ import { SocialLogin } from './SocialLogin';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import talentxcelLogo from '@/assets/talentxcel-logo.png';
 import { conversionTelemetry } from '@/utils/conversionTelemetry';
-import { PLATFORM_METRICS } from '@/config/platformMetrics';
+import { usePlatformMetrics } from '@/config/platformMetrics';
 import { trackAuthSession } from '@/lib/analytics/conversionTracker';
+import { getStoredReferral, attributeStoredReferral } from '@/utils/referralTracker';
 
 interface UnifiedAuthFormProps {
   onSuccess?: () => void;
@@ -20,6 +21,7 @@ interface UnifiedAuthFormProps {
 }
 
 export const UnifiedAuthForm = ({ onSuccess, initialMode }: UnifiedAuthFormProps) => {
+  const PLATFORM_METRICS = usePlatformMetrics();
   const [searchParams] = useSearchParams();
   const [isLogin, setIsLogin] = useState(() => {
     if (initialMode) return initialMode !== 'signup';
@@ -118,6 +120,7 @@ export const UnifiedAuthForm = ({ onSuccess, initialMode }: UnifiedAuthFormProps
               role: userRole,
               user_type: userRole,
               company_name: accountType === 'employer' ? formData.companyName.trim() : undefined,
+              referral_code: getStoredReferral().code || undefined,
             },
             emailRedirectTo: `${window.location.origin}/`
           }
@@ -130,6 +133,7 @@ export const UnifiedAuthForm = ({ onSuccess, initialMode }: UnifiedAuthFormProps
 
         if (data.user) {
           trackAuthSession(data.user, 'email', true);
+          await attributeStoredReferral().catch(() => {});
           if (accountType === 'employer') {
             localStorage.setItem('txc_active_workspace', 'employer');
           } else {

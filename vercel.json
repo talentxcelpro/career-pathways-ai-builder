@@ -46,6 +46,48 @@
       ]
     },
     {
+      "source": "/embed/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; font-src 'self' https: data:; connect-src 'self' https://*.talentxcel.in https://*.supabase.co https://dthlgsnakhoftinssokm.supabase.co; frame-ancestors *;"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "ALLOWALL"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/api/embed/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Access-Control-Allow-Methods",
+          "value": "GET, POST, OPTIONS"
+        },
+        {
+          "key": "Access-Control-Allow-Headers",
+          "value": "Content-Type"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         {
@@ -67,11 +109,11 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800"
+          "value": "public, max-age=300, s-maxage=3600, stale-while-revalidate=3600"
         },
         {
           "key": "CDN-Cache-Control",
-          "value": "max-age=86400, stale-while-revalidate=604800"
+          "value": "max-age=3600, stale-while-revalidate=3600"
         }
       ]
     },
@@ -129,6 +171,19 @@
         {
           "key": "CDN-Cache-Control",
           "value": "max-age=31536000"
+        }
+      ]
+    },
+    {
+      "source": "/(.*\\.(?:webp|png|jpg|jpeg|svg|ico|woff2))",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "max-age=604800, stale-while-revalidate=86400"
         }
       ]
     },
@@ -1256,7 +1311,7 @@
       ]
     },
     {
-      "source": "/mobile-:path*",
+      "source": "/mobile-(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -1407,6 +1462,50 @@
       "permanent": true
     },
     {
+      "source": "/employers",
+      "has": [
+        {
+          "type": "host",
+          "value": "talentxcel.in"
+        }
+      ],
+      "destination": "https://employers.talentxcel.in/",
+      "permanent": true
+    },
+    {
+      "source": "/employer",
+      "has": [
+        {
+          "type": "host",
+          "value": "talentxcel.in"
+        }
+      ],
+      "destination": "https://employers.talentxcel.in/",
+      "permanent": true
+    },
+    {
+      "source": "/employers",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.talentxcel.in"
+        }
+      ],
+      "destination": "https://employers.talentxcel.in/",
+      "permanent": true
+    },
+    {
+      "source": "/employer",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.talentxcel.in"
+        }
+      ],
+      "destination": "https://employers.talentxcel.in/",
+      "permanent": true
+    },
+    {
       "source": "/government-jobs",
       "has": [
         {
@@ -1453,6 +1552,26 @@
       "source": "/referral",
       "destination": "/network?tab=refer-and-earn",
       "permanent": false
+    },
+    {
+      "source": "/skills/c-plus-plus",
+      "destination": "/career-insights",
+      "permanent": true
+    },
+    {
+      "source": "/company/salesforce/jobs/data-engineer",
+      "destination": "/career-insights",
+      "permanent": true
+    },
+    {
+      "source": "/ai-career-operating-system",
+      "destination": "/career-insights",
+      "permanent": true
+    },
+    {
+      "source": "/career-operating-system",
+      "destination": "/career-insights",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -1624,7 +1743,7 @@
           "value": "passport.talentxcel.in"
         }
       ],
-      "destination": "/sitemap-passport.xml"
+      "destination": "/api/sitemap-passport"
     },
     {
       "source": "/robots.txt",
@@ -1857,6 +1976,18 @@
       "destination": "/api/seo/:path*"
     },
     {
+      "source": "/api/embed/asset",
+      "destination": "/api/embed/asset"
+    },
+    {
+      "source": "/api/embed/telemetry",
+      "destination": "/api/embed/telemetry"
+    },
+    {
+      "source": "/api/embed/:path*",
+      "destination": "/api/embed/:path*"
+    },
+    {
       "source": "/api/badge",
       "destination": "/api/badge"
     },
@@ -1922,10 +2053,18 @@
         {
           "type": "header",
           "key": "User-Agent",
-          "value": ".*(Googlebot|bingbot|Baiduspider|YandexBot|DuckDuckBot|Slurp|facebookexternalhit|LinkedInBot|Twitterbot|Applebot|WhatsApp|TelegramBot|ChatGPT|PerplexityBot|ClaudeBot).*"
+          "value": ".*(Googlebot|bingbot|Baiduspider|YandexBot|DuckDuckBot|DuckAssistBot|Slurp|facebookexternalhit|LinkedInBot|Twitterbot|Applebot|WhatsApp|TelegramBot|ChatGPT|ChatGPT-User|GPTBot|OAI-SearchBot|PerplexityBot|ClaudeBot|Claude-User|anthropic-ai|cohere-ai|Meta-ExternalAgent|Grok|DeepSeekBot|MistralBot|YouBot).*"
         }
       ],
       "destination": "/api/seo-render?path=$1"
+    },
+    {
+      "source": "/sitemap-passport.xml",
+      "destination": "/api/sitemap-passport"
+    },
+    {
+      "source": "/sitemap-rankings.xml",
+      "destination": "/api/seo-render?path=sitemap-rankings.xml"
     },
     {
       "source": "/(sitemap[^/]*\\.xml)",
