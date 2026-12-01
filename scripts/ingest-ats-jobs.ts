@@ -536,9 +536,13 @@ export function normalizeSmartRecruitersJob(raw: any, companyName: string): RawJ
   const companyIdentifier = raw.company?.identifier || companyName.toLowerCase().replace(/[^a-z0-9]/g, '');
   const applyUrl = raw.ref || (raw.id ? `https://jobs.smartrecruiters.com/${companyIdentifier}/${raw.id}` : '');
 
-  let description = raw.jobAd?.sections?.jobDescription?.text
-    || raw.jobAd?.sections?.qualifications?.text
-    || '';
+  const sections = raw.jobAd?.sections || {};
+  const sectionParts = [
+    sections.jobDescription?.text,
+    sections.qualifications?.text ? `<h3>Qualifications</h3>\n${sections.qualifications.text}` : '',
+    sections.additionalInformation?.text ? `<h3>Additional Information</h3>\n${sections.additionalInformation.text}` : '',
+  ].filter(Boolean);
+  let description = sectionParts.join('\n\n').trim();
   if (description.length < 300) {
     const fn = raw.function?.label ? `Function: ${raw.function.label}. ` : '';
     const exp = raw.experienceLevel?.label ? `Experience: ${raw.experienceLevel.label}. ` : '';
@@ -865,7 +869,20 @@ export async function runAtsIngestionBatch(
         } else if (src.provider === 'lever') {
           payload = normalizeLeverJob(raw, src.company_name);
         } else if (src.provider === 'smartrecruiters') {
-          payload = normalizeSmartRecruitersJob(raw, src.company_name);
+          let detailRaw = raw;
+          if (!raw.jobAd?.sections?.jobDescription?.text && (raw.ref || raw.id)) {
+            const cId = raw.company?.identifier || src.company_name.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const detailUrl = raw.ref || `https://api.smartrecruiters.com/v1/companies/${cId}/postings/${raw.id}`;
+            try {
+              const dRes = await fetch(detailUrl, { signal: AbortSignal.timeout(5000) });
+              if (dRes.ok) {
+                detailRaw = await dRes.json();
+              }
+            } catch {
+              // Fallback to list payload if detail fetch times out
+            }
+          }
+          payload = normalizeSmartRecruitersJob(detailRaw, src.company_name);
         } else if (src.provider === 'ashby') {
           payload = normalizeAshbyJob(raw, src.company_name);
         } else if (src.provider === 'psu_feed') {
@@ -995,7 +1012,9 @@ export async function runAtsIngestionBatch(
           apply_url: payload.apply_url,
           external_url: payload.apply_url,
           is_active: true,
+          is_test: false,
           status: 'active',
+          job_status: 'open',
           listing_verified: true,
           is_remote: /remote/i.test(payload.location),
           employment_type: payload.employment_type || (isIntern ? 'Internship' : 'Full-time'),
