@@ -2197,14 +2197,19 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
         </section>
       `;
     }
-    // 5D: jobs/:role-in-:city (Pattern 1 - Rule of 3 enforced)
-    else if (secondary.includes('-in-')) {
-      const partsRoleCity = secondary.split('-in-');
-      const roleSlug = partsRoleCity[0].toLowerCase();
-      const citySlug = partsRoleCity.slice(1).join('-in-').toLowerCase();
-      if (!CANONICAL_ROLES_SET.has(roleSlug) || !CANONICAL_CITIES_SET.has(citySlug)) {
-        return null; // Soft 404 guard
-      }
+    // 5D: jobs/:role-in-:city (Pattern 1 - Rule of 3 enforced; only match if canonical role + city, otherwise fall through to single job lookup)
+    else if (
+      secondary.includes('-in-') &&
+      (() => {
+        const idx = secondary.indexOf('-in-');
+        const r = secondary.slice(0, idx).toLowerCase();
+        const c = secondary.slice(idx + 4).toLowerCase();
+        return CANONICAL_ROLES_SET.has(r) && CANONICAL_CITIES_SET.has(c);
+      })()
+    ) {
+      const idx = secondary.indexOf('-in-');
+      const roleSlug = secondary.slice(0, idx).toLowerCase();
+      const citySlug = secondary.slice(idx + 4).toLowerCase();
       const roleName = formatTitle(roleSlug);
       const cityName = formatTitle(citySlug);
       const hubStats = await fetchHubLiveStats({ roleSlug, citySlug });
