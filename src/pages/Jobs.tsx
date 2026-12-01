@@ -40,6 +40,7 @@ import { HundredsOfIndustriesSection } from '@/components/jobs/HundredsOfIndustr
 import { OptimizedJobCard } from '@/components/jobs/OptimizedJobCard';
 import { CompactJobCard } from '@/components/jobs/CompactJobCard';
 import { SocialNetworkConversionCTA } from '@/components/network/SocialNetworkConversionCTA';
+import { StickyHubJobAlertBar } from '@/components/jobs/StickyHubJobAlertBar';
 
 // Input validation schema for security
 const filtersSchema = z.object({
@@ -823,6 +824,10 @@ const Jobs = () => {
       
       {/* Mobile Bottom Navigation Spacer */}
       <div className="h-20 lg:h-0" />
+      <StickyHubJobAlertBar
+        roleName={filters.search || 'Tech & Corporate'}
+        cityName={filters.location || 'India'}
+      />
     </>
   );
 };

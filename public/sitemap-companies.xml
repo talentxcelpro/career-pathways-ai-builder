@@ -56,6 +56,11 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://talentxcel.in/company/south-indian-bank</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
     <loc>https://talentxcel.in/company/zomato</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -66,7 +71,17 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://talentxcel.in/company/tata-power</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
     <loc>https://talentxcel.in/company/raymond</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://talentxcel.in/company/karnataka-bank</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>

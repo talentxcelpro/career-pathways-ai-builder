@@ -95,12 +95,12 @@ export const SalaryMatchingJobs: React.FC<{ benchmark: CompensationBenchmark }> 
             </CardDescription>
           </div>
           <a
-            href="https://jobs.talentxcel.in/"
+            href="https://talentxcel.in/jobs"
             target="_blank"
             rel="noreferrer"
             className="text-xs font-semibold text-primary flex items-center gap-1 self-start sm:self-auto"
           >
-            Explore 10,000+ Jobs on jobs.talentxcel.in <ExternalLink className="h-3 w-3" />
+            Explore 8,000+ Jobs on TalentXcel <ExternalLink className="h-3 w-3" />
           </a>
         </div>
       </CardHeader>
@@ -161,7 +161,7 @@ export const SalaryMatchingJobs: React.FC<{ benchmark: CompensationBenchmark }> 
                   </div>
 
                   <a
-                    href={`https://jobs.talentxcel.in/jobs/${jobSlug}`}
+                    href={`https://talentxcel.in/jobs/${jobSlug}`}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center justify-between text-xs font-semibold text-primary pt-2 border-t border-slate-200/80 dark:border-slate-800 hover:underline"
@@ -177,7 +177,7 @@ export const SalaryMatchingJobs: React.FC<{ benchmark: CompensationBenchmark }> 
           <div className="p-8 text-center rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 text-xs text-slate-500 space-y-2">
             <p>Direct match listings currently updating in this cohort.</p>
             <a
-              href="https://jobs.talentxcel.in/"
+              href="https://talentxcel.in/jobs"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-primary font-semibold hover:underline"

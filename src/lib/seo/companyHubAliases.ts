@@ -1,6 +1,6 @@
 import { normalizeSlug } from './canonicalUrls.js';
 
-export const COMPANY_HUB_INDEX_THRESHOLD = 10;
+export const COMPANY_HUB_INDEX_THRESHOLD = 3;
 
 /**
  * Maps canonical company hub slugs to case-insensitive company_name prefixes/substrings

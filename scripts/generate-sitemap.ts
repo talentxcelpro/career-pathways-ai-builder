@@ -468,6 +468,11 @@ export async function generateProductionSitemaps() {
     { path: '/resume/templates', changefreq: 'weekly', priority: '0.8' },
     { path: '/tools/ats-checker', changefreq: 'daily', priority: '0.9' },
     { path: '/tools/resume-checker', changefreq: 'daily', priority: '0.9' },
+    ...CANONICAL_ROLES.slice(0, 30).map((r) => ({
+      path: `/resume/ats-check/${r}`,
+      changefreq: 'weekly' as const,
+      priority: '0.8',
+    })),
     ...CANONICAL_ROLES.slice(0, 30).map((role) => ({
       path: `/resume/${role}/ats-keywords`,
       changefreq: 'daily' as const,

@@ -25,7 +25,7 @@ export const RelatedSubdomainLinks: React.FC<RelatedSubdomainLinksProps> = ({
   const links = [
     {
       title: `Live ${role} Vacancies in ${targetCity}`,
-      url: `https://jobs.talentxcel.in/jobs/${roleSlug}/${citySlug}`,
+      url: `https://talentxcel.in/jobs/${roleSlug}/${citySlug}`,
       desc: `Explore verified openings with direct employer applications and transparent compensation in ${targetCity}.`,
       icon: Briefcase,
       badge: 'Jobs Universe',

@@ -1002,13 +1002,43 @@ export const ATSOptimizer: React.FC = () => {
                               Missing Essential Industry Keywords ({report.missingKeywords.length})
                             </span>
                           </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {report.missingKeywords.map((kw, i) => (
-                              <span key={i} className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800">
-                                + {kw}
-                              </span>
-                            ))}
-                          </div>
+                          {user ? (
+                            <div className="flex flex-wrap gap-1.5">
+                              {report.missingKeywords.map((kw, i) => (
+                                <span key={i} className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800">
+                                  + {kw}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="p-3.5 rounded-xl border border-amber-200 bg-amber-50/70 dark:bg-amber-950/30 dark:border-amber-800/60 space-y-2.5">
+                              <div className="flex flex-wrap gap-1.5 blur-[4px] select-none pointer-events-none" aria-hidden="true">
+                                {report.missingKeywords.map((kw, i) => (
+                                  <span key={i} className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">
+                                    + {kw}
+                                  </span>
+                                ))}
+                              </div>
+                              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+                                <span className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+                                  Unlock all {report.missingKeywords.length} missing {targetRole} keywords with 1-Tap free signup
+                                </span>
+                                <Button
+                                  size="sm"
+                                  onClick={() => {
+                                    conversionTelemetry.track('ats_missing_keywords_1tap_clicked', { role: targetRole, score: report.score });
+                                    supabase.auth.signInWithOAuth({
+                                      provider: 'google',
+                                      options: { redirectTo: window.location.href },
+                                    });
+                                  }}
+                                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold h-8 px-3 rounded-lg shrink-0"
+                                >
+                                  1-Tap Google Unlock &rarr;
+                                </Button>
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </div>
 
