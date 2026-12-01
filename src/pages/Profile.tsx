@@ -18,6 +18,7 @@ import ProBadge from '@/components/network/ProBadge';
 import { useAuth } from '@/contexts/AuthContext';
 import { SessionStatusIndicator } from '@/components/auth/SessionStatusIndicator';
 import { ListenButton } from '@/components/voice/ListenButton';
+import { getResumeSignedUrl } from '@/lib/storage/resumeSignedUrl';
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -183,11 +184,15 @@ const Profile = () => {
                   Share
                 </Button>
                 {profile?.resume_url && (
-                  <Button variant="outline" asChild>
-                    <a href={profile.resume_url} target="_blank" rel="noopener noreferrer">
-                      <Download className="h-4 w-4 mr-2" />
-                      Resume
-                    </a>
+                  <Button
+                    variant="outline"
+                    onClick={async () => {
+                      const signed = await getResumeSignedUrl(supabase, profile.resume_url, 300);
+                      if (signed) window.open(signed, '_blank', 'noopener,noreferrer');
+                    }}
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Resume
                   </Button>
                 )}
               </div>

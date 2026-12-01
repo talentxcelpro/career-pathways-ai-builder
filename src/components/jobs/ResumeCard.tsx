@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FileText, Eye, Download } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { getResumeSignedUrl } from "@/lib/storage/resumeSignedUrl";
 
 interface ResumeCardProps {
   resumeUrl?: string;
@@ -11,10 +13,27 @@ interface ResumeCardProps {
 export const ResumeCard: React.FC<ResumeCardProps> = ({ resumeUrl, profileResumeUrl }) => {
   const finalResumeUrl = resumeUrl || profileResumeUrl;
   const hasResume = !!finalResumeUrl;
+  const [signedUrl, setSignedUrl] = useState<string | null>(null);
 
-  const handleAction = () => {
-    if (finalResumeUrl) {
-      window.open(finalResumeUrl, '_blank');
+  useEffect(() => {
+    let active = true;
+    if (!finalResumeUrl) {
+      setSignedUrl(null);
+      return;
+    }
+    getResumeSignedUrl(supabase, finalResumeUrl, 300).then((url) => {
+      if (active) setSignedUrl(url);
+    });
+    return () => {
+      active = false;
+    };
+  }, [finalResumeUrl]);
+
+  const handleAction = async () => {
+    if (!finalResumeUrl) return;
+    const url = signedUrl || (await getResumeSignedUrl(supabase, finalResumeUrl, 300));
+    if (url) {
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -55,8 +74,8 @@ export const ResumeCard: React.FC<ResumeCardProps> = ({ resumeUrl, profileResume
             </div>
             
             <div className="border rounded-lg h-96 bg-white overflow-hidden flex items-center justify-center">
-              {finalResumeUrl.toLowerCase().includes('.pdf') ? (
-                <iframe src={finalResumeUrl} className="w-full h-full" title="Resume PDF Viewer" />
+              {finalResumeUrl.toLowerCase().includes('.pdf') && signedUrl ? (
+                <iframe src={signedUrl} className="w-full h-full" title="Resume PDF Viewer" />
               ) : (
                 <div className="text-center p-6">
                   <FileText className="h-12 w-12 text-blue-500 mx-auto mb-4" />
