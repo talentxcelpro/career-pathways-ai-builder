@@ -1083,6 +1083,33 @@ export default function JobDetails() {
             </section>
           )}
 
+          {/* Clean Internal Link Block: Role, Role in City, Company, ATS Checker */}
+          <nav aria-label="Related Career Paths" className="bg-white border-2 border-slate-200/80 rounded-2xl p-6 shadow-sm space-y-3">
+            <h3 className="text-sm font-bold text-slate-900">Explore Related Career Paths</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              {(() => {
+                const roleSlug = (job.title || 'software-engineer').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+                const hubCity = citySlug || 'bangalore';
+                return (
+                  <>
+                    <Link to={`/jobs/${roleSlug}`} className="p-3 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 font-semibold text-slate-700 hover:text-blue-700 transition-colors">
+                      {job.title} Jobs &rarr;
+                    </Link>
+                    <Link to={`/jobs/${roleSlug}-in-${hubCity}`} className="p-3 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 font-semibold text-slate-700 hover:text-blue-700 transition-colors">
+                      {job.title} in {rawCity || 'India'} &rarr;
+                    </Link>
+                    <Link to={`/company/${companySlug}`} className="p-3 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 font-semibold text-slate-700 hover:text-blue-700 transition-colors">
+                      {companyName} Jobs &rarr;
+                    </Link>
+                    <Link to={`/resume/ats-check/${roleSlug}`} className="p-3 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 font-semibold text-slate-700 hover:text-blue-700 transition-colors">
+                      {job.title} ATS Checker &rarr;
+                    </Link>
+                  </>
+                );
+              })()}
+            </div>
+          </nav>
+
           {/* Sibling Career Hubs Mesh */}
           <RelatedHubsMesh
             currentCitySlug={citySlug}

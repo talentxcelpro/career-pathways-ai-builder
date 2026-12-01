@@ -720,6 +720,96 @@ async function fetchLiveCompanyJobCount(compSlug: string): Promise<number> {
   }
 }
 
+function inferCountryInfo(location: string): { code: string; name: string } {
+  const l = (location || '').toLowerCase();
+  if (/\b(usa|united states|u\.s\.|san francisco|new york|austin|seattle|chicago|boston|california|texas)\b/.test(l)) return { code: 'US', name: 'United States' };
+  if (/\b(uk|united kingdom|london|manchester|birmingham)\b/.test(l)) return { code: 'GB', name: 'United Kingdom' };
+  if (/\b(canada|toronto|vancouver|montreal|ottawa)\b/.test(l)) return { code: 'CA', name: 'Canada' };
+  if (/\b(germany|berlin|munich|frankfurt|hamburg)\b/.test(l)) return { code: 'DE', name: 'Germany' };
+  if (/\b(france|paris)\b/.test(l)) return { code: 'FR', name: 'France' };
+  if (/\b(netherlands|amsterdam)\b/.test(l)) return { code: 'NL', name: 'Netherlands' };
+  if (/\b(australia|sydney|melbourne)\b/.test(l)) return { code: 'AU', name: 'Australia' };
+  if (/\b(singapore)\b/.test(l)) return { code: 'SG', name: 'Singapore' };
+  if (/\b(uae|united arab emirates|dubai|abu dhabi)\b/.test(l)) return { code: 'AE', name: 'United Arab Emirates' };
+  if (/\b(saudi arabia|riyadh|jeddah)\b/.test(l)) return { code: 'SA', name: 'Saudi Arabia' };
+  return { code: 'IN', name: 'India' };
+}
+
+interface HubLiveStats {
+  totalCount: number;
+  topCompanies: string[];
+  topSkills: string[];
+  sampleJobs: Array<{ id: string; title: string; company_name: string; location: string; seo_slug: string; employment_type?: string }>;
+}
+
+async function fetchHubLiveStats(opts: { roleSlug?: string; citySlug?: string; companySlug?: string }): Promise<HubLiveStats> {
+  try {
+    const restUrl = getSupabaseRestUrl();
+    if (!restUrl) return { totalCount: 0, topCompanies: [], topSkills: [], sampleJobs: [] };
+    const headers: Record<string, string> = {
+      'apikey': getSupabaseAnonKey(),
+      'Authorization': `Bearer ${getSupabaseAnonKey()}`,
+    };
+    const filters: string[] = [];
+    if (opts.roleSlug) {
+      const roleTerm = opts.roleSlug.replace(/-/g, ' ').trim();
+      filters.push(`title=ilike.*${encodeURIComponent(roleTerm)}*`);
+    }
+    if (opts.citySlug) {
+      const cityAliases: Record<string, string> = { bangalore: 'bengaluru', gurgaon: 'gurugram', 'delhi-ncr': 'delhi' };
+      const primaryCity = opts.citySlug.replace(/-/g, ' ').trim();
+      const altCity = cityAliases[opts.citySlug.toLowerCase()];
+      if (altCity) {
+        filters.push(`or=(location.ilike.*${encodeURIComponent(primaryCity)}*,location.ilike.*${encodeURIComponent(altCity)}*)`);
+      } else {
+        filters.push(`location=ilike.*${encodeURIComponent(primaryCity)}*`);
+      }
+    }
+    const qs = filters.length ? `&${filters.join('&')}` : '';
+    const limit = opts.companySlug ? 2000 : 100;
+    const res = await fetchWithTimeout(
+      `${restUrl}/jobs_live?select=id,title,company_name,location,seo_slug,skills_required,employment_type${qs}&order=created_at.desc&limit=${limit}`,
+      { headers: { ...headers, Prefer: 'count=exact' } },
+      3000
+    );
+    if (!res.ok) return { totalCount: 0, topCompanies: [], topSkills: [], sampleJobs: [] };
+    let rows: any[] = await res.json();
+    if (!Array.isArray(rows)) rows = [];
+    if (opts.companySlug) {
+      rows = rows.filter(r => matchesCompanyHubAlias(opts.companySlug!, r.company_name));
+    }
+    const contentRange = res.headers.get('content-range');
+    const exactHeaderCount = !opts.companySlug && contentRange && contentRange.includes('/') ? parseInt(contentRange.split('/')[1], 10) : NaN;
+    const totalCount = !Number.isNaN(exactHeaderCount) ? exactHeaderCount : rows.length;
+
+    const compCounts = new Map<string, number>();
+    const skillCounts = new Map<string, number>();
+    for (const r of rows) {
+      const c = (r.company_name || '').trim();
+      if (c) compCounts.set(c, (compCounts.get(c) || 0) + 1);
+      if (Array.isArray(r.skills_required)) {
+        for (const sk of r.skills_required) {
+          const s = String(sk || '').trim();
+          if (s) skillCounts.set(s, (skillCounts.get(s) || 0) + 1);
+        }
+      }
+    }
+    const topCompanies = [...compCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => k);
+    const topSkills = [...skillCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k]) => k);
+    const sampleJobs = rows.slice(0, 6).map(r => ({
+      id: r.id,
+      title: r.title,
+      company_name: r.company_name || 'Verified Employer',
+      location: r.location || 'India',
+      seo_slug: r.seo_slug || r.id,
+      employment_type: r.employment_type || 'Full-time',
+    }));
+    return { totalCount, topCompanies, topSkills, sampleJobs };
+  } catch {
+    return { totalCount: 0, topCompanies: [], topSkills: [], sampleJobs: [] };
+  }
+}
+
 async function lookupJobSlugRedirect(slug: string): Promise<string | null> {
   try {
     const url = `${getSupabaseRestUrl()}/job_slug_redirects?select=to_slug&from_slug=eq.${encodeURIComponent(slug)}&limit=1`;
@@ -1857,15 +1947,22 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
         "description": `${roleName} compensation guide and salary benchmarks at ${compData.name}`
       };
     }
-    // Standard Parent Company Hub: /company/:slug
+    // Standard Parent Company Hub: /company/:slug (Rule of 3 enforced)
     else {
-      const liveCompanyJobs = await fetchLiveCompanyJobCount(compSlug);
+      const hubStats = await fetchHubLiveStats({ companySlug: compSlug });
+      const liveCompanyJobs = hubStats.totalCount;
       title = compData.title.slice(0, 60);
       description = compData.description;
-      canonical = getPublicCompanyUrl(compSlug);
+      canonical = getPublicCompanyUrl(compSlug).toLowerCase();
       h1 = compData.h1;
       robotsDirective = liveCompanyJobs >= COMPANY_HUB_INDEX_THRESHOLD ? 'index, follow' : 'noindex, follow';
       ogType = 'website';
+      const jobsHtml = hubStats.sampleJobs.length > 0
+        ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-4 border-t border-slate-800">${hubStats.sampleJobs.map(j => `<a href="/jobs/${escapeHtml(j.seo_slug)}" class="p-4 bg-slate-950 rounded-xl border border-slate-800 hover:border-blue-500 block"><div class="text-sm font-bold text-white">${escapeHtml(j.title)}</div><div class="text-xs text-slate-400 mt-1">${escapeHtml(j.location)} &middot; ${escapeHtml(j.employment_type || 'Full-time')}</div></a>`).join('')}</div>`
+        : '';
+      const skillsHtml = hubStats.topSkills.length > 0
+        ? `<div class="flex flex-wrap gap-2 pt-2">${hubStats.topSkills.map(s => `<span class="px-2.5 py-1 bg-slate-800 text-slate-200 text-xs rounded-lg border border-slate-700">${escapeHtml(s)}</span>`).join('')}</div>`
+        : '';
       bodyContent = `
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-6">
           <div class="flex items-center justify-between border-b border-slate-800 pb-4">
@@ -1877,10 +1974,12 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
               <p class="text-slate-400 text-sm mt-1">${escapeHtml(compData.industry)} &middot; ${escapeHtml(compData.location)}</p>
             </div>
             <span class="px-3 py-1 bg-blue-500/10 border border-blue-500/30 text-blue-400 font-mono font-bold text-xs rounded-full">
-              ${compData.count} Live Openings
+              ${liveCompanyJobs} Live Openings
             </span>
           </div>
           <p class="text-slate-300 text-sm leading-relaxed">${escapeHtml(compData.description)}</p>
+          ${skillsHtml}
+          ${jobsHtml}
           <div class="pt-4 flex flex-wrap gap-3">
             <a href="/jobs" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg transition">View All Verified Jobs &rarr;</a>
             <a href="/resume/ats-check" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-xl border border-slate-700 transition">Free ATS Resume Scan &rarr;</a>
@@ -2051,83 +2150,95 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
         };
       }
     }
-    // 5B: 3 parts: jobs/:role/:city
+    // 5B: 3 parts: jobs/:role/:city (Rule of 3 enforced, CollectionPage only, zero JobPosting)
     else if (parts.length === 3) {
-      const roleSlug = parts[1];
-      const citySlug = parts[2];
+      const roleSlug = parts[1].toLowerCase();
+      const citySlug = parts[2].toLowerCase();
       if (!CANONICAL_ROLES_SET.has(roleSlug) || !CANONICAL_CITIES_SET.has(citySlug)) {
         return null; // Soft 404 guard
       }
       const roleName = formatTitle(roleSlug);
       const cityName = formatTitle(citySlug);
-      title = `${roleName} Jobs in ${cityName} (2026 Openings) | TalentXcel`;
-      description = `Browse verified TalentXcel job listings for ${roleName} in ${cityName}. Review each listing for current requirements and employer-provided compensation details.`;
+      const hubStats = await fetchHubLiveStats({ roleSlug, citySlug });
+      title = `${roleName} Jobs in ${cityName} (${hubStats.totalCount} Live Openings) | TalentXcel`.slice(0, 60);
+      description = `Browse ${hubStats.totalCount} verified ${roleName} job openings in ${cityName}. Review employer requirements, top skills, and direct application on TalentXcel.`;
       canonical = `https://talentxcel.in/jobs/${roleSlug}/${citySlug}`;
       h1 = `${roleName} Jobs in ${cityName}`;
-      robotsDirective = 'index, follow';
+      robotsDirective = hubStats.totalCount >= 3 ? 'index, follow' : 'noindex, follow';
       jsonLdSchema = {
         "@context": "https://schema.org",
-        "@type": "Occupation",
-        "name": roleName,
-        "description": `${roleName} compensation guide and salary benchmarks in ${cityName}`,
-        "estimatedSalary": [
-          {
-            "@type": "MonetaryAmountDistribution",
-            "name": "base",
-            "currency": "INR"
-          }
-        ]
+        "@type": "CollectionPage",
+        "name": `${roleName} Jobs in ${cityName}`,
+        "url": canonical
       };
+      const companiesHtml = hubStats.topCompanies.length > 0
+        ? `<div class="text-xs text-slate-300"><strong class="text-white">Top Hiring Companies:</strong> ${hubStats.topCompanies.map(c => escapeHtml(c)).join(', ')}</div>`
+        : '';
+      const skillsHtml = hubStats.topSkills.length > 0
+        ? `<div class="flex flex-wrap gap-2 pt-1">${hubStats.topSkills.map(s => `<span class="px-2.5 py-1 bg-slate-800 text-slate-200 text-xs rounded-lg border border-slate-700">${escapeHtml(s)}</span>`).join('')}</div>`
+        : '';
+      const jobsHtml = hubStats.sampleJobs.length > 0
+        ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-4 border-t border-slate-800">${hubStats.sampleJobs.map(j => `<a href="/jobs/${escapeHtml(j.seo_slug)}" class="p-4 bg-slate-950 rounded-xl border border-slate-800 hover:border-blue-500 block"><div class="text-sm font-bold text-white">${escapeHtml(j.title)}</div><div class="text-xs text-slate-400 mt-1">${escapeHtml(j.company_name)} &middot; ${escapeHtml(j.location)}</div></a>`).join('')}</div>`
+        : '';
       bodyContent = `
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-6">
-          <h2 class="text-xl font-bold text-white">Current ${escapeHtml(roleName)} listings in ${escapeHtml(cityName)}</h2>
-          <p class="text-slate-300 text-sm leading-relaxed">Browse ${escapeHtml(roleName)} listings in ${escapeHtml(cityName)}. Check each listing for current requirements and details supplied by the employer.</p>
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-xl font-bold text-white">Current ${escapeHtml(roleName)} listings in ${escapeHtml(cityName)}</h2>
+            <span class="px-3 py-1 bg-blue-500/10 border border-blue-500/30 text-blue-400 font-mono font-bold text-xs rounded-full">${hubStats.totalCount} Live Openings</span>
+          </div>
+          <p class="text-slate-300 text-sm leading-relaxed">Browse ${hubStats.totalCount} verified ${escapeHtml(roleName)} listings in ${escapeHtml(cityName)}. Apply directly on TalentXcel.</p>
+          ${companiesHtml}
+          ${skillsHtml}
+          ${jobsHtml}
           <div class="pt-4 flex flex-wrap gap-3">
-            <a href="/jobs?role=${encodeURIComponent(roleSlug)}&amp;location=${encodeURIComponent(citySlug)}" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl">Browse ${escapeHtml(roleName)} Jobs &rarr;</a>
-            <a href="/resume/ats-check" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-xl">Scan ATS Resume &rarr;</a>
+            <a href="/jobs?search=${encodeURIComponent(roleName)}&amp;location=${encodeURIComponent(cityName)}" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl">Browse ${escapeHtml(roleName)} Jobs &rarr;</a>
+            <a href="/resume/ats-check/${encodeURIComponent(roleSlug)}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-xl">${escapeHtml(roleName)} ATS Checker &rarr;</a>
           </div>
         </section>
       `;
     }
-    // 5D: jobs/:role-in-:city (Pattern 1)
+    // 5D: jobs/:role-in-:city (Pattern 1 - Rule of 3 enforced)
     else if (secondary.includes('-in-')) {
       const partsRoleCity = secondary.split('-in-');
-      const roleSlug = partsRoleCity[0];
-      const citySlug = partsRoleCity.slice(1).join('-in-');
+      const roleSlug = partsRoleCity[0].toLowerCase();
+      const citySlug = partsRoleCity.slice(1).join('-in-').toLowerCase();
       if (!CANONICAL_ROLES_SET.has(roleSlug) || !CANONICAL_CITIES_SET.has(citySlug)) {
         return null; // Soft 404 guard
       }
       const roleName = formatTitle(roleSlug);
       const cityName = formatTitle(citySlug);
-      // Title strictly <= 60 characters
-      title = `${roleName} in ${cityName} Jobs | TalentXcel`.slice(0, 60);
-      description = `Explore verified ${roleName} job vacancies and career opportunities in ${cityName}. Review role requirements, technology stacks, and application deadlines on TalentXcel.`;
-      canonical = `https://talentxcel.in/jobs/${secondary}`;
+      const hubStats = await fetchHubLiveStats({ roleSlug, citySlug });
+      title = `${roleName} in ${cityName} (${hubStats.totalCount} Jobs) | TalentXcel`.slice(0, 60);
+      description = `Explore ${hubStats.totalCount} verified ${roleName} job vacancies in ${cityName}. Review hiring companies, top skills, and direct application on TalentXcel.`;
+      canonical = `https://talentxcel.in/jobs/${roleSlug}-in-${citySlug}`;
       h1 = `${roleName} Jobs in ${cityName}`;
-      // Combinatorial eligibility guard: gated by >= 5 unexpired jobs
-      robotsDirective = 'noindex, follow'; // Defaults to noindex unless indexed in seo_hub_state
+      robotsDirective = hubStats.totalCount >= 3 ? 'index, follow' : 'noindex, follow';
+
+      const companiesHtml = hubStats.topCompanies.length > 0
+        ? `<div class="text-xs text-slate-300"><strong class="text-white">Top Hiring Companies:</strong> ${hubStats.topCompanies.map(c => escapeHtml(c)).join(', ')}</div>`
+        : '';
+      const skillsHtml = hubStats.topSkills.length > 0
+        ? `<div class="flex flex-wrap gap-2 pt-1">${hubStats.topSkills.map(s => `<span class="px-2.5 py-1 bg-slate-800 text-slate-200 text-xs rounded-lg border border-slate-700">${escapeHtml(s)}</span>`).join('')}</div>`
+        : '';
+      const jobsHtml = hubStats.sampleJobs.length > 0
+        ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-4 border-t border-slate-800">${hubStats.sampleJobs.map(j => `<a href="/jobs/${escapeHtml(j.seo_slug)}" class="p-4 bg-slate-950 rounded-xl border border-slate-800 hover:border-blue-500 block"><div class="text-sm font-bold text-white">${escapeHtml(j.title)}</div><div class="text-xs text-slate-400 mt-1">${escapeHtml(j.company_name)} &middot; ${escapeHtml(j.location)}</div></a>`).join('')}</div>`
+        : '';
 
       bodyContent = `
         <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-6">
-          <h2 class="text-xl font-bold text-white">${escapeHtml(roleName)} Employment in ${escapeHtml(cityName)}</h2>
-          <p class="text-slate-300 text-sm leading-relaxed">Browse ${escapeHtml(roleName)} listings in ${escapeHtml(cityName)}. Check each listing for current requirements and details supplied by verified employers.</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-800 text-xs">
-            <div class="p-4 bg-slate-950 rounded-xl"><span class="text-slate-400 block mb-1">Role Taxonomy</span><span class="font-semibold text-emerald-400">${escapeHtml(roleName)}</span></div>
-            <div class="p-4 bg-slate-950 rounded-xl"><span class="text-slate-400 block mb-1">Location Hub</span><span class="font-semibold text-white">${escapeHtml(cityName)}</span></div>
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-xl font-bold text-white">${escapeHtml(roleName)} Employment in ${escapeHtml(cityName)}</h2>
+            <span class="px-3 py-1 bg-blue-500/10 border border-blue-500/30 text-blue-400 font-mono font-bold text-xs rounded-full">${hubStats.totalCount} Live Openings</span>
           </div>
+          <p class="text-slate-300 text-sm leading-relaxed">Browse ${hubStats.totalCount} verified ${escapeHtml(roleName)} listings in ${escapeHtml(cityName)}. Check each listing for requirements and apply directly.</p>
+          ${companiesHtml}
+          ${skillsHtml}
+          ${jobsHtml}
           <div class="pt-4 flex flex-wrap gap-3">
-            <a href="/jobs?role=${encodeURIComponent(roleSlug)}&amp;location=${encodeURIComponent(citySlug)}" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg transition">View ${escapeHtml(roleName)} Openings &rarr;</a>
+            <a href="/jobs?search=${encodeURIComponent(roleName)}&amp;location=${encodeURIComponent(cityName)}" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg transition">View ${escapeHtml(roleName)} Openings &rarr;</a>
+            <a href="/resume/ats-check/${encodeURIComponent(roleSlug)}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-xl border border-slate-700 transition">${escapeHtml(roleName)} ATS Checker &rarr;</a>
             <a href="/locations/${encodeURIComponent(citySlug)}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-xl border border-slate-700 transition">All Jobs in ${escapeHtml(cityName)} &rarr;</a>
           </div>
-          <nav class="mt-8 pt-6 border-t border-slate-800/80" aria-label="Related Career Hubs">
-            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Explore Related Career Hubs</h3>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-              <a href="/locations/${encodeURIComponent(citySlug)}" class="p-2.5 bg-slate-800/60 hover:bg-slate-800 rounded-lg border border-slate-700/60 block text-slate-300 hover:text-white transition">Jobs in ${escapeHtml(cityName)}</a>
-              <a href="/locations/bangalore" class="p-2.5 bg-slate-800/60 hover:bg-slate-800 rounded-lg border border-slate-700/60 block text-slate-300 hover:text-white transition">Jobs in Bangalore</a>
-              <a href="/company/ntpc" class="p-2.5 bg-slate-800/60 hover:bg-slate-800 rounded-lg border border-slate-700/60 block text-slate-300 hover:text-white transition">NTPC Careers</a>
-              <a href="/company/hdfc-bank" class="p-2.5 bg-slate-800/60 hover:bg-slate-800 rounded-lg border border-slate-700/60 block text-slate-300 hover:text-white transition">HDFC Bank Careers</a>
-            </div>
-          </nav>
         </section>
       `;
       jsonLdSchema = {
@@ -2422,6 +2533,10 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
 
       const fullHtmlDesc = formatJobDescriptionHtml(job.description || `${jobTitle} at ${company}`);
 
+      const roleSlug = normalizeSlug(jobTitle) || 'software-engineer';
+      const citySlugForLinks = normalizeSlug(cityLoc) || 'bangalore';
+      const compSlugForLinks = normalizeSlug(company) || 'talentxcel';
+
       bodyContent = `
         <article class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-6">
           <div class="flex items-center justify-between border-b border-slate-800 pb-4">
@@ -2439,15 +2554,23 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
             ${fullHtmlDesc}
           </div>
           <div class="pt-4 flex flex-wrap gap-3 border-t border-slate-800">
-            <a href="/jobs" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg transition">Apply on TalentXcel &rarr;</a>
-            <a href="/company/${encodeURIComponent(company.toLowerCase().replace(/\s+/g, '-'))}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-xl border border-slate-700 transition">More from ${escapeHtml(company)} &rarr;</a>
+            <a href="/jobs/${escapeHtml(job.seo_slug || job.id)}" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg transition">Apply Now on TalentXcel &rarr;</a>
+            <a href="/company/${encodeURIComponent(compSlugForLinks)}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-xl border border-slate-700 transition">${escapeHtml(company)} Jobs &rarr;</a>
           </div>
+          <nav class="pt-4 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs" aria-label="Related Career Links">
+            <a href="/jobs/${encodeURIComponent(roleSlug)}" class="p-2.5 bg-slate-950 rounded-lg border border-slate-800 text-slate-300 hover:text-white">${escapeHtml(jobTitle)} Jobs</a>
+            <a href="/jobs/${encodeURIComponent(roleSlug)}-in-${encodeURIComponent(citySlugForLinks)}" class="p-2.5 bg-slate-950 rounded-lg border border-slate-800 text-slate-300 hover:text-white">${escapeHtml(jobTitle)} in ${escapeHtml(cityLoc)}</a>
+            <a href="/company/${encodeURIComponent(compSlugForLinks)}" class="p-2.5 bg-slate-950 rounded-lg border border-slate-800 text-slate-300 hover:text-white">${escapeHtml(company)} Jobs</a>
+            <a href="/resume/ats-check/${encodeURIComponent(roleSlug)}" class="p-2.5 bg-slate-950 rounded-lg border border-slate-800 text-slate-300 hover:text-white">${escapeHtml(jobTitle)} ATS Checker</a>
+          </nav>
         </article>
       `;
 
       const resolvedDatePosted = (job.posted_at || job.date_posted || job.created_at || '2026-10-01').split('T')[0];
-      const hasExternalUrl = !!(job.external_url && job.external_url.trim().length > 0);
-      const isDirectApply = !hasExternalUrl;
+      const countryInfo = inferCountryInfo(loc);
+      const validThroughIso = (job.expires_at && !isNaN(new Date(job.expires_at).getTime()) && new Date(job.expires_at) > new Date())
+        ? new Date(job.expires_at).toISOString()
+        : new Date(new Date(resolvedDatePosted).getTime() + 60 * 86400 * 1000).toISOString();
 
       // Google-compliant JobPosting JSON-LD
       jsonLdSchema = {
@@ -2461,9 +2584,7 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
           "value": job.id
         },
         "datePosted": resolvedDatePosted,
-        ...(job.expires_at && !isNaN(new Date(job.expires_at).getTime()) && new Date(job.expires_at) > new Date()
-          ? { "validThrough": new Date(job.expires_at).toISOString() }
-          : {}),
+        "validThrough": validThroughIso,
         "employmentType": (job.employment_type || 'FULL_TIME').toUpperCase().replace('-', '_').replace(' ', '_'),
         "hiringOrganization": {
           "@type": "Organization",
@@ -2473,12 +2594,12 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
         },
         "directApply": true,
         ...(baseSalarySchema ? { "baseSalary": baseSalarySchema } : {}),
-        ...(job.is_remote
+        ...(job.is_remote === true
           ? {
               "jobLocationType": "TELECOMMUTE",
               "applicantLocationRequirements": {
                 "@type": "Country",
-                "name": "India"
+                "name": countryInfo.name
               }
             }
           : {
@@ -2488,7 +2609,7 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
                   "@type": "PostalAddress",
                   "addressLocality": cityLoc,
                   ...(stateLoc ? { "addressRegion": stateLoc } : {}),
-                  "addressCountry": "IN"
+                  "addressCountry": countryInfo.code
                 }
               }
             })
@@ -2787,6 +2908,35 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
           }
         }
       ]
+    };
+  }
+  // 11B. Role-specific ATS Checker (/resume/ats-check/:role)
+  else if (cleanPath.startsWith('resume/ats-check/') && parts.length === 3) {
+    const roleSlug = parts[2].toLowerCase().trim();
+    if (!roleSlug) return null;
+    const roleName = formatTitle(roleSlug);
+    title = `Free ${roleName} ATS Resume Checker (2026) | TalentXcel`.slice(0, 60);
+    description = `Scan your resume against ${roleName} ATS keywords and recruiter parsing rules. Get an instant free ATS score and missing keywords report on TalentXcel.`;
+    canonical = `https://talentxcel.in/resume/ats-check/${encodeURIComponent(roleSlug)}`;
+    h1 = `${roleName} ATS Resume Checker`;
+    robotsDirective = 'index, follow';
+    bodyContent = `
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-6">
+        <h2 class="text-xl font-bold text-white">Free ATS Resume Score for ${escapeHtml(roleName)}</h2>
+        <p class="text-slate-300 text-sm leading-relaxed">Upload your resume to get an instant ATS compatibility score tailored for ${escapeHtml(roleName)} hiring pipelines, and unlock your missing high-impact keywords in 1 tap.</p>
+        <div class="pt-2 flex flex-wrap gap-3">
+          <a href="/resume/ats-check/${encodeURIComponent(roleSlug)}" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl">Check ${escapeHtml(roleName)} ATS Score &rarr;</a>
+          <a href="/jobs/${encodeURIComponent(roleSlug)}" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs rounded-xl border border-slate-700">Browse ${escapeHtml(roleName)} Jobs &rarr;</a>
+        </div>
+      </section>
+    `;
+    jsonLdSchema = {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": `${roleName} ATS Resume Checker`,
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "url": canonical
     };
   }
   // 12. Core Static Pages & Known Hubs

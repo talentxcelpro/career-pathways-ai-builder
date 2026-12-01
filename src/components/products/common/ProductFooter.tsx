@@ -11,7 +11,7 @@ interface ProductFooterProps {
 
 export const ProductFooter: React.FC<ProductFooterProps> = ({ currentProduct }) => {
   const products = [
-    { name: 'JobMatch OS', desc: '1-Click Verified Jobs Directory', url: 'https://jobs.talentxcel.in' },
+    { name: 'JobMatch OS', desc: '1-Click Verified Jobs Directory', url: 'https://talentxcel.in/jobs' },
     { name: 'ResumeStudio', desc: 'Instant ATS Scoring & Builder', url: 'https://resume.talentxcel.in' },
     { name: 'PayScale', desc: 'In-Hand CTC Salary Calculator', url: 'https://salary.talentxcel.in' },
     { name: 'CampusOS', desc: 'TPO Cohorts & Placement Readiness', url: 'https://colleges.talentxcel.in' },

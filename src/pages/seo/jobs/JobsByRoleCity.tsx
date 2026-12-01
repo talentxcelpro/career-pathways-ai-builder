@@ -24,6 +24,7 @@ import { ResumeQuickScanWidget } from '@/components/conversion/ResumeQuickScanWi
 import { RelatedSubdomainLinks } from '@/components/navigation/RelatedSubdomainLinks';
 import { SubdomainMeshFooter } from '@/components/navigation/SubdomainMeshFooter';
 import { PopularRoleCityLinks } from '@/components/seo/PopularRoleCityLinks';
+import { StickyHubJobAlertBar } from '@/components/jobs/StickyHubJobAlertBar';
 
 interface Job {
   id: string;
@@ -774,6 +775,7 @@ export const JobsByRoleCity: React.FC<JobsByRoleCityProps> = ({ roleOverride, ci
 
       {/* Global Crawlable Subdomain Mesh Footer */}
       <SubdomainMeshFooter />
+      <StickyHubJobAlertBar roleName={roleDisplay} cityName={cityDisplay} />
     </div>
   );
 };

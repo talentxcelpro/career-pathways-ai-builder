@@ -1572,6 +1572,50 @@
       "source": "/career-operating-system",
       "destination": "/career-insights",
       "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "jobs.talentxcel.in"
+        }
+      ],
+      "destination": "https://talentxcel.in/jobs",
+      "statusCode": 301
+    },
+    {
+      "source": "/jobs",
+      "has": [
+        {
+          "type": "host",
+          "value": "jobs.talentxcel.in"
+        }
+      ],
+      "destination": "https://talentxcel.in/jobs",
+      "statusCode": 301
+    },
+    {
+      "source": "/jobs/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "jobs.talentxcel.in"
+        }
+      ],
+      "destination": "https://talentxcel.in/jobs/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/:path((?!api|assets|favicon\\.ico|robots\\.txt|sitemap).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "jobs.talentxcel.in"
+        }
+      ],
+      "destination": "https://talentxcel.in/jobs/:path",
+      "statusCode": 301
     }
   ],
   "rewrites": [
@@ -1784,16 +1828,6 @@
         }
       ],
       "destination": "/sitemap-employers.xml"
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "jobs.talentxcel.in"
-        }
-      ],
-      "destination": "/index-jobs.html"
     },
     {
       "source": "/",

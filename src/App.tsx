@@ -673,6 +673,7 @@ const App = () => {
                                       <Route path="/resume/build" element={<UnifiedResumeBuilder />} />
                                       <Route path="/resume/build/:id" element={<UnifiedResumeBuilder />} />
                                       <Route path="/resume/ats-check" element={<ATSChecker />} />
+                                      <Route path="/resume/ats-check/:role" element={<ATSChecker />} />
                                       <Route path="/resume/templates" element={<ResumeTemplates />} />
                                       <Route path="/resume/cover-letter" element={<CoverLetterStudio />} />
                                       <Route path="/resume/interview-prep" element={<InterviewPrepSuite />} />
@@ -773,6 +774,7 @@ const App = () => {
                 <Route path="/resume/build" element={<UnifiedResumeBuilder />} />
                 <Route path="/resume/build/:id" element={<UnifiedResumeBuilder />} />
                 <Route path="/resume/ats-check" element={<ATSChecker />} />
+                <Route path="/resume/ats-check/:role" element={<ATSChecker />} />
                 <Route path="/resume/templates" element={<ResumeTemplates />} />
                 <Route path="/resume/cover-letter" element={<CoverLetterStudio />} />
                 <Route path="/resume/interview-prep" element={<InterviewPrepSuite />} />
@@ -1319,6 +1321,7 @@ const App = () => {
                                   <Route path="/resume/build/:id" element={<UnifiedResumeBuilder />} />
                                   <Route path="/resume/dashboard" element={<MyResumes />} />
                                   <Route path="/resume/ats-check" element={<ATSChecker />} />
+                                  <Route path="/resume/ats-check/:role" element={<ATSChecker />} />
                                   <Route path="/resume/analytics" element={<ResumeAnalytics />} />
                                   <Route path="/resume/cover-letter" element={<CoverLetterStudio />} />
                                   <Route path="/resume/interview-prep" element={<InterviewPrepSuite />} />

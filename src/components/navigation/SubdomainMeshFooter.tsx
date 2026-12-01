@@ -26,28 +26,28 @@ export const SubdomainMeshFooter: React.FC = () => {
           {/* Jobs Domain */}
           <div className="space-y-2">
             <strong className="text-slate-100 font-bold block mb-1">
-              <a href="https://jobs.talentxcel.in" className="hover:text-blue-400 transition-colors">
+              <a href="https://talentxcel.in/jobs" className="hover:text-blue-400 transition-colors">
                 Jobs Universe &rarr;
               </a>
             </strong>
             <ul className="space-y-1.5 text-slate-400">
               <li>
-                <a href="https://jobs.talentxcel.in/jobs" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/jobs" className="hover:text-white transition-colors">
                   Live Job Vacancies
                 </a>
               </li>
               <li>
-                <a href="https://jobs.talentxcel.in/jobs/software-engineer/bangalore" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/jobs/software-engineer/bangalore" className="hover:text-white transition-colors">
                   Software Engineer in Bangalore
                 </a>
               </li>
               <li>
-                <a href="https://jobs.talentxcel.in/jobs/freshers" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/jobs/freshers" className="hover:text-white transition-colors">
                   Fresher Jobs in India
                 </a>
               </li>
               <li>
-                <a href="https://jobs.talentxcel.in/jobs/data-analyst/hyderabad" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/jobs/data-analyst/hyderabad" className="hover:text-white transition-colors">
                   Data Analyst in Hyderabad
                 </a>
               </li>
