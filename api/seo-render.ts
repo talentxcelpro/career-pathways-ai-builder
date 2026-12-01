@@ -2090,7 +2090,7 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
       `;
     }
     // 5D: jobs/:role-in-:city (Pattern 1)
-    else if (secondary.includes('-in-')) {
+    else if (secondary.includes('-in-') && !secondary.includes('-at-') && CANONICAL_ROLES_SET.has(secondary.split('-in-')[0]) && CANONICAL_CITIES_SET.has(secondary.split('-in-').slice(1).join('-in-'))) {
       const partsRoleCity = secondary.split('-in-');
       const roleSlug = partsRoleCity[0];
       const citySlug = partsRoleCity.slice(1).join('-in-');
