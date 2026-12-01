@@ -16,21 +16,14 @@ export function isJobLive(job: JobLiveCandidate | null | undefined, nowMs: numbe
   if (!job) return false;
   if (job.is_active !== true) return false;
   if (job.is_test === true) return false;
-  if (job.listing_verified === false) return false;
-
-  const jobStatus = (job.job_status ?? '').trim().toLowerCase();
-  if (jobStatus === 'closed' || jobStatus === 'expired') return false;
 
   const status = (job.status ?? '').trim().toLowerCase();
-  if (status === 'expired' || status === 'closed' || status === 'filled') return false;
+  if (status !== 'active') return false;
 
-  for (const col of ['expires_at', 'application_deadline'] as const) {
-    const raw = job[col];
-    if (raw) {
-      const ts = new Date(raw).getTime();
-      if (!Number.isNaN(ts) && ts <= nowMs) {
-        return false;
-      }
+  if (job.expires_at) {
+    const ts = new Date(job.expires_at).getTime();
+    if (!Number.isNaN(ts) && ts <= nowMs) {
+      return false;
     }
   }
 

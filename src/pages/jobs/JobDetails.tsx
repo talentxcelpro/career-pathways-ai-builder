@@ -744,7 +744,7 @@ export default function JobDetails() {
                   const locLower = (job.location || '').toLowerCase();
                   const isNonIndia = /united states|usa|canada|uk|united kingdom|europe|germany|france|australia|singapore|remote,\s*(us|ca|uk|eu|amer|emea)/i.test(locLower);
                   const rawCurr = job.salary_currency ? job.salary_currency.toUpperCase() : (isNonIndia ? '' : 'INR');
-                  if (!job.salary_min || !rawCurr) {
+                  if (!job.salary_min || job.salary_min <= 0 || !rawCurr) {
                     return (
                       <div className="mt-3 text-slate-500 font-medium text-sm flex items-center gap-1.5">
                         <Banknote className="w-4 h-4" />
@@ -811,9 +811,11 @@ export default function JobDetails() {
                 <Button
                   onClick={() => {
                     const jobUrl = `${getPublicJobUrl(job.seo_slug || slugOrId)}?utm_source=whatsapp&utm_medium=job_share`;
-                    const salaryTxt = (job.salary_min && job.salary_max)
-                      ? `₹${(job.salary_min / 100000).toFixed(1)}L - ₹${(job.salary_max / 100000).toFixed(1)}L PA`
-                      : 'Best in Industry';
+                    const salaryTxt = (job.salary_min && job.salary_min > 0 && job.salary_currency)
+                      ? (job.salary_currency.toUpperCase() === 'INR'
+                        ? `₹${(job.salary_min / 100000).toFixed(1)}L - ₹${((job.salary_max || job.salary_min) / 100000).toFixed(1)}L PA`
+                        : `${job.salary_currency.toUpperCase()} ${job.salary_min.toLocaleString()} - ${(job.salary_max || job.salary_min).toLocaleString()} PA`)
+                      : 'Not disclosed';
                     const waMsg = `🚀 *Hiring: ${job.title}*\n🏢 *Company:* ${companyName}\n📍 *Location:* ${job.location || 'India'}\n💰 *Salary:* ${salaryTxt}\n\n👉 *Direct Apply in 1 Tap:* ${jobUrl}`;
                     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(waMsg)}`, '_blank');
                   }}
@@ -884,9 +886,11 @@ export default function JobDetails() {
                   <Button
                     onClick={() => {
                       const jobUrl = `${getPublicJobUrl(job.seo_slug || slugOrId)}?utm_source=whatsapp&utm_medium=job_share`;
-                      const salaryTxt = (job.salary_min && job.salary_max)
-                        ? `₹${(job.salary_min / 100000).toFixed(1)}L - ₹${(job.salary_max / 100000).toFixed(1)}L PA`
-                        : 'Best in Industry';
+                      const salaryTxt = (job.salary_min && job.salary_min > 0 && job.salary_currency)
+                        ? (job.salary_currency.toUpperCase() === 'INR'
+                          ? `₹${(job.salary_min / 100000).toFixed(1)}L - ₹${((job.salary_max || job.salary_min) / 100000).toFixed(1)}L PA`
+                          : `${job.salary_currency.toUpperCase()} ${job.salary_min.toLocaleString()} - ${(job.salary_max || job.salary_min).toLocaleString()} PA`)
+                        : 'Not disclosed';
                       const waMsg = `🚀 *Hiring: ${job.title}*\n🏢 *Company:* ${companyName}\n📍 *Location:* ${job.location || 'India'}\n💰 *Salary:* ${salaryTxt}\n\n👉 *Direct Apply in 1 Tap:* ${jobUrl}`;
                       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(waMsg)}`, '_blank');
                     }}
@@ -939,9 +943,15 @@ export default function JobDetails() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Status</span>
-                    <Badge variant="outline" className="text-emerald-700 bg-emerald-50 border-emerald-200 text-[10px] font-semibold">
-                      Active Opening
-                    </Badge>
+                    {isExpired ? (
+                      <Badge variant="outline" className="text-slate-600 bg-slate-100 border-slate-300 text-[10px] font-semibold">
+                        Closed
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="text-emerald-700 bg-emerald-50 border-emerald-200 text-[10px] font-semibold">
+                        Active Opening
+                      </Badge>
+                    )}
                   </div>
                 </div>
               </div>
