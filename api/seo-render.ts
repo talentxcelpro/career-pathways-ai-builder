@@ -228,7 +228,11 @@ function legacyGenericOkResponse(cleanPath: string, isDebug: boolean = false): R
   });
 }
 
-const getSupabaseRestUrl = () => (typeof process !== 'undefined' && process.env?.SUPABASE_REST_URL) ? process.env.SUPABASE_REST_URL : 'https://dthlgsnakhoftinssokm.supabase.co/rest/v1';
+const getSupabaseRestUrl = () => {
+  const base = (typeof process !== 'undefined' && (process.env?.SUPABASE_REST_URL || process.env?.TX_SUPABASE_URL || process.env?.SUPABASE_URL || process.env?.VITE_SUPABASE_URL)) || '';
+  if (!base) return '';
+  return base.endsWith('/rest/v1') ? base : `${base.replace(/\/$/, '')}/rest/v1`;
+};
 const getSupabaseAnonKey = () => (typeof process !== 'undefined' && process.env?.SUPABASE_ANON_KEY) ? process.env.SUPABASE_ANON_KEY : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR0aGxnc25ha2hvZnRpbnNzb2ttIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTA4NTMyODksImV4cCI6MjA2NjQyOTI4OX0.PLs-kisnVaPMd6NvO-jL15Qwi0jpheplnCAuFnVYarc';
 
 const CANONICAL_ROLES_SET = new Set([
@@ -524,7 +528,7 @@ const CORE_STATIC_ROUTES = new Set([
   'salary/scenarios', 'salary/negotiation', 'salary/goals', 'salary/skills-gap', 'salary/jobs',
   'colleges/global-programs', 'colleges/scholarships', 'colleges/career-pathway',
   'network/verified', 'network/connections', 'network/skill-swap', 'network/articles', 'network/requests',
-  'saved-jobs', 'profile/analytics', 'talent-score'
+  'saved-jobs', 'profile/analytics', 'talent-score', 'communities'
 ]);
 
 const PRIVATE_ROUTE_PREFIXES = [
@@ -736,6 +740,20 @@ async function lookupJobSlugRedirect(slug: string): Promise<string | null> {
   }
 }
 
+class TransientOriginError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'TransientOriginError';
+  }
+}
+
+async function fetchWithTimeout(url: string, init: RequestInit = {}, timeoutMs: number = 3500): Promise<Response> {
+  return fetch(url, {
+    ...init,
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+}
+
 async function lookupJobInSupabase(slugOrId: string): Promise<any | null> {
   try {
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(slugOrId);
@@ -746,9 +764,12 @@ async function lookupJobInSupabase(slugOrId: string): Promise<any | null> {
       'apikey': getSupabaseAnonKey(),
       'Authorization': `Bearer ${getSupabaseAnonKey()}`,
     };
-    let res = await fetch(`${getSupabaseRestUrl()}/jobs?select=${colsFull}&${filter}&limit=1`, { headers });
+    let res = await fetchWithTimeout(`${getSupabaseRestUrl()}/jobs?select=${colsFull}&${filter}&limit=1`, { headers }, 3000);
     if (res.status === 400) {
-      res = await fetch(`${getSupabaseRestUrl()}/jobs?select=${colsFallback}&${filter}&limit=1`, { headers });
+      res = await fetchWithTimeout(`${getSupabaseRestUrl()}/jobs?select=${colsFallback}&${filter}&limit=1`, { headers }, 2500);
+    }
+    if (res.status >= 500) {
+      throw new TransientOriginError(`Supabase jobs query returned HTTP ${res.status}`);
     }
     if (!res.ok) return null;
     const data = await res.json();
@@ -756,7 +777,10 @@ async function lookupJobInSupabase(slugOrId: string): Promise<any | null> {
       return data[0];
     }
     return null;
-  } catch {
+  } catch (err: any) {
+    if (err instanceof TransientOriginError || err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+      throw new TransientOriginError(err?.message || 'Supabase job lookup timed out');
+    }
     return null;
   }
 }
@@ -824,6 +848,22 @@ export default async function handler(req: Request) {
   const isDebug = req?.headers?.get('x-seo-debug') === 'internal';
 
   if (isPrivateRoute(cleanPath)) return privateRouteResponse();
+
+  const aliasRedirects: Record<string, string> = {
+    'talentscore': 'https://talentxcel.in/talent-score',
+    'ats-check': 'https://talentxcel.in/resume/ats-check',
+    'employers': 'https://employers.talentxcel.in/',
+    'employer': 'https://employers.talentxcel.in/',
+  };
+  if (aliasRedirects[cleanPath]) {
+    return new Response(null, {
+      status: 301,
+      headers: {
+        'Location': aliasRedirects[cleanPath],
+        'Cache-Control': 'public, max-age=86400, s-maxage=86400',
+      },
+    });
+  }
 
   // 301 Redirect for legacy multi-slash ranking URLs, job_slug_redirects, UUIDs, and jobs.talentxcel.in -> apex (single hop)
   if (cleanPath.startsWith('jobs/') || cleanPath.startsWith('job/')) {
@@ -930,34 +970,55 @@ export default async function handler(req: Request) {
   }
 
   const isCandidateRoute = isCandidateProfileRoute(cleanPath);
-  const result = await generateDynamicSeoHtml(cleanPath);
-  if (!result || result.status === 404) {
-    if (isCandidateRoute || DEPLOYMENT_UNITS.SOFT_404_PROTECTION) {
-      return notFoundResponse(cleanPath, isDebug, isCandidateRoute);
-    } else {
-      return legacyGenericOkResponse(cleanPath, isDebug);
+  try {
+    const result = await generateDynamicSeoHtml(cleanPath);
+    if (!result || result.status === 404) {
+      if (isCandidateRoute || DEPLOYMENT_UNITS.SOFT_404_PROTECTION) {
+        return notFoundResponse(cleanPath, isDebug, isCandidateRoute);
+      } else {
+        return legacyGenericOkResponse(cleanPath, isDebug);
+      }
     }
+
+    const responseHeaders: Record<string, string> = {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': result.cacheControl || 'public, max-age=0, s-maxage=86400, stale-while-revalidate=604800',
+      'X-Render-Engine': 'TalentXcel-Edge-SSR-Hydrator',
+      'X-Robots-Tag': result.robotsDirective,
+      ...(isDebug ? { 'X-SEO-Units': getUnitsDiagnosticHeader() } : {}),
+    };
+
+    if (isCandidateRoute && Number(result.status) === 404) {
+      responseHeaders['CDN-Cache-Control'] = 'no-store';
+      responseHeaders['Vercel-CDN-Cache-Control'] = 'no-store';
+      responseHeaders['Pragma'] = 'no-cache';
+      responseHeaders['Surrogate-Control'] = 'no-store';
+    }
+
+    return new Response(result.html, {
+      status: result.status || 200,
+      headers: responseHeaders,
+    });
+  } catch (err: any) {
+    const msg = err instanceof Error ? err.message : 'Temporary origin error';
+    return new Response(
+      `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Temporarily Unavailable | TalentXcel</title></head><body><h1>Temporarily Unavailable</h1><p>Please retry shortly.</p></body></html>`,
+      {
+        status: 503,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Retry-After': '300',
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+          'CDN-Cache-Control': 'no-store',
+          'Vercel-CDN-Cache-Control': 'no-store',
+          'Surrogate-Control': 'no-store',
+          'X-Render-Engine': 'TalentXcel-Edge-SSR-Hydrator',
+          'X-Robots-Tag': 'noindex, nofollow',
+          ...(isDebug ? { 'X-SEO-Error': msg.slice(0, 120) } : {}),
+        },
+      }
+    );
   }
-
-  const responseHeaders: Record<string, string> = {
-    'Content-Type': 'text/html; charset=utf-8',
-    'Cache-Control': result.cacheControl || 'public, max-age=0, s-maxage=86400, stale-while-revalidate=604800',
-    'X-Render-Engine': 'TalentXcel-Edge-SSR-Hydrator',
-    'X-Robots-Tag': result.robotsDirective,
-    ...(isDebug ? { 'X-SEO-Units': getUnitsDiagnosticHeader() } : {}),
-  };
-
-  if (isCandidateRoute && Number(result.status) === 404) {
-    responseHeaders['CDN-Cache-Control'] = 'no-store';
-    responseHeaders['Vercel-CDN-Cache-Control'] = 'no-store';
-    responseHeaders['Pragma'] = 'no-cache';
-    responseHeaders['Surrogate-Control'] = 'no-store';
-  }
-
-  return new Response(result.html, {
-    status: result.status || 200,
-    headers: responseHeaders,
-  });
 }
 
 function escapeHtml(str: string): string {
@@ -2410,7 +2471,7 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
           "sameAs": "https://talentxcel.in",
           "logo": "https://talentxcel.in/assets/og/talentxcel-og-default.png"
         },
-        ...(isDirectApply ? { "directApply": true } : {}),
+        "directApply": true,
         ...(baseSalarySchema ? { "baseSalary": baseSalarySchema } : {}),
         ...(job.is_remote
           ? {
@@ -2735,7 +2796,7 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
     description = `Explore ${h1Title} on TalentXcel — The Global Professional Talent Network.`;
     canonical = `https://talentxcel.in/${cleanPath}`;
     h1 = h1Title;
-    bodyContent = `<section class="bg-slate-900 border border-slate-800 rounded-2xl p-6"><h2 class="text-xl font-bold text-white">${escapeHtml(h1Title)}</h2></section>`;
+    bodyContent = `<section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3"><h2 class="text-xl font-bold text-white">${escapeHtml(h1Title)}</h2><p class="text-slate-300 text-sm leading-relaxed">${escapeHtml(description)}</p></section>`;
   }
   // 13. Default: Fallback -> Return null (Triggers Genuine 404!)
   else {
@@ -2800,8 +2861,16 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
     </footer>
   `;
 
-  const schemaTag = jsonLdSchema
-    ? `<script type="application/ld+json">\n${JSON.stringify(jsonLdSchema, null, 2)}\n</script>`
+  const resolvedJsonLd = jsonLdSchema || (robotsDirective.startsWith('index') ? {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    'name': title,
+    'description': description,
+    'url': canonical,
+  } : null);
+
+  const schemaTag = resolvedJsonLd
+    ? `<script type="application/ld+json">\n${JSON.stringify(resolvedJsonLd, null, 2)}\n</script>`
     : '';
 
   const resolvedOgImage = ogImage || resolveOgImageForRoute(cleanPath);

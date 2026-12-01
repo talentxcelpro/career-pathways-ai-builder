@@ -952,8 +952,9 @@ export async function runAtsIngestionBatch(
 
         const benchmark = resolveRoleSalary(validation.resolvedRoleSlug);
         const finalSalaryMin = payload.salary_min || benchmark.min;
-        const finalSalaryMax = payload.salary_max || benchmark.max;
-        const finalSalaryRange = `₹${(finalSalaryMin / 100000).toFixed(1)}L - ₹${(finalSalaryMax / 100000).toFixed(1)}L PA`;
+        const hasRealSalary = typeof payload.salary_min === 'number' && payload.salary_min > 0;
+        const isUuid = (v?: string | null) =>
+          !!v && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 
         const isFresher = /fresher|graduate trainee|trainee|entry[- ]level|0[- ]1 years|0 years/i.test(
           payload.title + ' ' + (payload.description || '')
@@ -988,15 +989,23 @@ export async function runAtsIngestionBatch(
           location: payload.location,
           location_city: jobCityName,
           location_state: validation.resolvedCityState || 'India',
-          city_id: validation.resolvedCityId || null,
-          role_id: validation.resolvedRoleId || null,
+          city_id: isUuid(validation.resolvedCityId) ? validation.resolvedCityId : null,
+          role_id: isUuid(validation.resolvedRoleId) ? validation.resolvedRoleId : null,
           description: validation.sanitizedDescription || payload.description,
           apply_url: payload.apply_url,
           external_url: payload.apply_url,
           is_active: true,
+          status: 'active',
+          listing_verified: true,
           is_remote: /remote/i.test(payload.location),
           employment_type: payload.employment_type || (isIntern ? 'Internship' : 'Full-time'),
-          experience_level: isFresher ? 'fresher' : 'experienced',
+          experience_level: isFresher
+            ? 'fresher'
+            : /vp|vice president|chief|cxo|executive|head of/i.test(payload.title)
+              ? 'executive'
+              : /senior|staff|principal|lead|manager|director|architect/i.test(payload.title)
+                ? 'senior-level'
+                : 'mid-level',
           industry: indClass.industryName,
           subindustry: indClass.subindustryName || null,
           is_fresher_eligible: isFresher,
@@ -1007,10 +1016,10 @@ export async function runAtsIngestionBatch(
           is_part_time:
             /part[- ]time/i.test(payload.employment_type || '') || /part[- ]time/i.test(payload.title),
           index_eligibility: true,
-          salary_min: finalSalaryMin,
-          salary_max: finalSalaryMax,
-          salary_range: finalSalaryRange,
-          salary_currency: 'INR',
+          salary_min: hasRealSalary ? payload.salary_min : null,
+          salary_max: hasRealSalary ? (payload.salary_max || payload.salary_min) : null,
+          salary_range: hasRealSalary ? null : 'Not disclosed',
+          salary_currency: hasRealSalary ? ((payload as any).salary_currency || 'INR') : null,
           posted_at: payload.posted_at || nowIso,
           expires_at: sixtyDaysLater,
           source: `${src.company_name} ATS Ingestion`,
@@ -1043,8 +1052,17 @@ export async function runAtsIngestionBatch(
 
       // Persist accepted jobs to Supabase
       if (newJobsToInsert.length > 0) {
-        const { error: insertJobErr } = await supabase.from('jobs').insert(newJobsToInsert);
-        if (insertJobErr) {
+        let insertJobErr: any = null;
+        let actuallyInserted = 0;
+        for (const row of newJobsToInsert) {
+          const { error: rowErr } = await supabase.from('jobs').insert(row);
+          if (!rowErr) {
+            actuallyInserted++;
+          } else if (rowErr.code !== '23505') {
+            insertJobErr = rowErr;
+          }
+        }
+        if (insertJobErr && actuallyInserted === 0) {
           console.error(`Error inserting jobs for ${src.company_name}:`, insertJobErr);
         } else {
           console.log(`✅ Inserted ${newJobsToInsert.length} verified jobs for ${src.company_name}`);

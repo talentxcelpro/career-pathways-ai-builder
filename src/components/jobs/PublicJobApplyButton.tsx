@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ArrowRight, Zap } from 'lucide-react';
 import { GuestJobApplyModal } from './GuestJobApplyModal';
 import { GrowthFunnelTracker } from '@/lib/analytics/growthFunnelTracker';
+import { isJobLive } from '@/lib/seo/isJobLive';
 
 interface PublicJobApplyButtonProps {
   jobId: string;
@@ -22,16 +23,22 @@ export const PublicJobApplyButton: React.FC<PublicJobApplyButtonProps> = ({
 }) => {
   const { user: currentUser } = useAuth();
   const [showGuestModal, setShowGuestModal] = useState<boolean>(false);
+  const jobIsLive = isJobLive(job);
 
   // Auto-open modal upon return from Google OAuth
   useEffect(() => {
+    if (!jobIsLive) return;
     try {
       if (sessionStorage.getItem('txc_auto_open_apply') === jobId) {
         sessionStorage.removeItem('txc_auto_open_apply');
         setShowGuestModal(true);
       }
     } catch {}
-  }, [jobId]);
+  }, [jobId, jobIsLive]);
+
+  if (!jobIsLive) {
+    return null;
+  }
 
   const handleApplyClick = () => {
     GrowthFunnelTracker.track('apply_cta_clicked', {
