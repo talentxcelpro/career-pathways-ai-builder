@@ -276,6 +276,14 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
           const res = await supabase.from('job_applications').insert(insertPayload).select('id').single();
           newApp = res.data;
           insertErr = res.error;
+          if (insertErr) {
+            const msg = insertErr.code === '42501'
+              ? 'This listing is not accepting on-platform applications. Please apply directly on the employer website.'
+              : (insertErr.message || 'Could not submit application.');
+            toast.error(msg);
+            setIsSubmitting(false);
+            return;
+          }
         }
 
         // Local tracking persistence (ensures candidate dashboard and tracker show application immediately)
@@ -392,8 +400,7 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
     }
   };
 
-  const externalApplyUrl = (job.apply_url || job.external_url || '').trim();
-  const isExternalRedirect = /^https?:\/\//i.test(externalApplyUrl);
+  const isExternalRedirect = false;
 
   return (
     <Dialog open={isModalOpen} onOpenChange={handleOpenChange}>

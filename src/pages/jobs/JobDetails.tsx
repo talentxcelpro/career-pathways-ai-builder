@@ -709,9 +709,15 @@ export default function JobDetails() {
                       On-site
                     </Badge>
                   )}
-                  <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700 gap-1 text-xs py-0.5 font-semibold">
-                    <ShieldCheck className="w-3.5 h-3.5" /> Verified Opening
-                  </Badge>
+                  {isJobLive(job) ? (
+                    <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700 gap-1 text-xs py-0.5 font-semibold">
+                      <ShieldCheck className="w-3.5 h-3.5" /> Verified Opening
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="border-slate-300 bg-slate-100 text-slate-600 text-xs py-0.5 font-semibold">
+                      Closed
+                    </Badge>
+                  )}
                 </div>
 
                 <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
@@ -734,8 +740,19 @@ export default function JobDetails() {
                   )}
                 </p>
 
-                {job.salary_min && (() => {
-                  const curr = (job.salary_currency || 'INR').toUpperCase();
+                {(() => {
+                  const locLower = (job.location || '').toLowerCase();
+                  const isNonIndia = /united states|usa|canada|uk|united kingdom|europe|germany|france|australia|singapore|remote,\s*(us|ca|uk|eu|amer|emea)/i.test(locLower);
+                  const rawCurr = job.salary_currency ? job.salary_currency.toUpperCase() : (isNonIndia ? '' : 'INR');
+                  if (!job.salary_min || !rawCurr) {
+                    return (
+                      <div className="mt-3 text-slate-500 font-medium text-sm flex items-center gap-1.5">
+                        <Banknote className="w-4 h-4" />
+                        <span>Not disclosed</span>
+                      </div>
+                    );
+                  }
+                  const curr = rawCurr;
                   const min = job.salary_min;
                   const max = (job.salary_max && job.salary_max >= min) ? job.salary_max : min;
 
@@ -769,13 +786,15 @@ export default function JobDetails() {
 
               {/* Primary Unified Hero CTA */}
               <div className="flex flex-wrap items-center gap-3 w-full md:w-auto shrink-0">
-                <PublicJobApplyButton
-                  jobId={job.id}
-                  job={job}
-                  jobTitle={job.title}
-                  companyName={companyName}
-                  className="px-6 py-2.5 h-auto font-bold text-xs shadow-lg shadow-blue-600/25"
-                />
+                {isJobLive(job) && (
+                  <PublicJobApplyButton
+                    jobId={job.id}
+                    job={job}
+                    jobTitle={job.title}
+                    companyName={companyName}
+                    className="px-6 py-2.5 h-auto font-bold text-xs shadow-lg shadow-blue-600/25"
+                  />
+                )}
                 <Button
                   onClick={() => {
                     const matchSection = document.getElementById('interactive-match-section');
