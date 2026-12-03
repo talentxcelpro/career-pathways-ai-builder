@@ -55,7 +55,10 @@ function getCanonicalForRoute(pathname: string, host: string): string {
   return `https://talentxcel.in${pathname}`;
 }
 
-export default async function middleware(req: Request) {
+export default async function middleware(
+  req: Request,
+  fetchShell: (input: string, init?: RequestInit) => Promise<Response> = fetch
+) {
   const url = new URL(req.url);
 
   // 1. Normalize trailing slashes at the edge (301 Permanent Redirect)
@@ -107,7 +110,7 @@ export default async function middleware(req: Request) {
     const meta = resolveBrowserRouteMeta(url.pathname, url.hostname);
     if (!meta) return;
     try {
-      const htmlRes = await fetch(`${url.origin}/index.html`, { headers: { 'x-tx-edge-shell': '1' } });
+      const htmlRes = await fetchShell(`${url.origin}/index.html`, { headers: { 'x-tx-edge-shell': '1' } });
       if (!htmlRes.ok) return;
       let html = await htmlRes.text();
       html = injectHeadMetadata(html, meta);

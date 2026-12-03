@@ -1,0 +1,33 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "talentxcel-web",
+  "account_id": "41634e8016afcf17b2f13cc66f9d83ec",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-03",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "talentxcel.in", "custom_domain": true },
+    { "pattern": "www.talentxcel.in", "custom_domain": true },
+    { "pattern": "jobs.talentxcel.in", "custom_domain": true },
+    { "pattern": "careers.talentxcel.in", "custom_domain": true },
+    { "pattern": "colleges.talentxcel.in", "custom_domain": true },
+    { "pattern": "employers.talentxcel.in", "custom_domain": true },
+    { "pattern": "employer.talentxcel.in", "custom_domain": true },
+    { "pattern": "government.talentxcel.in", "custom_domain": true },
+    { "pattern": "learning.talentxcel.in", "custom_domain": true },
+    { "pattern": "passport.talentxcel.in", "custom_domain": true },
+    { "pattern": "resume.talentxcel.in", "custom_domain": true },
+    { "pattern": "salary.talentxcel.in", "custom_domain": true }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}
