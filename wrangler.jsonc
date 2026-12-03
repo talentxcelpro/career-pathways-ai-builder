@@ -10,6 +10,9 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
+  "triggers": {
+    "crons": ["*/10 * * * *"]
+  },
   "routes": [
     { "pattern": "talentxcel.in", "custom_domain": true },
     { "pattern": "www.talentxcel.in", "custom_domain": true },

@@ -176,7 +176,11 @@ function applyHeaders(res: Response, pathname: string): Response {
   if (!headers.has('Content-Security-Policy') && !pathname.startsWith('/api/') && !pathname.startsWith('/oauth/')) {
     headers.set('Content-Security-Policy', CSP_DEFAULT);
   }
-  if (/^\/(sitemap.*\.xml|robots.*\.txt)$/.test(pathname) && !headers.has('Cache-Control')) {
+  if (pathname.startsWith('/assets/')) {
+    headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+  } else if (/\.(?:png|jpg|jpeg|webp|avif|svg|ico|woff2?|ttf|mp3)$/i.test(pathname)) {
+    headers.set('Cache-Control', 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400');
+  } else if (/^\/(sitemap.*\.xml|robots.*\.txt)$/.test(pathname) && !headers.has('Cache-Control')) {
     headers.set('Cache-Control', 'public, max-age=300, s-maxage=3600, stale-while-revalidate=3600');
   }
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
@@ -259,17 +263,26 @@ export default {
     const mwRes = await middleware(request, fetchShell);
     if (mwRes) return applyHeaders(mwRes, pathname);
 
-    // 7. Bot prerender rewrites -> /api/seo-render
+    // 7. Bot prerender rewrites -> /api/seo-render (with Cloudflare Edge Cache)
     const ua = request.headers.get('user-agent') || '';
     if (
       BOT_UA.test(ua) &&
       !/^\/(api|_next|static|favicon\.ico|manifest\.json|robots\.txt|sitemap|sitemaps|assets)/.test(pathname) &&
       !/\.[a-z0-9]{2,5}$/i.test(pathname)
     ) {
+      const cacheKey = new Request(`https://seo-cache.talentxcel.in${pathname}`);
+      const cache = (caches as unknown as { default: Cache }).default;
+      const cached = await cache.match(cacheKey);
+      if (cached) return cached;
+
       const rewriteUrl = new URL(request.url);
       rewriteUrl.pathname = '/api/seo-render';
       rewriteUrl.searchParams.set('path', pathname.replace(/^\/+/, ''));
-      return seoRender(new Request(rewriteUrl.toString(), request));
+      const seoRes = await seoRender(new Request(rewriteUrl.toString(), request));
+      if (seoRes.status === 200) {
+        _ctx.waitUntil(cache.put(cacheKey, seoRes.clone()));
+      }
+      return seoRes;
     }
 
     // 8. Subdomain homepage rewrites
@@ -289,9 +302,13 @@ export default {
 
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     populateEnv(env);
+    const cronToken = (env.CRON_SECRET || env.TALENTXCEL_SERVICE_ROLE_KEY || env.SUPABASE_SERVICE_ROLE_KEY || '') as string;
     const req = new Request('https://talentxcel.in/api/email/process-queue', {
       method: 'POST',
-      headers: { 'x-cron-source': 'cloudflare-workers' },
+      headers: {
+        'x-cron-source': 'cloudflare-workers',
+        ...(cronToken ? { Authorization: `Bearer ${cronToken}` } : {}),
+      },
     });
     ctx.waitUntil(API_ROUTES['/api/email/process-queue'](req));
   },
