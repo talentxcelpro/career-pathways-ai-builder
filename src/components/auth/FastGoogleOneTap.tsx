@@ -152,10 +152,7 @@ export const FastGoogleOneTap: React.FC<FastGoogleOneTapProps> = ({
         }
       } catch (_) {}
     }
-    const pathname = typeof window !== 'undefined' ? window.location.pathname.toLowerCase() : '';
-    const isGuestFlowRoute = pathname.startsWith('/jobs/') || pathname === '/usa' || pathname.startsWith('/resume/ats-check');
-    const hasPostActionTrigger = typeof window !== 'undefined' && sessionStorage.getItem('tx_post_action_auth') === '1';
-    if (disabled || user || hasActiveAuthSession() || initializedRef.current || isDismissedInSession || isDismissedCooldown || (isGuestFlowRoute && !hasPostActionTrigger)) {
+    if (disabled || user || hasActiveAuthSession() || initializedRef.current || isDismissedInSession || isDismissedCooldown) {
       if (user && window.google?.accounts?.id?.cancel) {
         window.google.accounts.id.cancel();
       }

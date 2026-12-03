@@ -906,7 +906,10 @@ export default function TalentScorePage() {
                       navigate('/grow');
                     } else {
                       trackFunnelEvent('talent_score_registration_conversion', { score, industry: selectedIndustryId });
-                      navigate('/auth/login?mode=signup&returnTo=/talent-score');
+                      supabase.auth.signInWithOAuth({
+                        provider: 'google',
+                        options: { redirectTo: window.location.href },
+                      });
                     }
                   }}
                   className="p-3.5 mt-3 rounded-xl bg-gradient-to-br from-slate-900/70 to-blue-950/85 border border-white/15 text-white space-y-1.5 cursor-pointer hover:border-cyan-400/50 hover:scale-[1.02] transition-all group"
@@ -1445,7 +1448,10 @@ export default function TalentScorePage() {
                       navigate('/profile/edit');
                     } else {
                       trackFunnelEvent('talent_score_registration_conversion', { score, industry: selectedIndustryId });
-                      navigate('/auth/login?mode=signup&returnTo=/talent-score');
+                      supabase.auth.signInWithOAuth({
+                        provider: 'google',
+                        options: { redirectTo: window.location.href },
+                      });
                     }
                   }}
                   className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-black text-xs h-9 rounded-xl shadow-md cursor-pointer"

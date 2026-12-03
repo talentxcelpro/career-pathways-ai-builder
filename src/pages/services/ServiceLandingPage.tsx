@@ -20,6 +20,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { getPublicServiceUrl } from '@/lib/seo/canonicalUrls';
 import { buildServiceSchema, buildBreadcrumbSchema } from '@/lib/seo/structuredDataSchemas';
+import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 
 interface ServiceDefinition {
   title: string;
@@ -197,6 +199,7 @@ const SERVICE_REGISTRY: Record<string, ServiceDefinition> = {
 };
 
 export default function ServiceLandingPage() {
+  const { user } = useAuth();
   const { slug = 'ai-recruitment' } = useParams<{ slug: string }>();
   const normalizedSlug = slug.toLowerCase().trim();
   const service = SERVICE_REGISTRY[normalizedSlug] || SERVICE_REGISTRY['ai-recruitment'];
@@ -268,12 +271,27 @@ export default function ServiceLandingPage() {
                 </p>
               </div>
 
-              <div className="shrink-0 w-full md:w-auto">
+              <div className="shrink-0 w-full md:w-auto flex flex-col sm:flex-row gap-2.5">
                 <Link to={service.ctaLink}>
                   <Button className="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs h-10 px-6 shadow-sm gap-2">
                     {service.ctaText} <ArrowRight className="w-4 h-4" />
                   </Button>
                 </Link>
+                {slug === 'resume-optimization' && !user && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() =>
+                      supabase.auth.signInWithOAuth({
+                        provider: 'google',
+                        options: { redirectTo: `${window.location.origin}/resume/ats-check` },
+                      })
+                    }
+                    className="w-full md:w-auto border-slate-300 bg-white hover:bg-slate-50 text-slate-900 font-bold text-xs h-10 px-5 shadow-sm"
+                  >
+                    1-Click Google Scan Free
+                  </Button>
+                )}
               </div>
             </div>
           </header>
