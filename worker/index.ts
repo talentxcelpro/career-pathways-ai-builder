@@ -131,6 +131,27 @@ function matchRedirect(url: URL): Response | null {
       return Response.redirect(`https://talentxcel.in/jobs${pathname}`, 301);
     }
   }
+
+  // Consolidate all non-root entity routes on content subdomains onto apex https://talentxcel.in (301)
+  const SUBDOMAIN_CONSOLIDATE = new Set([
+    'colleges.talentxcel.in',
+    'careers.talentxcel.in',
+    'salary.talentxcel.in',
+    'resume.talentxcel.in',
+    'learning.talentxcel.in',
+    'government.talentxcel.in',
+    'passport.talentxcel.in',
+    'employers.talentxcel.in',
+    'employer.talentxcel.in',
+  ]);
+  if (
+    SUBDOMAIN_CONSOLIDATE.has(hostname) &&
+    pathname !== '/' &&
+    !/^\/(api|assets|favicon\.ico|robots\.txt|sitemap|sitemaps|\.well-known|index-)/.test(pathname) &&
+    !/\.[a-z0-9]{2,5}$/i.test(pathname)
+  ) {
+    return Response.redirect(`https://talentxcel.in${pathname}${url.search}`, 301);
+  }
   return null;
 }
 
