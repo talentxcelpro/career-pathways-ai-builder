@@ -2518,10 +2518,13 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
         title = 'BHEL Haridwar Careers: Cloud & Tech Jobs | TalentXcel';
       } else {
         const compactCompany = company.replace(/ Limited| Pvt Ltd| Ltd/gi, '').trim();
+        const yearTitle = `${jobTitle} at ${compactCompany} (${cityLoc}, 2026) | TalentXcel`;
         const baseTitle = `${jobTitle} at ${compactCompany} (${cityLoc}) | TalentXcel`;
         const suffix = ' | TalentXcel';
         const fullNoLoc = `${jobTitle} at ${compactCompany}${suffix}`;
-        if (baseTitle.length <= 60) {
+        if (yearTitle.length <= 60) {
+          title = yearTitle;
+        } else if (baseTitle.length <= 60) {
           title = baseTitle;
         } else if (fullNoLoc.length <= 60) {
           title = fullNoLoc;
@@ -2532,7 +2535,7 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
           title = `${cleanBody || rawBody.trim()}${suffix}`;
         }
       }
-      description = `Apply for ${jobTitle} at ${company} in ${loc}.${salaryDisplay ? ' Annual CTC: ' + salaryDisplay + '.' : ''} Verified vacancy with direct application on TalentXcel.`;
+      description = `Apply now for ${jobTitle} at ${company} (${loc})${salaryDisplay ? ' — ' + salaryDisplay : ''}. View role requirements, skills & 1-click direct application on TalentXcel (2026).`;
       canonical = `https://talentxcel.in/jobs/${job.seo_slug || job.id}`;
       h1 = `${jobTitle} — ${company}`;
 
