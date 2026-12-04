@@ -652,24 +652,27 @@ export default function TalentScorePage() {
         {/* HERO SECTION: Sci-Fi Cinematic Intelligence View or Classic Stage         */}
         {/* ========================================================================= */}
         {isCinematicVFX ? (
-          <TalentScoreVFXHero
-            score={score}
-            displayName={displayName}
-            title={displayTitle}
-            company={displayCompany}
-            industry={activeSector.name}
-            rankOverride={dynamicRank}
-            growthDeltaOverride={dynamicGrowthDelta}
-            syncFidelityOverride={`${realFidelity}%`}
-            onDiscoverStrengths={handleDiscoverStrengths}
-            onGetInsights={handleGetInsights}
-            onUnlockOpportunities={handleUnlockOpportunities}
-            onBuildFuture={handleBuildFuture}
-            onStatClick={handleStatClick}
-            onMottoClick={handleMottoClick}
-            isCinematic={isCinematicVFX}
-            onToggleCinematic={(val) => setIsCinematicVFX(val)}
-          />
+          <>
+            <h1 className="sr-only">TalentScore — Your Career Potential in 4D</h1>
+            <TalentScoreVFXHero
+              score={score}
+              displayName={displayName}
+              title={displayTitle}
+              company={displayCompany}
+              industry={activeSector.name}
+              rankOverride={dynamicRank}
+              growthDeltaOverride={dynamicGrowthDelta}
+              syncFidelityOverride={`${realFidelity}%`}
+              onDiscoverStrengths={handleDiscoverStrengths}
+              onGetInsights={handleGetInsights}
+              onUnlockOpportunities={handleUnlockOpportunities}
+              onBuildFuture={handleBuildFuture}
+              onStatClick={handleStatClick}
+              onMottoClick={handleMottoClick}
+              isCinematic={isCinematicVFX}
+              onToggleCinematic={(val) => setIsCinematicVFX(val)}
+            />
+          </>
         ) : (
           <div className="relative w-full bg-gradient-to-b from-[#020717] via-[#040e29] via-50% to-[#f3f7fd] pt-6 pb-0 px-4 sm:px-6 lg:px-8 overflow-hidden">
             <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-blue-600/15 rounded-full blur-[130px] pointer-events-none" />

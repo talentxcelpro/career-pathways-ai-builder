@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SEOHead } from '@/components/seo/SEOHead';
 import { useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -174,6 +175,8 @@ export default function LearningHub() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 pb-20 text-slate-900 dark:text-slate-100">
+      <SEOHead title="Learning Hub — Courses, Certifications & Career Tracks | TalentXcel" description="Explore verified technical courses, certifications, and guided career pathways on TalentXcel Learning." canonical="https://talentxcel.in/learning" />
+      <h1 className="sr-only">TalentXcel Learning Hub — Courses, Certifications &amp; Career Tracks</h1>
       
       {/* 1. SUB-HEADER PILL NAVIGATION BAR */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-2">

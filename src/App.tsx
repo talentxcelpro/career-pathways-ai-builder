@@ -787,9 +787,9 @@ const App = () => {
                 <Route path="/passport/public/:identifier" element={<Suspense fallback={null}><PublicPassport /></Suspense>} />
                 <Route path="/passport/proof/:credentialId" element={<Suspense fallback={<div className="min-h-screen bg-slate-950 flex items-center justify-center text-slate-400">Loading proof...</div>}><ProofRedirect /></Suspense>} />
 
-                <Route path="/colleges" element={<Suspense fallback={null}><Colleges /></Suspense>} />
-                <Route path="/colleges/:id" element={<Suspense fallback={null}><CollegeDetail /></Suspense>} />
-                <Route path="/colleges/:id/:subTab" element={<Suspense fallback={null}><CollegeDetail /></Suspense>} />
+                <Route path="/colleges" element={<Suspense fallback={<PageFallbackSkeleton />}><Colleges /></Suspense>} />
+                <Route path="/colleges/:id" element={<Suspense fallback={<PageFallbackSkeleton />}><CollegeDetail /></Suspense>} />
+                <Route path="/colleges/:id/:subTab" element={<Suspense fallback={<PageFallbackSkeleton />}><CollegeDetail /></Suspense>} />
                 <Route path="/compare/:comparisonSlug" element={<Suspense fallback={<div className="p-8 text-center text-xs font-semibold text-slate-300">Loading College Comparison...</div>}><CollegeComparePage /></Suspense>} />
 
                 {/* Authority Mega-Directories */}
@@ -1147,10 +1147,10 @@ const App = () => {
                 <Route path="/jobs/top-companies/:company/:role/:city" element={<Suspense fallback={<div>Loading...</div>}><JobsByCompanyRoleCity /></Suspense>} />
                 
                 {/* ── Global Education & College Routes (Explicit Precedence) ── */}
-                <Route path="/colleges" element={<Suspense fallback={null}><Colleges /></Suspense>} />
-                <Route path="/colleges/compare/:comparison" element={<Suspense fallback={null}><Colleges /></Suspense>} />
-                <Route path="/colleges/state/:stateSlug" element={<Suspense fallback={null}><Colleges /></Suspense>} />
-                <Route path="/colleges/exam/:examSlug" element={<Suspense fallback={null}><Colleges /></Suspense>} />
+                <Route path="/colleges" element={<Suspense fallback={<PageFallbackSkeleton />}><Colleges /></Suspense>} />
+                <Route path="/colleges/compare/:comparison" element={<Suspense fallback={<PageFallbackSkeleton />}><Colleges /></Suspense>} />
+                <Route path="/colleges/state/:stateSlug" element={<Suspense fallback={<PageFallbackSkeleton />}><Colleges /></Suspense>} />
+                <Route path="/colleges/exam/:examSlug" element={<Suspense fallback={<PageFallbackSkeleton />}><Colleges /></Suspense>} />
                 <Route path="/colleges/:state/:degree/:type" element={<Suspense fallback={null}><Colleges /></Suspense>} />
                 <Route path="/colleges/global-programs" element={<Suspense fallback={null}><GlobalPrograms /></Suspense>} />
                 <Route path="/colleges/global-programs/:slug/:subpage" element={<Suspense fallback={null}><GlobalPrograms /></Suspense>} />

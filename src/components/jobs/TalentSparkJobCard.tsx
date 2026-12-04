@@ -16,6 +16,7 @@ import { navigateToJobDetail, getCanonicalJobUrl } from '@/utils/crossDomainJobR
 import { JobApplicationDialog } from '@/components/jobs/JobApplicationDialog';
 import { getCompanyLogo, generateCompanyMonogram } from '@/utils/companyLogos';
 import { toast } from 'sonner';
+import { cleanJobSnippet } from '@/services/jobs/jobDescriptionSanitizer';
 
 interface TalentSparkJobCardProps {
   job: any;
@@ -469,7 +470,7 @@ export const TalentSparkJobCard: React.FC<TalentSparkJobCardProps> = ({
           <div className="mb-4">
             <div className="text-sm font-medium mb-2 text-gray-800">About this role</div>
             <p className="text-sm text-gray-600 line-clamp-3 leading-relaxed">
-              {job.description || "Exciting opportunity to join our growing team. We offer competitive salary, great benefits, and a collaborative work environment. Looking for passionate individuals to make an impact."}
+              {cleanJobSnippet(job.description, 180) || "Exciting opportunity to join our growing team. We offer competitive salary, great benefits, and a collaborative work environment. Looking for passionate individuals to make an impact."}
             </p>
           </div>
           

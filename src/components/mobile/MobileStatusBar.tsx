@@ -10,19 +10,19 @@ export function MobileStatusBar() {
   const { isOnline, pendingCount, isSyncing, forceSync } = useOfflineSync();
   const { batteryStatus, isBatteryLow, isBatteryCritical, optimizations } = useBatteryOptimization();
 
-  // Show status bar only when there are important notifications
-  const showStatusBar = !isOnline || pendingCount > 0 || isBatteryLow;
+  // Show status bar only when offline or syncing pending actions (never occlude navbar for device battery)
+  const showStatusBar = !isOnline || pendingCount > 0;
 
   return (
     <AnimatePresence>
       {showStatusBar && (
         <motion.div
-          initial={{ y: -100, opacity: 0 }}
+          initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -100, opacity: 0 }}
-          className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-b shadow-sm"
+          exit={{ y: 40, opacity: 0 }}
+          className="fixed bottom-16 right-4 z-40 rounded-full bg-background/95 backdrop-blur-sm border shadow-md"
         >
-          <div className="container mx-auto px-4 py-2">
+          <div className="px-3.5 py-1.5">
             <div className="flex items-center justify-between gap-2">
               {/* Connection Status */}
               <div className="flex items-center gap-2">

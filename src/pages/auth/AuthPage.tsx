@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SEOHead } from '@/components/seo/SEOHead';
 import { Navigate, useSearchParams, useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -313,6 +314,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode = 'signin', flow }) => 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-secondary/5">
       {/* Header */}
+      <SEOHead title="Sign In or Create Account | TalentXcel" description="Sign in to TalentXcel to access verified jobs, ATS resume tools, and your Career Passport." canonical="https://talentxcel.in/auth/login" />
       <div className="p-4 flex items-center justify-between border-b bg-background/80 backdrop-blur-sm">
         <Link to="/" className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" />

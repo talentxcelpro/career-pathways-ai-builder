@@ -88,10 +88,10 @@ export const SalaryIntelligenceReport: React.FC<SalaryIntelligenceReportProps> =
                   {benchmark.observationPeriod}
                 </Badge>
               </div>
-              <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight">
+              <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight !text-white">
                 {benchmark.role}
               </h2>
-              <p className="text-slate-400 text-sm mt-1 flex items-center gap-2">
+              <p className="!text-slate-300 text-sm mt-1 flex items-center gap-2">
                 <MapPin className="h-4 w-4 text-primary" />
                 {benchmark.location} • {benchmark.experienceYears} Years Exp ({benchmark.seniorityTier.toUpperCase()} TIER)
               </p>

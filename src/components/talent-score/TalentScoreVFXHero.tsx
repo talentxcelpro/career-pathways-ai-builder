@@ -230,6 +230,7 @@ export const TalentScoreVFXHero: React.FC<TalentScoreVFXHeroProps> = ({
           {/* 2. POLISHED USER-FACING HEADERS (ZERO TECHNICAL JARGON)               */}
           {/* ===================================================================== */}
 
+          <h1 className="sr-only">TalentScore — Universal Career Readiness &amp; Capability Benchmark</h1>
           {/* Clean User-Facing Title: Top-Left */}
           <div className="absolute top-[2.2%] left-[2.8%] z-30">
             <div className="px-3 py-1 rounded-xl bg-slate-950/90 border border-cyan-500/40 text-cyan-300 font-mono text-[10.5px] sm:text-xs font-black tracking-widest flex items-center gap-2 shadow-[0_0_18px_rgba(6,182,212,0.35)] backdrop-blur-md">
@@ -243,7 +244,7 @@ export const TalentScoreVFXHero: React.FC<TalentScoreVFXHeroProps> = ({
           <div className="absolute top-[24.5%] left-[71.2%] z-30 pointer-events-none">
             <div className="px-2.5 py-0.5 rounded bg-slate-950/95 text-cyan-300 font-mono text-[10px] sm:text-[11px] font-bold tracking-wider flex items-center gap-1.5 border-b border-cyan-500/40 shadow-sm">
               <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
-              <span>SYSTEM INITIALIZATION</span>
+              <span>LIVE SCORE TELEMETRY</span>
             </div>
           </div>
 
