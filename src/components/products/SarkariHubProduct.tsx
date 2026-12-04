@@ -139,7 +139,7 @@ export const SarkariHubProduct: React.FC = () => {
       <Helmet>
         <title>SarkariHub by TalentXcel — 100% Verified PSU, Defense & Govt Vacancies</title>
         <meta name="description" content="Discover authentic PSU, central government, and defense research job notifications with direct official gazette links. Zero ads, zero scam alerts." />
-        <link rel="canonical" href="https://government.talentxcel.in/" />
+        <link rel="canonical" href="https://talentxcel.in/government-jobs" />
       </Helmet>
 
       {/* Shared Global Product Header */}

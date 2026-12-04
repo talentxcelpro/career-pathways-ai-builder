@@ -87,7 +87,7 @@ NET IN-HAND ANNUAL TAKE-HOME: ₹${payrollResult.takeHome.annualInHand.toLocaleS
 Take-Home Percentage: ${payrollResult.takeHome.takeHomePercentageOfCtc}% of CTC
 Effective Tax Rate: ${payrollResult.taxDiagnostics.effectiveTaxRatePercent}%
 ------------------------------------------------------------
-Generated via TalentXcel PayScale (https://salary.talentxcel.in)`;
+Generated via TalentXcel PayScale (https://talentxcel.in/salary)`;
 
     const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);

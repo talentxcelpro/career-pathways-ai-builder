@@ -293,7 +293,7 @@ export const ResumeStudioProduct: React.FC = () => {
       <Helmet>
         <title>ResumeStudio by TalentXcel — Free ATS Resume Builder & Optimizer</title>
         <meta name="description" content="Build an ATS-optimized resume with live scoring, multiple templates, job description keyword tailoring, and instant PDF export with zero paywalls." />
-        <link rel="canonical" href="https://resume.talentxcel.in/" />
+        <link rel="canonical" href="https://talentxcel.in/resume" />
       </Helmet>
 
       {/* Global Product Header */}

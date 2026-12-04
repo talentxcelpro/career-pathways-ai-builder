@@ -20,7 +20,7 @@ export const EmployerHiringBadgeGenerator: React.FC<EmployerHiringBadgeGenerator
 }) => {
   const [copiedType, setCopiedType] = useState<string | null>(null);
 
-  const jobsUrl = `https://jobs.talentxcel.in/company/${companySlug}`;
+  const jobsUrl = `https://talentxcel.in/company/$%7BcompanySlug}`;
   const badgeImgUrl = `https://img.shields.io/badge/TalentXcel-We're_Hiring-2563eb?style=for-the-badge&logo=briefcase&logoColor=white`;
 
   // Accurate embed code clearly stating jobs are published on TalentXcel

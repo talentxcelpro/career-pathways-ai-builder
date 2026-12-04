@@ -516,8 +516,8 @@ const App = () => {
                                       <Route path="/providers" element={<Suspense fallback={null}><AllProvidersPage /></Suspense>} />
                                       <Route path="/providers/:slug" element={<Suspense fallback={null}><ProviderPage /></Suspense>} />
                                       {/* Consolidate duplicate college routes to authoritative colleges domain */}
-                                      <Route path="/colleges/*" element={<Navigate to="https://colleges.talentxcel.in/colleges" replace />} />
-                                      <Route path="/colleges" element={<Navigate to="https://colleges.talentxcel.in/colleges" replace />} />
+                                      <Route path="/colleges/*" element={<Navigate to="/colleges" replace />} />
+                                      <Route path="/colleges" element={<Navigate to="/colleges" replace />} />
                                     </>
                                   )}
 
@@ -597,12 +597,12 @@ const App = () => {
                                       <Route path="/batch" element={<Suspense fallback={<div>Loading...</div>}><BatchScreening /></Suspense>} />
                                       <Route path="/b/:cohortCode" element={<Suspense fallback={<div>Loading...</div>}><BatchScreening /></Suspense>} />
                                       {/* Cross-subdomain navigation safety handlers */}
-                                      <Route path="/jobs/*" element={<Navigate to="https://jobs.talentxcel.in/jobs" replace />} />
-                                      <Route path="/jobs" element={<Navigate to="https://jobs.talentxcel.in/jobs" replace />} />
-                                      <Route path="/resume/*" element={<Navigate to="https://resume.talentxcel.in/resume" replace />} />
-                                      <Route path="/resume" element={<Navigate to="https://resume.talentxcel.in/resume" replace />} />
-                                      <Route path="/salary/*" element={<Navigate to="https://salary.talentxcel.in/salary" replace />} />
-                                      <Route path="/salary" element={<Navigate to="https://salary.talentxcel.in/salary" replace />} />
+                                      <Route path="/jobs/*" element={<Navigate to="/jobs" replace />} />
+                                      <Route path="/jobs" element={<Navigate to="/jobs" replace />} />
+                                      <Route path="/resume/*" element={<Navigate to="/resume" replace />} />
+                                      <Route path="/resume" element={<Navigate to="/resume" replace />} />
+                                      <Route path="/salary/*" element={<Navigate to="/salary" replace />} />
+                                      <Route path="/salary" element={<Navigate to="/salary" replace />} />
                                       <Route path="/network/*" element={<Navigate to="https://talentxcel.in/network" replace />} />
                                       <Route path="/network" element={<Navigate to="https://talentxcel.in/network" replace />} />
                                     </>

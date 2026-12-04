@@ -276,7 +276,7 @@ export const CareerPathfinderProduct: React.FC = () => {
           name="description" 
           content="Engineer your next career move across 16 global industries. 150+ curated pathways and custom career roadmap builder for HR Managers, VP Sales, Engineers, and Executives." 
         />
-        <link rel="canonical" href="https://careers.talentxcel.in/" />
+        <link rel="canonical" href="https://talentxcel.in/career-map" />
       </Helmet>
 
       {/* ─────────────────────────────────────────────────────────────
@@ -304,7 +304,7 @@ export const CareerPathfinderProduct: React.FC = () => {
               <span>Network</span>
             </a>
             <a 
-              href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://jobs.localhost:8080' : 'https://jobs.talentxcel.in'}
+              href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://jobs.localhost:8080' : 'https://talentxcel.in/jobs'}
               className="hover:text-white flex items-center gap-1.5 transition-colors"
             >
               <Briefcase className="w-3.5 h-3.5 text-purple-400" />
@@ -318,7 +318,7 @@ export const CareerPathfinderProduct: React.FC = () => {
               <span>Talent</span>
             </button>
             <a 
-              href="https://learning.talentxcel.in"
+              href="https://talentxcel.in/learning"
               className="hover:text-white flex items-center gap-1.5 transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5 text-emerald-400" />
@@ -377,7 +377,7 @@ export const CareerPathfinderProduct: React.FC = () => {
 
           <div className="flex items-center gap-2 sm:gap-3 text-[11px] shrink-0 font-medium">
             <a 
-              href="https://passport.talentxcel.in" 
+              href="https://talentxcel.in/passport" 
               className="text-[#475569] hover:text-[#111827] hidden md:inline transition-colors"
             >
               Career Passport
@@ -610,7 +610,7 @@ export const CareerPathfinderProduct: React.FC = () => {
                       </Link>
 
                       <a 
-                        href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://jobs.localhost:8080' : 'https://jobs.talentxcel.in'} 
+                        href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://jobs.localhost:8080' : 'https://talentxcel.in/jobs'} 
                         className="p-2.5 hover:bg-slate-50 rounded-xl text-left border border-slate-100 transition-colors"
                       >
                         <div className="flex items-center gap-1.5 mb-1">
@@ -621,7 +621,7 @@ export const CareerPathfinderProduct: React.FC = () => {
                       </a>
 
                       <a 
-                        href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://resume.localhost:8080' : 'https://resume.talentxcel.in'} 
+                        href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://resume.localhost:8080' : 'https://talentxcel.in/resume'} 
                         className="p-2.5 hover:bg-slate-50 rounded-xl text-left border border-slate-100 transition-colors"
                       >
                         <div className="flex items-center gap-1.5 mb-1">
@@ -632,7 +632,7 @@ export const CareerPathfinderProduct: React.FC = () => {
                       </a>
 
                       <a 
-                        href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://salary.localhost:8080' : 'https://salary.talentxcel.in'} 
+                        href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://salary.localhost:8080' : 'https://talentxcel.in/salary'} 
                         className="p-2.5 hover:bg-slate-50 rounded-xl text-left border border-slate-100 transition-colors"
                       >
                         <div className="flex items-center gap-1.5 mb-1">
@@ -643,7 +643,7 @@ export const CareerPathfinderProduct: React.FC = () => {
                       </a>
 
                       <a 
-                        href="https://learning.talentxcel.in" 
+                        href="https://talentxcel.in/learning" 
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-2.5 hover:bg-slate-50 rounded-xl text-left border border-slate-100 transition-colors"
@@ -656,7 +656,7 @@ export const CareerPathfinderProduct: React.FC = () => {
                       </a>
 
                       <a 
-                        href="https://passport.talentxcel.in" 
+                        href="https://talentxcel.in/passport" 
                         className="p-2.5 hover:bg-slate-50 rounded-xl text-left border border-slate-100 transition-colors"
                       >
                         <div className="flex items-center gap-1.5 mb-1">
@@ -854,7 +854,7 @@ export const CareerPathfinderProduct: React.FC = () => {
               </button>
               
               <a 
-                href="https://learning.talentxcel.in" 
+                href="https://talentxcel.in/learning" 
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-2 py-1 rounded-lg font-medium text-[#64748B] hover:text-[#111827] transition-colors flex items-center gap-0.5"
@@ -2336,7 +2336,7 @@ export const CareerPathfinderProduct: React.FC = () => {
 
               {/* Product 3: SkillPods */}
               <a 
-                href="https://learning.talentxcel.in"
+                href="https://talentxcel.in/learning"
                 className="bg-white border border-[#E2E8F0] hover:border-slate-300 p-3.5 rounded-2xl shadow-xs text-left space-y-2 transition-all block"
               >
                 <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -2350,7 +2350,7 @@ export const CareerPathfinderProduct: React.FC = () => {
 
               {/* Product 4: Career Passport */}
               <a 
-                href="https://passport.talentxcel.in"
+                href="https://talentxcel.in/passport"
                 className="bg-white border border-[#E2E8F0] hover:border-slate-300 p-3.5 rounded-2xl shadow-xs text-left space-y-2 transition-all block"
               >
                 <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">

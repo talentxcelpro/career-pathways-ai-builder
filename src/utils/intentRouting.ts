@@ -60,7 +60,7 @@ export const clearStoredUserIntent = () => {
  * Validates a redirect URL to prevent open-redirects and auth loops.
  * Supports:
  * - Relative internal paths starting with / (e.g. /jobs, /career-dashboard)
- * - Absolute URLs on approved TalentXcel domains (e.g. https://jobs.talentxcel.in/jobs/software-engineer)
+ * - Absolute URLs on approved TalentXcel domains (e.g. https://talentxcel.in/jobs/software-engineer)
  * Blocks:
  * - Untrusted external domains (open-redirect protection)
  * - Protocol-relative URLs (//evil.com)

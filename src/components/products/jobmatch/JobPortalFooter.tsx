@@ -101,7 +101,7 @@ export const JobPortalFooter: React.FC = () => {
             <ul className="space-y-2 text-[#64748B]">
               <li><a href="#resources" className="hover:text-[#2563EB] transition-colors">ATS Resume Formatting Guide</a></li>
               <li><a href="#resources" className="hover:text-[#2563EB] transition-colors">STAR Interview Framework</a></li>
-              <li><a href="https://salary.talentxcel.in" className="hover:text-[#2563EB] transition-colors">Salary & CTC Negotiation</a></li>
+              <li><a href="https://talentxcel.in/salary" className="hover:text-[#2563EB] transition-colors">Salary & CTC Negotiation</a></li>
               <li><a href="#resources" className="hover:text-[#2563EB] transition-colors">Cross-Skilling & Pivots</a></li>
               <li><a href="#resources" className="hover:text-[#2563EB] transition-colors">Job Application Protocol</a></li>
               <li><a href="#resources" className="hover:text-[#2563EB] transition-colors">In-Demand Skills 2026-2027</a></li>

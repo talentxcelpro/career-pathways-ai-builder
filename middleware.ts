@@ -45,7 +45,7 @@ function getCanonicalForRoute(pathname: string, host: string): string {
   // If visiting the root of a specific subdomain, keep the subdomain root canonical
   if (clean === '/' || clean === '') {
     if (sub && sub !== 'talentxcel' && sub !== 'www') {
-      return `https://${sub === 'employer' ? 'employers' : sub}.talentxcel.in/`;
+      return 'https://talentxcel.in/';
     }
     return 'https://talentxcel.in/';
   }
@@ -214,27 +214,27 @@ function resolveBrowserRouteMeta(pathname: string, hostname: string): EdgeMeta |
       government: {
         title: 'Government Jobs & Sarkari Naukri (2026) | TalentXcel',
         desc: 'Explore verified central and state government job notifications, PSU openings, and exam timelines on TalentXcel.',
-        canon: 'https://government.talentxcel.in/',
+        canon: 'https://talentxcel.in/government',
       },
       learning: {
         title: 'Career Learning, Courses & Skill Tracks | TalentXcel',
         desc: 'Build job-ready skills with curated technical courses, certifications, and guided career tracks on TalentXcel.',
-        canon: 'https://learning.talentxcel.in/',
+        canon: 'https://talentxcel.in/learning',
       },
       passport: {
         title: 'Career Passport — Verified Skills & Profile | TalentXcel',
         desc: 'Create your verified TalentXcel Career Passport to showcase skills, TalentScore, and work history to top employers.',
-        canon: 'https://passport.talentxcel.in/',
+        canon: 'https://talentxcel.in/passport',
       },
       employers: {
         title: 'TalentXcel for Employers — Hire Verified Talent',
         desc: 'Post jobs, screen candidates with TalentScore, and hire verified talent faster with TalentXcel Recruiter OS.',
-        canon: 'https://employers.talentxcel.in/',
+        canon: 'https://talentxcel.in/employers',
       },
       careers: {
         title: 'Careers & Role Pathways | TalentXcel',
         desc: 'Discover structured career pathways, role transitions, and skill benchmarks across tech and enterprise domains.',
-        canon: 'https://careers.talentxcel.in/',
+        canon: 'https://talentxcel.in/careers',
       },
     };
     const entry = subMap[sub === 'employer' ? 'employers' : sub];
@@ -247,7 +247,7 @@ function resolveBrowserRouteMeta(pathname: string, hostname: string): EdgeMeta |
     return {
       title: 'Technology Salary Guides & Compensation Benchmarks (2026) | TalentXcel',
       description: 'Explore verified technology salary guides, compensation curves, and employer-provided compensation details on TalentXcel Salary Intelligence.',
-      canonical: 'https://salary.talentxcel.in/salary',
+      canonical: 'https://talentxcel.in/salary',
       robots: 'index, follow',
     };
   }
@@ -259,7 +259,7 @@ function resolveBrowserRouteMeta(pathname: string, hostname: string): EdgeMeta |
       return {
         title: `${role} Salary in India (2026) | TalentXcel`,
         description: `Verified ${role} salary benchmarks, CTC ranges, and city-wise compensation insights on TalentXcel.`,
-        canonical: `https://salary.talentxcel.in/salary/${encodeURIComponent(slug)}`,
+        canonical: `https://talentxcel.in/salary/${encodeURIComponent(slug)}`,
         robots: 'index, follow',
       };
     }
@@ -2653,6 +2653,7 @@ const STATIC_JOB_SLUG_REDIRECTS: Readonly<Record<string, string>> = {
   'digital-marketing-performance-specialist-tcs-noida-uttar-pradesh-india': 'digital-marketing-performance-specialist-tcs-noida-uttar-pradesh-india-1',
   'director-of-autonomous-transportation-systems-smart-mobility-roads-and-transport-authority-rta-dubai-1': 'director-of-autonomous-transportation-systems-smart-mobility-roads-and-transport-authority-rta-dubai',
   'director-of-engineering-data-infrastructure-databricks-bengaluru-india-2': 'director-of-engineering-data-infrastructure-databricks-bengaluru-india',
+  'director-of-success-architects-experienced-remote-india-e3d79e53': 'senior-manager-of-success-architects-experienced-remote-india-4dd179f6',
   'edtech-admissions-growth-manager-talentxcel-services-client-partner-bhopal-madhya-pradesh-india': 'edtech-admissions-growth-manager-talentxcel-services-client-partner-bhopal-madhya-pradesh-india-1',
   'edtech-admissions-growth-manager-talentxcel-services-client-partner-chandigarh-punjab-india-1': 'edtech-admissions-growth-manager-talentxcel-services-client-partner-chandigarh-punjab-india',
   'edtech-admissions-growth-manager-talentxcel-services-client-partner-noida-uttar-pradesh-india-1': 'edtech-admissions-growth-manager-talentxcel-services-client-partner-noida-uttar-pradesh-india',
@@ -2705,6 +2706,7 @@ const STATIC_JOB_SLUG_REDIRECTS: Readonly<Record<string, string>> = {
   'evergreen-ai-engineer-ai-fde-databricks-bengaluru-india': 'evergreen-ai-engineer-ai-fde-databricks-bengaluru-india-1',
   'executive-graphic-designer-swiggy-mumbai-mh-in': 'executive-graphic-designer-swiggy-mumbai-mh-in-1',
   'finance-excevtive-talentxcel-enterprise-thane': 'finance-excevtive-talentxcel-enterprise-thane-1',
+  'fraud-analytics-engineer-experienced-bengaluru-6fc17140': 'fraud-analyst-experienced-bengaluru-842d86ec',
   'freight-logistics-dispatch-coordinator-talentxcel-services-client-partner-bengaluru-karnataka-india-1': 'freight-logistics-dispatch-coordinator-talentxcel-services-client-partner-bengaluru-karnataka-india',
   'freight-logistics-dispatch-coordinator-talentxcel-services-client-partner-bhubaneswar-odisha-india': 'freight-logistics-dispatch-coordinator-talentxcel-services-client-partner-bhubaneswar-odisha-india-1',
   'freight-logistics-dispatch-coordinator-talentxcel-services-client-partner-indore-madhya-pradesh-indi-1': 'freight-logistics-dispatch-coordinator-talentxcel-services-client-partner-indore-madhya-pradesh-indi',
@@ -2944,6 +2946,7 @@ const STATIC_JOB_SLUG_REDIRECTS: Readonly<Record<string, string>> = {
   'junior-software-engineer-react-frontend-servicenow-hyderabad-telangana-india': 'junior-software-engineer-react-frontend-servicenow-hyderabad-telangana-india-1',
   'junior-software-engineer-react-frontend-suzlon-energy-tirunelveli-tamil-nadu-india': 'junior-software-engineer-react-frontend-suzlon-energy-tirunelveli-tamil-nadu-india-1',
   'junior-software-engineer-react-frontend-tata-steel-coal-division-dhanbad-jharkhand-india': 'junior-software-engineer-react-frontend-tata-steel-coal-division-dhanbad-jharkhand-india-1',
+  'launch-producer-business-marketing-experienced-remote-india-492bce4b': 'lauch-producer-business-marketing-experienced-remote-india-3053cb44',
   'lead-autonomous-vehicle-systems-engineer-tata-elxsi-pune-maharashtra-india': 'lead-autonomous-vehicle-systems-engineer-tata-elxsi-pune-maharashtra-india-1',
   'lead-cyber-threat-intelligence-specialist-redspice-program-australian-signals-directorate-asd-canber-1': 'lead-cyber-threat-intelligence-specialist-redspice-program-australian-signals-directorate-asd-canber',
   'lead-data-architect-snowflake-databricks-mckinsey-company-gurugram-haryana-india': 'lead-data-architect-snowflake-databricks-mckinsey-company-gurugram-haryana-india-1',
@@ -3139,10 +3142,13 @@ const STATIC_JOB_SLUG_REDIRECTS: Readonly<Record<string, string>> = {
   'quantitative-risk-portfolio-analyst-talentxcel-services-client-partner-mumbai-maharashtra-india-1': 'quantitative-risk-portfolio-analyst-talentxcel-services-client-partner-mumbai-maharashtra-india',
   'quantitative-risk-portfolio-analyst-talentxcel-services-client-partner-remote-india-1': 'quantitative-risk-portfolio-analyst-talentxcel-services-client-partner-remote-india',
   'quantitative-risk-portfolio-analyst-talentxcel-services-client-partner-vadodara-gujarat-india-1': 'quantitative-risk-portfolio-analyst-talentxcel-services-client-partner-vadodara-gujarat-india',
+  'recruiter-rd-emea-experienced-remote-india-5b61bf40': 'recruiter-rd-experienced-remote-india-228de6e4',
   'regional-commercial-sales-manager-talentxcel-services-client-partner-bhubaneswar-odisha-india-1': 'regional-commercial-sales-manager-talentxcel-services-client-partner-bhubaneswar-odisha-india',
   'regional-commercial-sales-manager-talentxcel-services-client-partner-mumbai-maharashtra-india-1': 'regional-commercial-sales-manager-talentxcel-services-client-partner-mumbai-maharashtra-india',
   'regional-commercial-sales-manager-talentxcel-services-client-partner-remote-india-1': 'regional-commercial-sales-manager-talentxcel-services-client-partner-remote-india',
   'regional-commercial-sales-manager-talentxcel-services-client-partner-varanasi-uttar-pradesh-india-1': 'regional-commercial-sales-manager-talentxcel-services-client-partner-varanasi-uttar-pradesh-india',
+  'renewals-manager-public-sector-experienced-remote-india-a6bb7407': 'senior-renewals-manager-public-sector-experienced-remote-india-c0c6be9f',
+  'revenue-technology-manager-experienced-remote-india-c196fc0d': 'revenue-operations-manager-experienced-remote-india-e6648b2c',
   'sales-development-representative-snowflake-in-mumbai-mso-delhi-india': 'sales-development-representative-snowflake-in-mumbai-mso-delhi-india-1',
   'sap-fico-talenxcel-mumbai': 'sap-fico-talenxcel-mumbai-1',
   'scientist-engineer-sc-launch-vehicle-avionics-guidance-indian-space-research-organisation-isro-benga-3': 'scientist-engineer-sc-launch-vehicle-avionics-guidance-indian-space-research-organisation-isro-benga',
@@ -3257,6 +3263,7 @@ const STATIC_JOB_SLUG_REDIRECTS: Readonly<Record<string, string>> = {
   'senior-instructional-designer-curriculum-developer-talentxcel-services-client-partner-coimbatore-tam-1': 'senior-instructional-designer-curriculum-developer-talentxcel-services-client-partner-coimbatore-tam',
   'senior-instructional-designer-curriculum-developer-talentxcel-services-client-partner-remote-india-1': 'senior-instructional-designer-curriculum-developer-talentxcel-services-client-partner-remote-india',
   'senior-ios-engineer-swift-metal-apple-india-hyderabad-telangana-india': 'senior-ios-engineer-swift-metal-apple-india-hyderabad-telangana-india-1',
+  'senior-it-product-manager-salesforce-crm-experienced-remote-india-c9afcd93': 'senior-product-manager-crm-gtm-systems-experienced-remote-india-b880ff07',
   'senior-machine-learning-engineer-ads-forecasting-scenarios-reddit-remote-united-states': 'senior-machine-learning-engineer-ads-forecasting-scenarios-reddit-remote-united-states-1',
   'senior-machine-learning-engineer-fraud-affirm-remote-canada': 'senior-machine-learning-engineer-fraud-affirm-remote-canada-1',
   'senior-machine-learning-engineer-reddit-remote-united-states': 'senior-machine-learning-engineer-reddit-remote-united-states-1',
@@ -3292,12 +3299,14 @@ const STATIC_JOB_SLUG_REDIRECTS: Readonly<Record<string, string>> = {
   'senior-product-manager-data-analytics-platform-meesho-bangalore-karnataka': 'senior-product-manager-data-analytics-platform-meesho-bangalore-karnataka-1',
   'senior-product-manager-data-integrations-gitlab-bangalore-india-1': 'senior-product-manager-data-integrations-gitlab-bangalore-india',
   'senior-product-manager-freshworks-chennai-in': 'senior-product-manager-freshworks-chennai-in-1',
+  'senior-product-manager-salesforce-crm-experienced-remote-india-5116abf4': 'senior-product-manager-crm-gtm-systems-experienced-remote-india-b880ff07',
   'senior-product-marketing-manager-pmm-tech-talentxcel-services-client-partner-bengaluru-karnataka-ind-1': 'senior-product-marketing-manager-pmm-tech-talentxcel-services-client-partner-bengaluru-karnataka-ind',
   'senior-product-marketing-manager-pmm-tech-talentxcel-services-client-partner-indore-madhya-pradesh-i-1': 'senior-product-marketing-manager-pmm-tech-talentxcel-services-client-partner-indore-madhya-pradesh-i',
   'senior-product-marketing-manager-pmm-tech-talentxcel-services-client-partner-mumbai-maharashtra-indi': 'senior-product-marketing-manager-pmm-tech-talentxcel-services-client-partner-mumbai-maharashtra-indi-1',
   'senior-product-marketing-manager-pmm-tech-talentxcel-services-client-partner-varanasi-uttar-pradesh--1': 'senior-product-marketing-manager-pmm-tech-talentxcel-services-client-partner-varanasi-uttar-pradesh-',
   'senior-program-manager-i-affirm-remote-us': 'senior-program-manager-i-affirm-remote-us-1',
   'senior-program-manager-swiggy-bengaluru-ka-in': 'senior-program-manager-swiggy-bengaluru-ka-in-1',
+  'senior-project-manager-professional-services-german-french-or-spanish-speaking-experienced-remote-india-22853aac': 'senior-project-manager-professional-services-experienced-remote-india-a2663708',
   'senior-quality-assurance-quality-control-qaqc-engineer-talentxcel-services-client-partner-bhubaneswa-1': 'senior-quality-assurance-quality-control-qaqc-engineer-talentxcel-services-client-partner-bhubaneswa',
   'senior-quality-assurance-quality-control-qaqc-engineer-talentxcel-services-client-partner-indore-mad-1': 'senior-quality-assurance-quality-control-qaqc-engineer-talentxcel-services-client-partner-indore-mad',
   'senior-quality-assurance-quality-control-qaqc-engineer-talentxcel-services-client-partner-kolkata-we-1': 'senior-quality-assurance-quality-control-qaqc-engineer-talentxcel-services-client-partner-kolkata-we',

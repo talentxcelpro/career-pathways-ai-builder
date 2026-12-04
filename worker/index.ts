@@ -90,68 +90,95 @@ const API_ROUTES: Record<string, (req: Request) => Promise<Response>> = {
   '/api/udx/resolve': toWebHandler(udxResolve),
 };
 
-function matchRedirect(url: URL): Response | null {
-  const { pathname, hostname } = url;
+const PUBLIC_SUBDOMAIN_ROOTS: Record<string, string> = {
+  'jobs.talentxcel.in': '/jobs',
+  'resume.talentxcel.in': '/resume',
+  'salary.talentxcel.in': '/salary',
+  'careers.talentxcel.in': '/career-map',
+  'colleges.talentxcel.in': '/colleges',
+  'learning.talentxcel.in': '/learning',
+  'government.talentxcel.in': '/government-jobs',
+  'passport.talentxcel.in': '/passport',
+  'employers.talentxcel.in': '/recruiters',
+  'employer.talentxcel.in': '/recruiters',
+};
 
+const PASSTHROUGH_SHARED_PREFIXES = /^\/(jobs|resume|salary|career-map|colleges|learning|government-jobs|passport|recruiters|services|company|companies|tools|network|auth|ats-check|talent-score)(\/|$)/i;
+
+export function matchRedirect(url: URL): Response | null {
+  const { pathname, search } = url;
+  const hostname = url.hostname.toLowerCase();
+
+  // Never redirect API, OAuth, assets, .well-known, or robots.txt
+  if (
+    hostname === 'auth.talentxcel.in' ||
+    hostname === 'images.talentxcel.in' ||
+    /^\/(api|oauth|assets|favicon\.ico|robots\.txt|\.well-known)(\/|$)/i.test(pathname)
+  ) {
+    return null;
+  }
+
+  // Exact legacy redirects (always single-hop to canonical apex)
   const exactRedirects: Record<string, { dest: string; status: number }> = {
-    '/jobs/remote-us': { dest: 'https://talentxcel.in/jobs/software-engineer-remote-us', status: 308 },
-    '/career-insights/salary/data-scientist-salary-in-hyderabad': { dest: 'https://salary.talentxcel.in/salary/data-scientist', status: 308 },
-    '/career-insights/salary/senior-staff-data-scientist-salary-in-hyderabad': { dest: 'https://salary.talentxcel.in/salary/data-scientist', status: 308 },
-    '/refer-and-earn': { dest: `${url.origin}/network?tab=refer-and-earn`, status: 307 },
-    '/referrals': { dest: `${url.origin}/network?tab=refer-and-earn`, status: 307 },
-    '/referral': { dest: `${url.origin}/network?tab=refer-and-earn`, status: 307 },
-    '/skills/c-plus-plus': { dest: `${url.origin}/career-insights`, status: 308 },
-    '/company/salesforce/jobs/data-engineer': { dest: `${url.origin}/career-insights`, status: 308 },
-    '/ai-career-operating-system': { dest: `${url.origin}/career-insights`, status: 308 },
-    '/career-operating-system': { dest: `${url.origin}/career-insights`, status: 308 },
+    '/jobs/remote-us': { dest: 'https://talentxcel.in/jobs/software-engineer-remote-us', status: 301 },
+    '/career-insights/salary/data-scientist-salary-in-hyderabad': { dest: 'https://talentxcel.in/salary/data-scientist', status: 301 },
+    '/career-insights/salary/senior-staff-data-scientist-salary-in-hyderabad': { dest: 'https://talentxcel.in/salary/data-scientist', status: 301 },
+    '/refer-and-earn': { dest: 'https://talentxcel.in/network?tab=refer-and-earn', status: 307 },
+    '/referrals': { dest: 'https://talentxcel.in/network?tab=refer-and-earn', status: 307 },
+    '/referral': { dest: 'https://talentxcel.in/network?tab=refer-and-earn', status: 307 },
+    '/skills/c-plus-plus': { dest: 'https://talentxcel.in/career-insights', status: 301 },
+    '/company/salesforce/jobs/data-engineer': { dest: 'https://talentxcel.in/career-insights', status: 301 },
+    '/ai-career-operating-system': { dest: 'https://talentxcel.in/career-insights', status: 301 },
+    '/career-operating-system': { dest: 'https://talentxcel.in/career-insights', status: 301 },
   };
   if (exactRedirects[pathname]) {
     return Response.redirect(exactRedirects[pathname].dest, exactRedirects[pathname].status);
   }
 
-  if (hostname === 'careers.talentxcel.in' && pathname === '/careers') return Response.redirect(`${url.origin}/`, 308);
-  if (hostname === 'resume.talentxcel.in' && pathname === '/resume') return Response.redirect(`${url.origin}/`, 308);
-  if (hostname === 'learning.talentxcel.in' && pathname === '/learning') return Response.redirect(`${url.origin}/`, 308);
-  if (hostname === 'colleges.talentxcel.in' && pathname === '/colleges') return Response.redirect(`${url.origin}/`, 308);
-  if (hostname === 'employers.talentxcel.in' && (pathname === '/employer' || pathname === '/employers')) {
-    return Response.redirect(`${url.origin}/`, 308);
+  // Subdomain consolidation: 100% single-hop 301 from all public SEO subdomains -> https://talentxcel.in
+  if (hostname === 'www.talentxcel.in') {
+    const destPath = pathname === '/employer' || pathname === '/employers' ? '/recruiters' : pathname;
+    return Response.redirect(`https://talentxcel.in${destPath}${search}`, 301);
   }
-  if ((hostname === 'talentxcel.in' || hostname === 'www.talentxcel.in') && (pathname === '/employer' || pathname === '/employers')) {
-    return Response.redirect('https://employers.talentxcel.in/', 308);
-  }
-  if (hostname === 'government.talentxcel.in' && (pathname === '/government-jobs' || pathname === '/government')) {
-    return Response.redirect(`${url.origin}/`, 308);
-  }
-  if (hostname === 'passport.talentxcel.in' && pathname === '/passport') return Response.redirect(`${url.origin}/`, 308);
 
-  if (hostname === 'jobs.talentxcel.in') {
-    if (pathname === '/' || pathname === '/jobs') return Response.redirect('https://talentxcel.in/jobs', 301);
-    if (pathname.startsWith('/jobs/')) return Response.redirect(`https://talentxcel.in${pathname}`, 301);
-    if (!/^\/(api|assets|favicon\.ico|robots\.txt|sitemap)/.test(pathname)) {
-      return Response.redirect(`https://talentxcel.in/jobs${pathname}`, 301);
+  const rootTarget = PUBLIC_SUBDOMAIN_ROOTS[hostname];
+  if (rootTarget) {
+    // Explicit legacy exceptions
+    if (hostname === 'salary.talentxcel.in' && pathname === '/careermap') {
+      return Response.redirect(`https://talentxcel.in/career-map${search}`, 301);
     }
+    if (hostname === 'resume.talentxcel.in' && pathname === '/ats-check') {
+      return Response.redirect(`https://talentxcel.in/resume/ats-check${search}`, 301);
+    }
+    if (hostname === 'government.talentxcel.in' && (pathname === '/jobs' || pathname === '/government')) {
+      return Response.redirect(`https://talentxcel.in/government-jobs${search}`, 301);
+    }
+    if (hostname === 'careers.talentxcel.in' && pathname === '/careers') {
+      return Response.redirect(`https://talentxcel.in/career-map${search}`, 301);
+    }
+    if ((hostname === 'employers.talentxcel.in' || hostname === 'employer.talentxcel.in') && (pathname === '/employer' || pathname === '/employers')) {
+      return Response.redirect(`https://talentxcel.in/recruiters${search}`, 301);
+    }
+
+    // Root of subdomain -> canonical subfolder root
+    if (pathname === '/' || pathname === '') {
+      return Response.redirect(`https://talentxcel.in${rootTarget}${search}`, 301);
+    }
+
+    // Avoid double-prefixing if path already starts with target or known shared apex prefix
+    if (pathname === rootTarget || pathname.startsWith(`${rootTarget}/`) || PASSTHROUGH_SHARED_PREFIXES.test(pathname)) {
+      return Response.redirect(`https://talentxcel.in${pathname}${search}`, 301);
+    }
+
+    // Bare slug on subdomain -> prefix with subfolder root (e.g. jobs.talentxcel.in/foo -> talentxcel.in/jobs/foo)
+    return Response.redirect(`https://talentxcel.in${rootTarget}${pathname}${search}`, 301);
   }
 
-  // Consolidate all non-root entity routes on content subdomains onto apex https://talentxcel.in (301)
-  const SUBDOMAIN_CONSOLIDATE = new Set([
-    'colleges.talentxcel.in',
-    'careers.talentxcel.in',
-    'salary.talentxcel.in',
-    'resume.talentxcel.in',
-    'learning.talentxcel.in',
-    'government.talentxcel.in',
-    'passport.talentxcel.in',
-    'employers.talentxcel.in',
-    'employer.talentxcel.in',
-  ]);
-  if (
-    SUBDOMAIN_CONSOLIDATE.has(hostname) &&
-    pathname !== '/' &&
-    !/^\/(api|assets|favicon\.ico|robots\.txt|sitemap|sitemaps|\.well-known|index-)/.test(pathname) &&
-    !/\.[a-z0-9]{2,5}$/i.test(pathname)
-  ) {
-    return Response.redirect(`https://talentxcel.in${pathname}${url.search}`, 301);
+  // Apex employer aliases
+  if (hostname === 'talentxcel.in' && (pathname === '/employer' || pathname === '/employers')) {
+    return Response.redirect(`https://talentxcel.in/recruiters${search}`, 301);
   }
+
   return null;
 }
 
@@ -269,13 +296,12 @@ export default {
       return env.ASSETS.fetch(new Request(`${url.origin}/.well-known/openid-configuration.json`, request));
     }
 
-    // 5. Subdomain sitemap.xml / robots.txt rewrites
+    // 5. Sitemap & robots.txt (apex canonical only; auth subdomain disallowed)
     if (pathname === '/sitemap.xml') {
-      const target = SUBDOMAIN_SITEMAP_MAP[hostname] || '/sitemap-root.xml';
-      return applyHeaders(await env.ASSETS.fetch(new Request(`${url.origin}${target}`, request)), target);
+      return applyHeaders(await env.ASSETS.fetch(new Request(`${url.origin}/sitemap-root.xml`, request)), '/sitemap-root.xml');
     }
     if (pathname === '/robots.txt') {
-      const target = SUBDOMAIN_ROBOTS_MAP[hostname] || '/robots-root.txt';
+      const target = hostname === 'auth.talentxcel.in' ? '/robots-auth.txt' : '/robots-root.txt';
       return applyHeaders(await env.ASSETS.fetch(new Request(`${url.origin}${target}`, request)), target);
     }
 
@@ -291,7 +317,7 @@ export default {
       !/^\/(api|_next|static|favicon\.ico|manifest\.json|robots\.txt|sitemap|sitemaps|assets)/.test(pathname) &&
       !/\.[a-z0-9]{2,5}$/i.test(pathname)
     ) {
-      const cacheKey = new Request(`https://seo-cache.talentxcel.in${pathname}`);
+      const cacheKey = new Request(`https://seo-cache.talentxcel.in/v2${pathname}`);
       const cache = (caches as unknown as { default: Cache }).default;
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
@@ -306,13 +332,7 @@ export default {
       return seoRes;
     }
 
-    // 8. Subdomain homepage rewrites
-    if (pathname === '/' && SUBDOMAIN_INDEX_MAP[hostname]) {
-      const res = await env.ASSETS.fetch(new Request(`${url.origin}${SUBDOMAIN_INDEX_MAP[hostname]}`, request));
-      return applyHeaders(res, pathname);
-    }
-
-    // 9. Static Assets + SPA fallback
+    // 8. Static Assets + SPA fallback
     const assetRes = await env.ASSETS.fetch(request);
     if (assetRes.status !== 404 || /\.[a-z0-9]{2,5}$/i.test(pathname)) {
       return applyHeaders(assetRes, pathname);

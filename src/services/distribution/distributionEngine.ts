@@ -162,7 +162,7 @@ export function generateDistributionPostContent(
   const grouped = groupJobsByLocation(jobs);
 
   const portalUrl = 'https://talentxcel.in/jobs';
-  const jobsUrl = 'https://jobs.talentxcel.in';
+  const jobsUrl = 'https://talentxcel.in/jobs';
   const tgInvite = 'https://t.me/TalentXcelJobs';
   const waInvite = 'https://whatsapp.com/channel/0029VbDfu6Z1noz0UA2HYZ0o';
 

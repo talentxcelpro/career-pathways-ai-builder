@@ -76,7 +76,7 @@ export default function IndiaTechSalaryReport2026() {
   const [searchTerm, setSearchTerm] = useState('');
   const [currency, setCurrency] = useState<CurrencyMode>('INR');
 
-  const canonicalUrl = 'https://salary.talentxcel.in/benchmarks/india-tech-salary-report-2026';
+  const canonicalUrl = 'https://talentxcel.in/salary/benchmarks/india-tech-salary-report-2026';
 
   const datasetSchema = {
     '@context': 'https://schema.org',
@@ -306,7 +306,7 @@ export default function IndiaTechSalaryReport2026() {
               </p>
             </div>
             <a
-              href="https://jobs.talentxcel.in/jobs"
+              href="https://talentxcel.in/jobs"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-500/20 transition-all shrink-0"

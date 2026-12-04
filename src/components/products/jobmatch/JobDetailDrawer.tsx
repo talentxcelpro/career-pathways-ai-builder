@@ -164,7 +164,7 @@ export const JobDetailDrawer: React.FC<JobDetailDrawerProps> = ({
     hiringOrganization: {
       '@type': 'Organization',
       name: job.company_name,
-      sameAs: job.external_url || 'https://jobs.talentxcel.in'
+      sameAs: job.external_url || 'https://talentxcel.in/jobs'
     },
     jobLocation: job.is_remote ? undefined : {
       '@type': 'Place',

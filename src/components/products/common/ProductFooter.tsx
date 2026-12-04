@@ -12,14 +12,14 @@ interface ProductFooterProps {
 export const ProductFooter: React.FC<ProductFooterProps> = ({ currentProduct }) => {
   const products = [
     { name: 'JobMatch OS', desc: '1-Click Verified Jobs Directory', url: 'https://talentxcel.in/jobs' },
-    { name: 'ResumeStudio', desc: 'Instant ATS Scoring & Builder', url: 'https://resume.talentxcel.in' },
-    { name: 'PayScale', desc: 'In-Hand CTC Salary Calculator', url: 'https://salary.talentxcel.in' },
-    { name: 'CampusOS', desc: 'TPO Cohorts & Placement Readiness', url: 'https://colleges.talentxcel.in' },
-    { name: 'Career Passport', desc: 'Cryptographic Talent Credential', url: 'https://passport.talentxcel.in' },
-    { name: 'SarkariHub', desc: 'Verified PSU & Govt Gazettes', url: 'https://government.talentxcel.in' },
-    { name: 'Career Pathfinder', desc: 'AI Roadmaps & Transition Blueprints', url: 'https://careers.talentxcel.in' },
-    { name: 'SkillPods', desc: 'Practical Technical Diagnostics', url: 'https://learning.talentxcel.in' },
-    { name: 'Recruiter Workspace', desc: 'Verified Talent Sourcing & Hiring', url: 'https://employers.talentxcel.in' },
+    { name: 'ResumeStudio', desc: 'Instant ATS Scoring & Builder', url: 'https://talentxcel.in/resume' },
+    { name: 'PayScale', desc: 'In-Hand CTC Salary Calculator', url: 'https://talentxcel.in/salary' },
+    { name: 'CampusOS', desc: 'TPO Cohorts & Placement Readiness', url: 'https://talentxcel.in/colleges' },
+    { name: 'Career Passport', desc: 'Cryptographic Talent Credential', url: 'https://talentxcel.in/passport' },
+    { name: 'SarkariHub', desc: 'Verified PSU & Govt Gazettes', url: 'https://talentxcel.in/government-jobs' },
+    { name: 'Career Pathfinder', desc: 'AI Roadmaps & Transition Blueprints', url: 'https://talentxcel.in/career-map' },
+    { name: 'SkillPods', desc: 'Practical Technical Diagnostics', url: 'https://talentxcel.in/learning' },
+    { name: 'Recruiter Workspace', desc: 'Verified Talent Sourcing & Hiring', url: 'https://talentxcel.in/recruiters' },
   ];
 
   return (

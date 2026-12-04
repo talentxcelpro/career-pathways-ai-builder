@@ -136,7 +136,7 @@ export async function generateWhatsAppDailyDigest(targetDate: string = new Date(
   message += `🔍 *Looking for more roles, fresher openings, or different cities?*\n`;
   message += `Explore all 2,700+ live verified vacancies on both platforms:\n`;
   message += `🌐 Main Portal: https://talentxcel.in/jobs\n`;
-  message += `⚡ Fast Jobs Hub: https://jobs.talentxcel.in/\n\n`;
+  message += `⚡ Fast Jobs Hub: https://talentxcel.in/jobs//n/n`;
   message += `💡 *Quick Tip:* Forward this update to friends or colleagues looking for their next career move. New verified openings drop every morning!\n\n`;
   message += `👉 Follow this channel for daily alerts: ${channelUrl}`;
 

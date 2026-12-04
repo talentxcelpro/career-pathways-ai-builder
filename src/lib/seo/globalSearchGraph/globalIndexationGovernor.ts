@@ -359,7 +359,7 @@ export class GlobalIndexationGovernor {
 
     // 2. Jobs Tier 1
     manifests['sitemap-jobs-tier1.xml'].entries.push({
-      loc: 'https://jobs.talentxcel.in/',
+      loc: 'https://talentxcel.in/jobs',
       lastmod: now,
       changefreq: 'daily',
       priority: 0.9,
@@ -367,7 +367,7 @@ export class GlobalIndexationGovernor {
       qualityScore: 95,
     });
     manifests['sitemap-jobs-tier1.xml'].entries.push({
-      loc: 'https://jobs.talentxcel.in/software-engineer',
+      loc: 'https://talentxcel.in/jobs/software-engineer',
       lastmod: now,
       changefreq: 'daily',
       priority: 0.85,
@@ -377,7 +377,7 @@ export class GlobalIndexationGovernor {
 
     // 3. Jobs Locations
     manifests['sitemap-jobs-locations.xml'].entries.push({
-      loc: 'https://jobs.talentxcel.in/in/bangalore',
+      loc: 'https://talentxcel.in/jobs/in/bangalore',
       lastmod: now,
       changefreq: 'daily',
       priority: 0.85,
@@ -385,7 +385,7 @@ export class GlobalIndexationGovernor {
       qualityScore: 92,
     });
     manifests['sitemap-jobs-locations.xml'].entries.push({
-      loc: 'https://jobs.talentxcel.in/in/varanasi',
+      loc: 'https://talentxcel.in/jobs/in/varanasi',
       lastmod: now,
       changefreq: 'daily',
       priority: 0.85,
@@ -395,7 +395,7 @@ export class GlobalIndexationGovernor {
 
     // 4. Careers Occupations
     manifests['sitemap-careers-occupations.xml'].entries.push({
-      loc: 'https://careers.talentxcel.in/',
+      loc: 'https://talentxcel.in/career-map',
       lastmod: now,
       changefreq: 'weekly',
       priority: 0.9,
@@ -403,7 +403,7 @@ export class GlobalIndexationGovernor {
       qualityScore: 94,
     });
     manifests['sitemap-careers-occupations.xml'].entries.push({
-      loc: 'https://careers.talentxcel.in/software-engineer',
+      loc: 'https://talentxcel.in/career-map/software-engineer',
       lastmod: now,
       changefreq: 'weekly',
       priority: 0.85,
@@ -411,7 +411,7 @@ export class GlobalIndexationGovernor {
       qualityScore: 96,
     });
     manifests['sitemap-careers-occupations.xml'].entries.push({
-      loc: 'https://careers.talentxcel.in/data-analyst',
+      loc: 'https://talentxcel.in/career-map/data-analyst',
       lastmod: now,
       changefreq: 'weekly',
       priority: 0.85,
@@ -421,7 +421,7 @@ export class GlobalIndexationGovernor {
 
     // 5. Salary Benchmarks
     manifests['sitemap-salary-benchmarks.xml'].entries.push({
-      loc: 'https://salary.talentxcel.in/',
+      loc: 'https://talentxcel.in/salary',
       lastmod: now,
       changefreq: 'weekly',
       priority: 0.9,
@@ -429,7 +429,7 @@ export class GlobalIndexationGovernor {
       qualityScore: 93,
     });
     manifests['sitemap-salary-benchmarks.xml'].entries.push({
-      loc: 'https://salary.talentxcel.in/software-engineer',
+      loc: 'https://talentxcel.in/salary/software-engineer',
       lastmod: now,
       changefreq: 'weekly',
       priority: 0.85,
@@ -439,7 +439,7 @@ export class GlobalIndexationGovernor {
 
     // 6. Learning Pathways
     manifests['sitemap-learning-pathways.xml'].entries.push({
-      loc: 'https://learning.talentxcel.in/',
+      loc: 'https://talentxcel.in/learning',
       lastmod: now,
       changefreq: 'weekly',
       priority: 0.9,
@@ -447,7 +447,7 @@ export class GlobalIndexationGovernor {
       qualityScore: 92,
     });
     manifests['sitemap-learning-pathways.xml'].entries.push({
-      loc: 'https://learning.talentxcel.in/software-engineer',
+      loc: 'https://talentxcel.in/learning/software-engineer',
       lastmod: now,
       changefreq: 'weekly',
       priority: 0.85,
@@ -457,7 +457,7 @@ export class GlobalIndexationGovernor {
 
     // 7. Resume Templates
     manifests['sitemap-resume-templates.xml'].entries.push({
-      loc: 'https://resume.talentxcel.in/',
+      loc: 'https://talentxcel.in/resume',
       lastmod: now,
       changefreq: 'weekly',
       priority: 0.9,
@@ -465,7 +465,7 @@ export class GlobalIndexationGovernor {
       qualityScore: 93,
     });
     manifests['sitemap-resume-templates.xml'].entries.push({
-      loc: 'https://resume.talentxcel.in/software-engineer',
+      loc: 'https://talentxcel.in/resume/software-engineer',
       lastmod: now,
       changefreq: 'weekly',
       priority: 0.85,
@@ -475,7 +475,7 @@ export class GlobalIndexationGovernor {
 
     // 8. Colleges Feeders
     manifests['sitemap-colleges-feeders.xml'].entries.push({
-      loc: 'https://colleges.talentxcel.in/',
+      loc: 'https://talentxcel.in/colleges',
       lastmod: now,
       changefreq: 'weekly',
       priority: 0.9,
@@ -485,7 +485,7 @@ export class GlobalIndexationGovernor {
 
     // 9. Government Exams
     manifests['sitemap-government-exams.xml'].entries.push({
-      loc: 'https://government.talentxcel.in/',
+      loc: 'https://talentxcel.in/government-jobs',
       lastmod: now,
       changefreq: 'weekly',
       priority: 0.9,
@@ -495,7 +495,7 @@ export class GlobalIndexationGovernor {
 
     // 10. Employers Directory
     manifests['sitemap-employers-directory.xml'].entries.push({
-      loc: 'https://employers.talentxcel.in/',
+      loc: 'https://talentxcel.in/recruiters',
       lastmod: now,
       changefreq: 'weekly',
       priority: 0.9,
@@ -505,7 +505,7 @@ export class GlobalIndexationGovernor {
 
     // 11. Passport Public
     manifests['sitemap-passport-public.xml'].entries.push({
-      loc: 'https://passport.talentxcel.in/',
+      loc: 'https://talentxcel.in/passport',
       lastmod: now,
       changefreq: 'weekly',
       priority: 0.8,
@@ -515,7 +515,7 @@ export class GlobalIndexationGovernor {
 
     // 12. Global Expansions
     manifests['sitemap-global-expansions.xml'].entries.push({
-      loc: 'https://careers.talentxcel.in/global/us/software-engineer',
+      loc: 'https://talentxcel.in/career-map/global/us/software-engineer',
       lastmod: now,
       changefreq: 'weekly',
       priority: 0.85,
@@ -523,7 +523,7 @@ export class GlobalIndexationGovernor {
       qualityScore: 92,
     });
     manifests['sitemap-global-expansions.xml'].entries.push({
-      loc: 'https://careers.talentxcel.in/global/ae/clinical-research-associate',
+      loc: 'https://talentxcel.in/career-map/global/ae/clinical-research-associate',
       lastmod: now,
       changefreq: 'weekly',
       priority: 0.85,

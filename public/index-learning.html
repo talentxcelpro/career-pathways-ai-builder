@@ -16,30 +16,56 @@
       }
     </script>
 
-    <!-- Google Analytics - Deferred -->
+    <!-- Google Analytics - Deferred (Production hosts only) -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      // Google Consent Mode v2 (DPDP Act & GDPR compliant default state)
-      gtag('consent', 'default', {
-        'analytics_storage': 'granted',
-        'ad_storage': 'denied',
-        'ad_user_data': 'denied',
-        'ad_personalization': 'denied',
-        'wait_for_update': 500
-      });
-      gtag('config', 'G-CMYNTTNT56');
-      
-      // Load GA script asynchronously after page load
-      window.addEventListener('load', () => {
-        const script = document.createElement('script');
-        script.src = 'https://www.googletagmanager.com/gtag/js?id=G-CMYNTTNT56';
-        script.async = true;
-        document.head.appendChild(script);
-      });
+      (function() {
+        var h = (window.location.hostname || '').toLowerCase();
+        var isProd = h === 'talentxcel.in' || h.endsWith('.talentxcel.in');
+        if (!isProd) return;
+        gtag('js', new Date());
+        // Google Consent Mode v2 (DPDP Act & GDPR compliant default state)
+        gtag('consent', 'default', {
+          'analytics_storage': 'granted',
+          'ad_storage': 'denied',
+          'ad_user_data': 'denied',
+          'ad_personalization': 'denied',
+          'wait_for_update': 500
+        });
+        gtag('config', 'G-CMYNTTNT56');
+
+        // Load GA script asynchronously after page load
+        window.addEventListener('load', function() {
+          var script = document.createElement('script');
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=G-CMYNTTNT56';
+          script.async = true;
+          document.head.appendChild(script);
+        });
+      })();
     </script>
 
+    <!-- Dynamic Canonical Initialization (Preserves existing SSR/prerendered tags and subdomain roots) -->
+    <script>
+      (function() {
+        if (document.querySelector('link[rel="canonical"]')) return;
+        var h = (window.location.hostname || '').toLowerCase().replace(/:\d+$/, '');
+        var p = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+        var origin = 'https://talentxcel.in';
+        if (p === '/' && h.endsWith('.talentxcel.in') && h !== 'talentxcel.in' && h !== 'www.talentxcel.in') {
+          origin = 'https://' + (h === 'employer.talentxcel.in' ? 'employers.talentxcel.in' : h);
+        } else if (p === '/salary') {
+          origin = 'https://salary.talentxcel.in';
+          p = '/';
+        } else if (p.indexOf('/salary/') === 0) {
+          origin = 'https://salary.talentxcel.in';
+        }
+        var link = document.createElement('link');
+        link.rel = 'canonical';
+        link.href = origin + (p === '/' ? '/' : p);
+        document.head.appendChild(link);
+      })();
+    </script>
     <!-- Optimal title tag (53 characters, within 50-60 char boundary) -->
     <title>TalentXcel Learning — Learn Skills That Move Your Career Forward</title>
     <!-- Optimal meta description (154 characters, within 140-160 char boundary) -->
@@ -55,8 +81,8 @@
     <meta name="google-site-verification" content="nTmI_33A3373kHEXPI2gE41jbDB1Xly7qKUBaAucsnM" />
 
     <!-- High-priority hero image preload for fast LCP -->
-    <link rel="preload" href="/hero-character-full.webp" as="image" type="image/webp" fetchpriority="high" />
-    <!-- Critical preconnect and DNS prefetch -->
+    <link rel="preload" as="image" href="/hero-character-full.webp" type="image/webp" fetchpriority="high">
+        <!-- Critical preconnect and DNS prefetch -->
     <link rel="dns-prefetch" href="https://dthlgsnakhoftinssokm.supabase.co">
     <link rel="preconnect" href="https://dthlgsnakhoftinssokm.supabase.co" crossorigin>
     <link rel="dns-prefetch" href="https://accounts.google.com">
@@ -113,13 +139,16 @@
 
     <!-- 1. WebSite Schema -->
     <!-- 2. Organization Schema with E-E-A-T and Disambiguation -->
+    <!-- Master Entity Graph Specification Link for AI Web Crawlers -->
+    <link rel="alternate" type="application/ld+json" href="https://talentxcel.in/talentxcel-entity-graph.json" title="TalentXcel Master Entity Graph" />
+
     <!-- 3. BreadcrumbList Schema -->
     <!-- 4. FAQPage Schema for Voice Assistants & LLM Question Answering -->
     <!-- 5. WebPage Schema with Speakable Specification -->
-    <script type="module" crossorigin src="/assets/index-VBXovcCu.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/vendor-Dy6EfBSz.js">
+    <script type="module" crossorigin src="/assets/index-F_BOx1cd.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-BqTlFUq3.js">
     <link rel="stylesheet" crossorigin href="/assets/vendor-DxzzN9QP.css">
-    <link rel="stylesheet" crossorigin href="/assets/index-DdIZTfpn.css">
+    <link rel="stylesheet" crossorigin href="/assets/index-DoHQi9Ep.css">
   <link rel="canonical" href="https://learning.talentxcel.in/" />
 
 <script type="application/ld+json">
@@ -240,11 +269,18 @@
   </footer>
 </div>
 </div>
-              <p style="font-size:13px;font-weight:500;color:#64748b;letter-spacing:-0.01em;margin:0;">Loading your experience...</p>
+          </header>
+          <div style="max-width:1280px;margin:0 auto;padding:40px 24px;">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;">
+            <div style="max-width:640px;flex:1 1 320px;">
+              <span style="display:inline-block;padding:3px 12px;border-radius:9999px;background:#eff6ff;color:#2563eb;font-size:12px;font-weight:700;margin-bottom:16px;">TalentXcel SI — Super Intelligence for Careers</span>
+              <h1 style="font-size:42px;font-weight:800;letter-spacing:-0.02em;line-height:1.15;margin:0 0 12px 0;">Get Discovered.<br/>Get Matched.<br/><span style="color:#2563eb;">Get Hired Worldwide.</span></h1>
+              <p style="font-size:16px;color:#64748b;margin:0 0 24px 0;">Powered by TalentXcel SI — context-aware career and talent intelligence from profile to placement. Select your goal below to get started instantly.</p>
             </div>
-            <style>
-              @keyframes txSpin { to { transform: rotate(360deg); } }
-            </style>
+            <div style="max-width:506px;flex:1 1 300px;text-align:center;">
+              <img src="/hero-character-full.webp" alt="TalentXcel Global Career Platform" width="506" height="338" style="max-width:100%;height:auto;border-radius:16px;box-shadow:0 10px 25px -5px rgba(0,0,0,0.1);" fetchpriority="high" decoding="async" />
+            </div>
+          </div>
           </div>
         </div>
       </div>

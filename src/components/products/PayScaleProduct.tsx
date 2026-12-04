@@ -71,7 +71,7 @@ export const PayScaleProduct: React.FC = () => {
           name="description" 
           content="India's leading Salary Intelligence platform. Smart CTC to in-hand calculator, Old vs New Tax Regime optimization (FY 2025-26 & 2026-27), role benchmarks, and enterprise compensation bands." 
         />
-        <link rel="canonical" href="https://salary.talentxcel.in/" />
+        <link rel="canonical" href="https://talentxcel.in/salary" />
       </Helmet>
 
       {/* Dedicated Header for PayScale Universe (Zero double navbar) */}
@@ -145,21 +145,21 @@ export const PayScaleProduct: React.FC = () => {
             </div>
             <div className="flex items-center gap-3">
               <a 
-                href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://jobs.localhost:8080' : 'https://jobs.talentxcel.in'} 
+                href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://jobs.localhost:8080' : 'https://talentxcel.in/jobs'} 
                 className="hover:text-slate-700 transition-colors"
               >
                 Jobs Portal
               </a>
               <span>•</span>
               <a 
-                href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://careers.localhost:8080' : 'https://careers.talentxcel.in'} 
+                href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://careers.localhost:8080' : 'https://talentxcel.in/career-map'} 
                 className="hover:text-slate-700 transition-colors"
               >
                 Career Pathfinder
               </a>
               <span>•</span>
               <a 
-                href="https://learning.talentxcel.in" 
+                href="https://talentxcel.in/learning" 
                 className="hover:text-slate-700 transition-colors"
               >
                 SkillPods LMS

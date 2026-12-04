@@ -420,9 +420,9 @@ export const InternationalJobLandingPage: React.FC<{ hubId?: string }> = ({ hubI
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "TalentXcel Jobs", "item": "https://jobs.talentxcel.in" },
-      { "@type": "ListItem", "position": 2, "name": "International Employment", "item": "https://jobs.talentxcel.in/jobs" },
-      { "@type": "ListItem", "position": 3, "name": hubConfig.country, "item": "https://jobs.talentxcel.in/jobs" },
+      { "@type": "ListItem", "position": 1, "name": "TalentXcel Jobs", "item": "https://talentxcel.in/jobs" },
+      { "@type": "ListItem", "position": 2, "name": "International Employment", "item": "https://talentxcel.in/jobs" },
+      { "@type": "ListItem", "position": 3, "name": hubConfig.country, "item": "https://talentxcel.in/jobs" },
       { "@type": "ListItem", "position": 4, "name": `${hubConfig.roleTitle} in ${hubConfig.city}`, "item": hubConfig.canonicalUrl }
     ]
   };
@@ -717,7 +717,7 @@ export const InternationalJobLandingPage: React.FC<{ hubId?: string }> = ({ hubI
                       onClick={(e) => e.stopPropagation()}
                     >
                       <a
-                        href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`https://jobs.talentxcel.in/jobs/${job.seo_slug || job.id}`)}`}
+                        href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`https://talentxcel.in/jobs/$%7Bjob.seo_slug || job.id}`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}

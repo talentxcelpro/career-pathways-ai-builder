@@ -57,28 +57,28 @@ export const SubdomainMeshFooter: React.FC = () => {
           {/* Salary Domain */}
           <div className="space-y-2">
             <strong className="text-slate-100 font-bold block mb-1">
-              <a href="https://salary.talentxcel.in" className="hover:text-blue-400 transition-colors">
+              <a href="https://talentxcel.in/salary" className="hover:text-blue-400 transition-colors">
                 Salary Intelligence &rarr;
               </a>
             </strong>
             <ul className="space-y-1.5 text-slate-400">
               <li>
-                <a href="https://salary.talentxcel.in/salary" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/salary" className="hover:text-white transition-colors">
                   Salary Guides & Percentiles
                 </a>
               </li>
               <li>
-                <a href="https://salary.talentxcel.in/salary/software-engineer/bangalore" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/salary/software-engineer/bangalore" className="hover:text-white transition-colors">
                   Software Engineer Pay in Bangalore
                 </a>
               </li>
               <li>
-                <a href="https://salary.talentxcel.in/salary/devops-engineer/pune" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/salary/devops-engineer/pune" className="hover:text-white transition-colors">
                   DevOps Engineer Pay in Pune
                 </a>
               </li>
               <li>
-                <a href="https://salary.talentxcel.in/tools/salary-analyzer" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/tools/salary-analyzer" className="hover:text-white transition-colors">
                   Salary Benchmark Tool
                 </a>
               </li>
@@ -88,33 +88,33 @@ export const SubdomainMeshFooter: React.FC = () => {
           {/* Resume & ATS */}
           <div className="space-y-2">
             <strong className="text-slate-100 font-bold block mb-1">
-              <a href="https://resume.talentxcel.in" className="hover:text-blue-400 transition-colors">
+              <a href="https://talentxcel.in/resume" className="hover:text-blue-400 transition-colors">
                 ATS Resume Tools &rarr;
               </a>
             </strong>
             <ul className="space-y-1.5 text-slate-400">
               <li>
-                <a href="https://resume.talentxcel.in/resume/ats-check" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/resume/ats-check" className="hover:text-white transition-colors">
                   Free In-Browser ATS Scanner
                 </a>
               </li>
               <li>
-                <a href="https://resume.talentxcel.in/resume/build" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/resume/build" className="hover:text-white transition-colors">
                   Live AI Resume Builder & Studio
                 </a>
               </li>
               <li>
-                <a href="https://resume.talentxcel.in/resume/software-engineer/ats-keywords" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/resume/software-engineer/ats-keywords" className="hover:text-white transition-colors">
                   Software Engineer ATS Keywords
                 </a>
               </li>
               <li>
-                <a href="https://resume.talentxcel.in/resume/templates" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/resume/templates" className="hover:text-white transition-colors">
                   Recruiter-Tested Templates
                 </a>
               </li>
               <li>
-                <a href="https://resume.talentxcel.in/resume/interview-prep" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/resume/interview-prep" className="hover:text-white transition-colors">
                   Interview Preparation Suite
                 </a>
               </li>
@@ -124,28 +124,28 @@ export const SubdomainMeshFooter: React.FC = () => {
           {/* Colleges & Education */}
           <div className="space-y-2">
             <strong className="text-slate-100 font-bold block mb-1">
-              <a href="https://colleges.talentxcel.in" className="hover:text-blue-400 transition-colors">
+              <a href="https://talentxcel.in/colleges" className="hover:text-blue-400 transition-colors">
                 Higher Education &rarr;
               </a>
             </strong>
             <ul className="space-y-1.5 text-slate-400">
               <li>
-                <a href="https://colleges.talentxcel.in/colleges" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/colleges" className="hover:text-white transition-colors">
                   10,250+ College Directory
                 </a>
               </li>
               <li>
-                <a href="https://colleges.talentxcel.in/colleges/banaras-hindu-university-bhu" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/colleges/banaras-hindu-university-bhu" className="hover:text-white transition-colors">
                   BHU Varanasi Cutoffs & Fees
                 </a>
               </li>
               <li>
-                <a href="https://colleges.talentxcel.in/colleges/global-programs" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/colleges/global-programs" className="hover:text-white transition-colors">
                   Global Degree Programs
                 </a>
               </li>
               <li>
-                <a href="https://learning.talentxcel.in" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/learning" className="hover:text-white transition-colors">
                   Learning & Skill Pathways
                 </a>
               </li>
@@ -155,23 +155,23 @@ export const SubdomainMeshFooter: React.FC = () => {
           {/* Govt & Employer OS */}
           <div className="space-y-2">
             <strong className="text-slate-100 font-bold block mb-1">
-              <a href="https://employers.talentxcel.in" className="hover:text-blue-400 transition-colors">
+              <a href="https://talentxcel.in/recruiters" className="hover:text-blue-400 transition-colors">
                 Employers & Government &rarr;
               </a>
             </strong>
             <ul className="space-y-1.5 text-slate-400">
               <li>
-                <a href="https://employers.talentxcel.in/recruiters" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/recruiters" className="hover:text-white transition-colors">
                   TalentXcel Recruiter OS
                 </a>
               </li>
               <li>
-                <a href="https://government.talentxcel.in/government-jobs" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/government-jobs" className="hover:text-white transition-colors">
                   Government Recruitment Notices
                 </a>
               </li>
               <li>
-                <a href="https://government.talentxcel.in/government-jobs/exams/upsc-2026" className="hover:text-white transition-colors">
+                <a href="https://talentxcel.in/government-jobs/exams/upsc-2026" className="hover:text-white transition-colors">
                   UPSC 2026 Examination Notice
                 </a>
               </li>

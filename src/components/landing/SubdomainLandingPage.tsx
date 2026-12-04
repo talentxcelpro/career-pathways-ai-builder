@@ -614,7 +614,7 @@ export const SubdomainLandingPage: React.FC<SubdomainLandingPageProps> = ({ univ
               <CardContent className="text-sm text-slate-300 space-y-2">
                 <p>Apply with your verified Career Passport to fast-track hiring and skip traditional screening queues.</p>
                 <div className="pt-2">
-                  <a href="https://passport.talentxcel.in" className="text-xs font-semibold text-sky-400 hover:text-sky-300 flex items-center gap-1">
+                  <a href="https://talentxcel.in/passport" className="text-xs font-semibold text-sky-400 hover:text-sky-300 flex items-center gap-1">
                     <span>View Career Passport</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </a>

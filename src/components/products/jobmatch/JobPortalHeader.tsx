@@ -127,7 +127,7 @@ export const JobPortalHeader: React.FC<JobPortalHeaderProps> = ({
               <ChevronDown className="w-3 h-3 text-[#64748B]" />
             </button>
             <a
-              href="https://salary.talentxcel.in"
+              href="https://talentxcel.in/salary"
               className="px-3 py-1.5 rounded-lg text-xs font-semibold text-[#475569] hover:text-[#111827] hover:bg-slate-50 transition-colors"
             >
               Salary Guide
@@ -372,7 +372,7 @@ export const JobPortalHeader: React.FC<JobPortalHeaderProps> = ({
               Browse Categories
             </button>
             <a
-              href="https://salary.talentxcel.in"
+              href="https://talentxcel.in/salary"
               className="block py-2 font-semibold text-[#475569] border-b border-slate-100"
             >
               Salary Guide

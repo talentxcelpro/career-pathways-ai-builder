@@ -163,13 +163,13 @@ const Jobs = () => {
 
   // Google Compliant Listing Schema — WebSite & CollectionPage (No individual JobPosting on listing page)
   const isJobsSubdomain = typeof window !== 'undefined' && window.location.hostname.includes('jobs.');
-  const canonicalUrl = isJobsSubdomain ? 'https://jobs.talentxcel.in/' : 'https://talentxcel.in/jobs';
+  const canonicalUrl = isJobsSubdomain ? 'https://talentxcel.in/jobs' : 'https://talentxcel.in/jobs';
 
   const jobsSchema = useMemo(() => {
     if (!allJobs || allJobs.length === 0) return null;
 
-    const domainOrigin = isJobsSubdomain ? 'https://jobs.talentxcel.in' : 'https://talentxcel.in';
-    const pageUrl = isJobsSubdomain ? 'https://jobs.talentxcel.in/' : 'https://talentxcel.in/jobs';
+    const domainOrigin = isJobsSubdomain ? 'https://talentxcel.in/jobs' : 'https://talentxcel.in';
+    const pageUrl = isJobsSubdomain ? 'https://talentxcel.in/jobs' : 'https://talentxcel.in/jobs';
 
     return {
       "@context": "https://schema.org/",

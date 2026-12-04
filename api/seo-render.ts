@@ -156,10 +156,7 @@ export const DEPLOYMENT_UNITS = {
   },
 };
 
-export function resolveCanaryCanonical(cleanPath: string, targetUniverse: string): string {
-  if (targetUniverse === 'SALARY') {
-    return `https://salary.talentxcel.in${cleanPath ? '/' + cleanPath : ''}`;
-  }
+export function resolveCanaryCanonical(cleanPath: string, _targetUniverse: string): string {
   return `https://talentxcel.in${cleanPath ? '/' + cleanPath : ''}`;
 }
 
@@ -650,7 +647,7 @@ function notFoundResponse(cleanPath: string, isDebug: boolean = false, isProfile
             <nav class="hidden md:flex gap-6 text-sm font-medium text-slate-300">
               <a href="https://talentxcel.in/jobs" class="hover:text-white">Jobs</a>
               <a href="https://talentxcel.in/colleges" class="hover:text-white">Colleges</a>
-              <a href="https://salary.talentxcel.in/salary" class="hover:text-white">Salaries</a>
+              <a href="https://talentxcel.in/salary" class="hover:text-white">Salaries</a>
               <a href="https://talentxcel.in/resume" class="hover:text-white">Resume</a>
               <a href="https://talentxcel.in/directory" class="hover:text-white">Directory</a>
             </nav>
@@ -669,7 +666,7 @@ function notFoundResponse(cleanPath: string, isDebug: boolean = false, isProfile
           <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
             <a href="https://talentxcel.in/jobs" class="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm rounded-xl shadow-lg transition">Explore Active Jobs &rarr;</a>
             <a href="https://talentxcel.in/colleges" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm rounded-xl border border-slate-700 transition">Browse Colleges</a>
-            <a href="https://salary.talentxcel.in/salary" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm rounded-xl border border-slate-700 transition">Salary Intelligence</a>
+            <a href="https://talentxcel.in/salary" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm rounded-xl border border-slate-700 transition">Salary Intelligence</a>
           </div>
         </main>
       </div>
@@ -942,8 +939,7 @@ export default async function handler(req: Request) {
   const aliasRedirects: Record<string, string> = {
     'talentscore': 'https://talentxcel.in/talent-score',
     'ats-check': 'https://talentxcel.in/resume/ats-check',
-    'employers': 'https://employers.talentxcel.in/',
-    'employer': 'https://employers.talentxcel.in/',
+    'employer': 'https://talentxcel.in/employers',
   };
   if (aliasRedirects[cleanPath]) {
     return new Response(null, {
@@ -2982,11 +2978,11 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
             </ul>
           </div>
           <div>
-            <a href="https://salary.talentxcel.in/salary" class="font-bold text-white hover:text-blue-400 block mb-2">Salary Intelligence &rarr;</a>
+            <a href="https://talentxcel.in/salary" class="font-bold text-white hover:text-blue-400 block mb-2">Salary Intelligence &rarr;</a>
             <ul class="space-y-1">
-              <li><a href="https://salary.talentxcel.in/salary" class="hover:text-slate-200">Salary Benchmarks</a></li>
-              <li><a href="https://salary.talentxcel.in/salary/software-engineer" class="hover:text-slate-200">Software Engineer Pay</a></li>
-              <li><a href="https://salary.talentxcel.in/tools/salary-analyzer" class="hover:text-slate-200">Salary Benchmark Tool</a></li>
+              <li><a href="https://talentxcel.in/salary" class="hover:text-slate-200">Salary Benchmarks</a></li>
+              <li><a href="https://talentxcel.in/salary/software-engineer" class="hover:text-slate-200">Software Engineer Pay</a></li>
+              <li><a href="https://talentxcel.in/tools/salary-analyzer" class="hover:text-slate-200">Salary Benchmark Tool</a></li>
             </ul>
           </div>
           <div>
@@ -3073,7 +3069,7 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
             <nav class="hidden md:flex gap-6 text-sm font-medium text-slate-300">
               <a href="https://talentxcel.in/jobs" class="hover:text-white">Jobs</a>
               <a href="https://talentxcel.in/colleges" class="hover:text-white">Colleges</a>
-              <a href="https://salary.talentxcel.in/salary" class="hover:text-white">Salaries</a>
+              <a href="https://talentxcel.in/salary" class="hover:text-white">Salaries</a>
               <a href="https://talentxcel.in/resume" class="hover:text-white">Resume</a>
               <a href="https://talentxcel.in/directory" class="hover:text-white">Directory</a>
             </nav>

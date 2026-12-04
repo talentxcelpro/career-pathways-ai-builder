@@ -152,7 +152,7 @@ export const CampusOSProduct: React.FC = () => {
       <Helmet>
         <title>CampusOS by TalentXcel — College Placement & Student Readiness Portal</title>
         <meta name="description" content="Campus placement readiness testing, TPO cohort management, and comprehensive cutoff intelligence across 10,250+ Indian higher education institutions." />
-        <link rel="canonical" href="https://colleges.talentxcel.in/" />
+        <link rel="canonical" href="https://talentxcel.in/colleges" />
       </Helmet>
 
       {/* Shared Global Product Header */}

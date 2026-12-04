@@ -9,15 +9,15 @@
  * - Anti-Cartesian Explosion: Only generates/validates combinations with real semantic validity
  * - One Entity, One Intent, One Primary Canonical Destination
  * - Strict multi-domain routing to the authoritative production domain:
- *   - JOBS: https://jobs.talentxcel.in
- *   - LEARNING: https://learning.talentxcel.in
- *   - CAREERS: https://careers.talentxcel.in
- *   - SALARY: https://salary.talentxcel.in
- *   - RESUME: https://resume.talentxcel.in
- *   - COLLEGES: https://colleges.talentxcel.in
- *   - GOVERNMENT: https://government.talentxcel.in
- *   - EMPLOYERS: https://employers.talentxcel.in
- *   - PASSPORT: https://passport.talentxcel.in
+ *   - JOBS: https://talentxcel.in/jobs
+ *   - LEARNING: https://talentxcel.in/learning
+ *   - CAREERS: https://talentxcel.in/career-map
+ *   - SALARY: https://talentxcel.in/salary
+ *   - RESUME: https://talentxcel.in/resume
+ *   - COLLEGES: https://talentxcel.in/colleges
+ *   - GOVERNMENT: https://talentxcel.in/government-jobs
+ *   - EMPLOYERS: https://talentxcel.in/recruiters
+ *   - PASSPORT: https://talentxcel.in/passport
  *   - CORE: https://talentxcel.in
  */
 

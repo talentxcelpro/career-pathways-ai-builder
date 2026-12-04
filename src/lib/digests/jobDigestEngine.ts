@@ -179,7 +179,7 @@ export function generateDigestPackage(
 
   const verifiedJobs: VerifiedDigestJob[] = selectedJobs.map(j => {
     const salaryText = formatSalary(j.salary_min, j.salary_max);
-    const trackingUrl = `https://jobs.talentxcel.in/jobs/${j.id}?utm_source=job_digest&utm_medium=${category}&utm_campaign=daily_${dateIso}`;
+    const trackingUrl = `https://talentxcel.in/jobs/$%7Bj.id}?utm_source=job_digest&utm_medium=${category}&utm_campaign=daily_${dateIso}`;
     
     // Determine experience label
     let expLevel = j.experience_level || 'Open to All';
@@ -281,7 +281,7 @@ export function generateDigestPackage(
     if (job.salaryText) fbText += `   Compensation: ${job.salaryText}\n`;
     fbText += `   Apply: ${job.applicationUrl}\n\n`;
   });
-  fbText += `View all ${actualCount} vacancies today: https://jobs.talentxcel.in\n\n`;
+  fbText += `View all ${actualCount} vacancies today: https://talentxcel.in/jobs\n\n`;
   fbText += `#Jobs #Hiring #Careers #IndiaJobs #TalentXcel`;
 
   // 5. LINKEDIN POST
@@ -294,7 +294,7 @@ export function generateDigestPackage(
     liText += `  Direct 1-Click Apply: ${job.applicationUrl}\n\n`;
   });
   liText += `────────────────────\n`;
-  liText += `Check your ATS match score before applying on https://resume.talentxcel.in\n\n`;
+  liText += `Check your ATS match score before applying on https://talentxcel.in/resume\n\n`;
   liText += `#Hiring #JobSearch #Careers #Recruitment #TechJobs #TalentXcel`;
 
   return {

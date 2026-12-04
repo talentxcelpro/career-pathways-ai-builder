@@ -49,7 +49,7 @@ const COUNTRY_ROUTE_SLUG: Record<string, string> = {
 
 /**
  * Resolves the authoritative relative route and full canonical URL for any search intent + entity set.
- * Enforces apex domain consolidation (`https://talentxcel.in`) and `https://salary.talentxcel.in` canary.
+ * Enforces apex domain consolidation (`https://talentxcel.in`) and `https://talentxcel.in/salary` canary.
  */
 export function resolveCanonicalDestination(input: DestinationMappingInput): DestinationMappingOutput {
   const {

@@ -300,7 +300,7 @@ export const SkillPodsProduct: React.FC = () => {
           name="description" 
           content="Test your engineering skills with instant interactive technical assessments. Earn verified credentials, join learning pods, and bridge straight to job interviews." 
         />
-        <link rel="canonical" href="https://learning.talentxcel.in/" />
+        <link rel="canonical" href="https://talentxcel.in/learning" />
       </Helmet>
 
       {/* Shared Global Product Header */}

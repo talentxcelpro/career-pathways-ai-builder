@@ -20,7 +20,7 @@ export const ATSScoreEmbedBadge: React.FC<ATSScoreEmbedBadgeProps> = ({
 }) => {
   const [copiedType, setCopiedType] = useState<string | null>(null);
 
-  const targetUrl = 'https://resume.talentxcel.in/ats-check';
+  const targetUrl = 'https://talentxcel.in/resume/ats-check';
   const badgeImgUrl = `https://img.shields.io/badge/TalentXcel_ATS_Score-${score}%2F100-10b981?style=for-the-badge&logo=target&logoColor=white`;
 
   const htmlSnippet = `<div style="display:inline-block;border:1px solid #e2e8f0;border-radius:12px;padding:12px 18px;background:#f8fafc;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,0.08);">

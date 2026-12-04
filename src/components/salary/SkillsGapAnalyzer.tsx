@@ -170,7 +170,7 @@ export const SkillsGapAnalyzer: React.FC<SkillsGapAnalyzerProps> = ({
                   </div>
 
                   <a
-                    href="https://learning.talentxcel.in/courses"
+                    href="https://talentxcel.in/learning/courses"
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-primary text-primary transition-all text-center"
@@ -206,7 +206,7 @@ export const SkillsGapAnalyzer: React.FC<SkillsGapAnalyzerProps> = ({
             </div>
 
             <a
-              href="https://resume.talentxcel.in/build"
+              href="https://talentxcel.in/resume/build"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-all shrink-0 w-full sm:w-auto"

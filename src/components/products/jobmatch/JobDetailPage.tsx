@@ -298,7 +298,7 @@ export const JobDetailPage: React.FC = () => {
     "hiringOrganization": {
       "@type": "Organization",
       "name": job.company_name,
-      "sameAs": job.external_url || "https://jobs.talentxcel.in"
+      "sameAs": job.external_url || "https://talentxcel.in/jobs"
     },
     ...(!isFullyRemote ? {
       "jobLocation": {
@@ -335,9 +335,9 @@ export const JobDetailPage: React.FC = () => {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://jobs.talentxcel.in" },
-      { "@type": "ListItem", "position": 2, "name": "Jobs", "item": "https://jobs.talentxcel.in/jobs" },
-      { "@type": "ListItem", "position": 3, "name": job.department || "All Categories", "item": `https://jobs.talentxcel.in/jobs?category=${encodeURIComponent(job.department || '')}` },
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://talentxcel.in/jobs" },
+      { "@type": "ListItem", "position": 2, "name": "Jobs", "item": "https://talentxcel.in/jobs" },
+      { "@type": "ListItem", "position": 3, "name": job.department || "All Categories", "item": `https://talentxcel.in/jobs?category=${encodeURIComponent(job.department || '')}` },
       { "@type": "ListItem", "position": 4, "name": job.title, "item": canonicalUrl }
     ]
   } : null;

@@ -59,7 +59,7 @@ export const PassportAcquisitionLanding: React.FC = () => {
       <SEOHead 
         title="Career Passport | Your Verified, Portable Career Identity | TalentXcel" 
         description="A government-grade, tamper-evident professional identity that securely records and cryptographically verifies your education, skills, work experience and achievements." 
-        canonical="https://passport.talentxcel.in/" 
+        canonical="https://talentxcel.in/passport" 
         type="website" 
       />
 

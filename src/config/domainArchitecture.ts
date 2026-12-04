@@ -55,15 +55,15 @@ export const DOMAIN_TO_UNIVERSE: Record<string, ProductUniverse> = {
 
 export const UNIVERSE_PRIMARY_DOMAIN: Record<ProductUniverse, string> = {
   CORE: 'https://talentxcel.in',
-  JOBS: 'https://jobs.talentxcel.in',
-  LEARNING: 'https://learning.talentxcel.in',
-  PASSPORT: 'https://passport.talentxcel.in',
-  GOVERNMENT: 'https://government.talentxcel.in',
-  EMPLOYERS: 'https://employers.talentxcel.in',
-  COLLEGES: 'https://colleges.talentxcel.in',
-  CAREERS: 'https://careers.talentxcel.in',
-  SALARY: 'https://salary.talentxcel.in',
-  RESUME: 'https://resume.talentxcel.in',
+  JOBS: 'https://talentxcel.in',
+  LEARNING: 'https://talentxcel.in',
+  PASSPORT: 'https://talentxcel.in',
+  GOVERNMENT: 'https://talentxcel.in',
+  EMPLOYERS: 'https://talentxcel.in',
+  COLLEGES: 'https://talentxcel.in',
+  CAREERS: 'https://talentxcel.in',
+  SALARY: 'https://talentxcel.in',
+  RESUME: 'https://talentxcel.in',
   CA_PRACTICE: 'https://ca.talentxcel.in',
   LEGAL_PRACTICE: 'https://legal.talentxcel.in',
   SERVICES: 'https://services.talentxcel.in',
@@ -425,7 +425,7 @@ export function getCanonicalDomainForRoute(pathname: string): string {
  * - Removes trailing slash (except root '/').
  * - Eliminates duplicate cross-domain indexing and canonical loops.
  */
-export const CANARY_SALARY_INDEPENDENCE_ENABLED = typeof process !== 'undefined' && process.env?.SEO_DEPLOY_SALARY_CANARY !== 'undefined' ? process.env.SEO_DEPLOY_SALARY_CANARY !== 'false' : true;
+export const CANARY_SALARY_INDEPENDENCE_ENABLED = false;
 
 export function formatCanonicalUrl(pathOrUrl?: string, currentHostname?: string): string {
   let pathname = '/';

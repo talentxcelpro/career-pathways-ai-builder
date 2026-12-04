@@ -238,7 +238,7 @@ export const DirectoryHubPage: React.FC = () => {
                 <GraduationCap className="w-6 h-6 text-emerald-600" />
                 <h2 className="text-2xl font-black text-foreground">Selected College Profiles by Region</h2>
               </div>
-              <a href="https://colleges.talentxcel.in/colleges" className="text-xs font-semibold text-emerald-600 hover:underline flex items-center gap-1">
+              <a href="https://talentxcel.in/colleges" className="text-xs font-semibold text-emerald-600 hover:underline flex items-center gap-1">
                 Browse College Engine &rarr;
               </a>
             </div>
@@ -264,7 +264,7 @@ export const DirectoryHubPage: React.FC = () => {
                       {st.topColleges.map(c => (
                         <a
                           key={c.slug}
-                          href={`https://colleges.talentxcel.in/colleges/${c.slug}`}
+                          href={`https://talentxcel.in/colleges/$%7Bc.slug}`}
                           className="p-2 rounded-lg bg-muted/40 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 hover:text-emerald-700 dark:hover:text-emerald-400 border border-transparent hover:border-emerald-500/30 transition-all truncate block font-medium"
                         >
                           {c.name}
@@ -284,7 +284,7 @@ export const DirectoryHubPage: React.FC = () => {
                 <TrendingUp className="w-6 h-6 text-indigo-600" />
                 <h2 className="text-2xl font-black text-foreground">Salary Tools and Information</h2>
               </div>
-              <a href="https://salary.talentxcel.in/salary" className="text-xs font-semibold text-indigo-600 hover:underline flex items-center gap-1">
+              <a href="https://talentxcel.in/salary" className="text-xs font-semibold text-indigo-600 hover:underline flex items-center gap-1">
                 Open Salary Studio &rarr;
               </a>
             </div>

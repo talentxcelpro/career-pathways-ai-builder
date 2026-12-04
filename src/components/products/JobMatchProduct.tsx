@@ -869,7 +869,7 @@ export const JobMatchProduct: React.FC = () => {
           name="description" 
           content="Find the right job for your next career move. Discover verified job opportunities, apply easily, track applications and grow your career." 
         />
-        <link rel="canonical" href="https://jobs.talentxcel.in/" />
+        <link rel="canonical" href="https://talentxcel.in/jobs" />
       </Helmet>
 
       {/* Primary Clean Navigation */}
@@ -1137,7 +1137,7 @@ export const JobMatchProduct: React.FC = () => {
 
                         {/* 2. Salary Insights */}
                         <a 
-                          href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://salary.localhost:8080' : 'https://salary.talentxcel.in'} 
+                          href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://salary.localhost:8080' : 'https://talentxcel.in/salary'} 
                           target="_blank" 
                           rel="noopener noreferrer"
                           className="flex items-center gap-2 cursor-pointer p-1.5 rounded-xl hover:bg-slate-50 transition-colors"
@@ -1153,7 +1153,7 @@ export const JobMatchProduct: React.FC = () => {
 
                         {/* 3. Resume Builder */}
                         <a 
-                          href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://resume.localhost:8080' : 'https://resume.talentxcel.in'} 
+                          href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://resume.localhost:8080' : 'https://talentxcel.in/resume'} 
                           target="_blank" 
                           rel="noopener noreferrer"
                           className="flex items-center gap-2 cursor-pointer p-1.5 rounded-xl hover:bg-slate-50 transition-colors"
@@ -1861,7 +1861,7 @@ export const JobMatchProduct: React.FC = () => {
 
                       {/* Tool 4: Transparent Benchmarks */}
                       <a
-                        href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://salary.localhost:8080' : 'https://salary.talentxcel.in'}
+                        href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://salary.localhost:8080' : 'https://talentxcel.in/salary'}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-3 rounded-xl border border-emerald-200/80 hover:border-emerald-400 bg-emerald-50/30 hover:bg-emerald-50/60 transition-all cursor-pointer flex items-start gap-2.5 group block"

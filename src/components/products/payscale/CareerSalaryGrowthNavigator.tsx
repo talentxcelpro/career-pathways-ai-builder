@@ -48,8 +48,8 @@ const PRESET_PATHWAYS: PresetPathway[] = [
     location: 'Noida / NCR',
     skillsNeeded: ['TypeScript & Playwright Framework', 'CI/CD Pipeline Integration (GitHub Actions)', 'API Testing with Postman & REST Assured', 'Docker Test Containers'],
     recommendedSkillPods: [
-      { title: 'Modern Test Automation with Playwright & TypeScript', duration: '6 Weeks', url: 'https://learning.talentxcel.in' },
-      { title: 'CI/CD Automated Test Harnesses on Docker', duration: '4 Weeks', url: 'https://learning.talentxcel.in' }
+      { title: 'Modern Test Automation with Playwright & TypeScript', duration: '6 Weeks', url: 'https://talentxcel.in/learning' },
+      { title: 'CI/CD Automated Test Harnesses on Docker', duration: '4 Weeks', url: 'https://talentxcel.in/learning' }
     ],
     matchedJobsKeywords: 'Automation Test Engineer'
   },
@@ -63,8 +63,8 @@ const PRESET_PATHWAYS: PresetPathway[] = [
     location: 'Bengaluru',
     skillsNeeded: ['Next.js 15 Server Components & Server Actions', 'PostgreSQL & Prisma ORM Schema Design', 'Microservices Architecture & Docker', 'Redis Caching & Queue Management'],
     recommendedSkillPods: [
-      { title: 'Production Full-Stack Architecture on Next.js & Node', duration: '8 Weeks', url: 'https://learning.talentxcel.in' },
-      { title: 'High-Scale Relational Database Design with PostgreSQL', duration: '4 Weeks', url: 'https://learning.talentxcel.in' }
+      { title: 'Production Full-Stack Architecture on Next.js & Node', duration: '8 Weeks', url: 'https://talentxcel.in/learning' },
+      { title: 'High-Scale Relational Database Design with PostgreSQL', duration: '4 Weeks', url: 'https://talentxcel.in/learning' }
     ],
     matchedJobsKeywords: 'Full-Stack Software Engineer'
   },
@@ -78,8 +78,8 @@ const PRESET_PATHWAYS: PresetPathway[] = [
     location: 'Mumbai / Delhi',
     skillsNeeded: ['Strategic Workforce Planning & Headcount Modeling', 'ESOP Pool Architecture & Grant Policies', 'Performance Review & Merit Matrix Design', 'Executive Leadership & Board Reporting'],
     recommendedSkillPods: [
-      { title: 'Strategic HR Leadership & Total Rewards Management', duration: '8 Weeks', url: 'https://learning.talentxcel.in' },
-      { title: 'Executive Compensation & ESOP Strategy Masterclass', duration: '4 Weeks', url: 'https://learning.talentxcel.in' }
+      { title: 'Strategic HR Leadership & Total Rewards Management', duration: '8 Weeks', url: 'https://talentxcel.in/learning' },
+      { title: 'Executive Compensation & ESOP Strategy Masterclass', duration: '4 Weeks', url: 'https://talentxcel.in/learning' }
     ],
     matchedJobsKeywords: 'Head of People'
   },
@@ -93,8 +93,8 @@ const PRESET_PATHWAYS: PresetPathway[] = [
     location: 'Bengaluru / Remote',
     skillsNeeded: ['LangChain, LlamaIndex & RAG Architectures', 'Vector Databases (Pinecone, pgvector)', 'Quantization, LoRA & Model Fine-Tuning', 'AI Agent Workflows & Tool Calling'],
     recommendedSkillPods: [
-      { title: 'Production Enterprise RAG Systems with Vector DBs', duration: '6 Weeks', url: 'https://learning.talentxcel.in' },
-      { title: 'Building Autonomous AI Agents with Tool Use', duration: '6 Weeks', url: 'https://learning.talentxcel.in' }
+      { title: 'Production Enterprise RAG Systems with Vector DBs', duration: '6 Weeks', url: 'https://talentxcel.in/learning' },
+      { title: 'Building Autonomous AI Agents with Tool Use', duration: '6 Weeks', url: 'https://talentxcel.in/learning' }
     ],
     matchedJobsKeywords: 'Generative AI Engineer'
   }
@@ -335,7 +335,7 @@ export const CareerSalaryGrowthNavigator: React.FC = () => {
             </p>
             <div className="space-y-2">
               <a
-                href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? `http://jobs.localhost:8080/?q=${encodeURIComponent(activePathway.matchedJobsKeywords)}` : `https://jobs.talentxcel.in/?q=${encodeURIComponent(activePathway.matchedJobsKeywords)}`}
+                href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? `http://jobs.localhost:8080/?q=${encodeURIComponent(activePathway.matchedJobsKeywords)}` : `https://talentxcel.in/jobs?q=${encodeURIComponent(activePathway.matchedJobsKeywords)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-blue-100 hover:border-[#2563EB] transition-colors text-xs font-bold text-slate-900"
@@ -344,7 +344,7 @@ export const CareerSalaryGrowthNavigator: React.FC = () => {
                 <ArrowRight className="w-3.5 h-3.5 text-[#2563EB] shrink-0 ml-2" />
               </a>
               <a
-                href="https://passport.talentxcel.in"
+                href="https://talentxcel.in/passport"
                 className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-blue-100 hover:border-[#2563EB] transition-colors text-xs font-bold text-slate-900"
               >
                 <span>Generate Verified Skill Passport Badge</span>

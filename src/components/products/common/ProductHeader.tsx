@@ -82,7 +82,7 @@ export const ProductHeader: React.FC<ProductHeaderProps> = ({
           </div>
 
           <div className="flex items-center gap-4 text-xs font-medium">
-            <a href="https://passport.talentxcel.in" className="hover:text-[#2563EB] transition-colors hidden md:inline">
+            <a href="https://talentxcel.in/passport" className="hover:text-[#2563EB] transition-colors hidden md:inline">
               Career Passport
             </a>
             <a href="https://talentxcel.in/network" className="hover:text-[#2563EB] transition-colors">

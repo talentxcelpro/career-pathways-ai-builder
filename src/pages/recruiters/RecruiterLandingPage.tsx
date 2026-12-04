@@ -270,7 +270,7 @@ export default function RecruiterLandingPage() {
       <SEOHead 
         title="Recruiter Workspace | Discover & Hire Top Verified Talent | TalentXcel" 
         description="Search verified talent, discover candidates with proof-of-work, and streamline hiring with TalentXcel Recruiter Workspace." 
-        canonical="https://employers.talentxcel.in/" 
+        canonical="https://talentxcel.in/recruiters" 
         type="website" 
       />
 

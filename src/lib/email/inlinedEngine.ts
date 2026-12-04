@@ -416,13 +416,13 @@ export function renderEnterpriseTemplate(
             image: `${CANONICAL_URL}/assets/email/welcome-feature-4.png`,
             title: '04. Navigate Your Career with AI',
             description: 'Get intelligent career guidance, personalised roadmaps, skill-gap analysis, job matching and technical assessments.',
-            url: 'https://careers.talentxcel.in/ai-career-hub'
+            url: 'https://talentxcel.in/career-map/ai-career-hub'
           },
           {
             image: `${CANONICAL_URL}/assets/email/welcome-feature-5.png`,
             title: '05. Know Your Professional Worth',
             description: 'Explore salary benchmarks, compensation insights and market intelligence to make informed career decisions.',
-            url: 'https://salary.talentxcel.in/index-salary.html'
+            url: 'https://talentxcel.in/salary/index-salary.html'
           },
           {
             image: `${CANONICAL_URL}/assets/email/welcome-feature-6.png`,
@@ -491,7 +491,7 @@ export function renderEnterpriseTemplate(
         </div>
       `;
 
-      plainText = `Hi ${name},\n\nWelcome to TalentXcel. Your next career chapter starts here.\n\nYour account is now active, and you have access to a connected professional ecosystem designed to help you build your identity, unlock opportunities and accelerate your career.\n\nThe world of work is evolving. Your professional journey should evolve with it.\n\nTalentXcel combines AI-powered career intelligence, professional networking, digital career credentials, job discovery and continuous skill development to help you stay prepared, visible and connected.\n\nEverything You Need to Move Your Career Forward:\n\n01. Build a Stronger Resume: https://talentxcel.in/resume/ats-check\n02. Create Your Career Passport: https://talentxcel.in/passport\n03. Discover Your Next Opportunity: https://talentxcel.in/jobs\n04. Navigate Your Career with AI: https://careers.talentxcel.in/ai-career-hub\n05. Know Your Professional Worth: https://salary.talentxcel.in/index-salary.html\n06. Connect with the Professional World: https://talentxcel.in/network/articles\n07. Prepare. Perform. Progress.: https://talentxcel.in/dashboard\n\nMake Your First Move:\n1. Complete your professional profile.\n2. Run your first ATS resume assessment.\n3. Create your Career Passport.\n\nThink beyond the resume. Build your professional identity. Discover your potential. Create your next opportunity.\n\nGET STARTED WITH TALENTXCEL: https://talentxcel.in/dashboard\n\nWe look forward to being part of your journey.\nTeam TalentXcel\nwww.talentxcel.in\n\nYour Career. Your Identity. Your Next Opportunity.\nThis is an automated account welcome email.`;
+      plainText = `Hi ${name},\n\nWelcome to TalentXcel. Your next career chapter starts here.\n\nYour account is now active, and you have access to a connected professional ecosystem designed to help you build your identity, unlock opportunities and accelerate your career.\n\nThe world of work is evolving. Your professional journey should evolve with it.\n\nTalentXcel combines AI-powered career intelligence, professional networking, digital career credentials, job discovery and continuous skill development to help you stay prepared, visible and connected.\n\nEverything You Need to Move Your Career Forward:\n\n01. Build a Stronger Resume: https://talentxcel.in/resume/ats-check\n02. Create Your Career Passport: https://talentxcel.in/passport\n03. Discover Your Next Opportunity: https://talentxcel.in/jobs\n04. Navigate Your Career with AI: https://talentxcel.in/career-map/ai-career-hub/n05. Know Your Professional Worth: https://talentxcel.in/salary/index-salary.html/n06. Connect with the Professional World: https://talentxcel.in/network/articles\n07. Prepare. Perform. Progress.: https://talentxcel.in/dashboard\n\nMake Your First Move:\n1. Complete your professional profile.\n2. Run your first ATS resume assessment.\n3. Create your Career Passport.\n\nThink beyond the resume. Build your professional identity. Discover your potential. Create your next opportunity.\n\nGET STARTED WITH TALENTXCEL: https://talentxcel.in/dashboard\n\nWe look forward to being part of your journey.\nTeam TalentXcel\nwww.talentxcel.in\n\nYour Career. Your Identity. Your Next Opportunity.\nThis is an automated account welcome email.`;
       break;
     }
 

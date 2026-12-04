@@ -156,14 +156,14 @@ export const PayScaleHeader: React.FC<PayScaleHeaderProps> = ({
               <span>Network</span>
             </a>
             <a 
-              href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://jobs.localhost:8080' : 'https://jobs.talentxcel.in'}
+              href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://jobs.localhost:8080' : 'https://talentxcel.in/jobs'}
               className="hover:text-white flex items-center gap-1.5 transition-colors"
             >
               <Briefcase className="w-3.5 h-3.5 text-[#7138E8]" />
               <span>Jobs</span>
             </a>
             <a 
-              href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://careers.localhost:8080' : 'https://careers.talentxcel.in'}
+              href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://careers.localhost:8080' : 'https://talentxcel.in/career-map'}
               className="hover:text-white flex items-center gap-1.5 transition-colors"
             >
               <Compass className="w-3.5 h-3.5 text-amber-400" />
@@ -188,7 +188,7 @@ export const PayScaleHeader: React.FC<PayScaleHeaderProps> = ({
           {/* Right Action Buttons & Real Authenticated User */}
           <div className="flex items-center gap-3 shrink-0">
             <a 
-              href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://employers.localhost:8080' : 'https://employers.talentxcel.in'}
+              href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://employers.localhost:8080' : 'https://talentxcel.in/recruiters'}
               className="bg-gradient-to-r from-[#2563EB] to-[#7138E8] text-white text-[11px] font-bold px-3 py-1 rounded-full flex items-center gap-1 hover:opacity-95 transition-all shadow-xs"
             >
               <Sparkles className="w-3 h-3 text-white" />
@@ -319,13 +319,13 @@ export const PayScaleHeader: React.FC<PayScaleHeaderProps> = ({
           {/* Right Links & Segment Tabs */}
           <div className="flex items-center gap-4 text-[11px] font-medium shrink-0">
             <a 
-              href="https://passport.talentxcel.in" 
+              href="https://talentxcel.in/passport" 
               className="text-[#475569] hover:text-[#111827] hidden lg:inline transition-colors"
             >
               Career Passport
             </a>
             <a 
-              href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://jobs.localhost:8080' : 'https://jobs.talentxcel.in'} 
+              href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://jobs.localhost:8080' : 'https://talentxcel.in/jobs'} 
               className="text-[#475569] hover:text-[#111827] hidden sm:inline transition-colors"
             >
               Live Jobs
@@ -690,7 +690,7 @@ export const PayScaleHeader: React.FC<PayScaleHeaderProps> = ({
                       </div>
                     </button>
                     <a
-                      href="https://learning.talentxcel.in"
+                      href="https://talentxcel.in/learning"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full text-left p-2.5 hover:bg-slate-50 rounded-xl flex items-start gap-2.5"

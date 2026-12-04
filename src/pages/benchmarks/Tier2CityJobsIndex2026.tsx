@@ -51,7 +51,7 @@ export default function Tier2CityJobsIndex2026() {
   const [searchTerm, setSearchTerm] = useState('');
   const [isEmbedModalOpen, setIsEmbedModalOpen] = useState(false);
 
-  const canonicalUrl = 'https://jobs.talentxcel.in/benchmarks/tier-2-city-jobs-index-2026';
+  const canonicalUrl = 'https://talentxcel.in/jobs/benchmarks/tier-2-city-jobs-index-2026';
 
   const datasetSchema = {
     '@context': 'https://schema.org',
