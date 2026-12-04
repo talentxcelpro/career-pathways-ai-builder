@@ -4,7 +4,6 @@
 import { eventBus } from '../shared/EventBus';
 import { businessMemory } from '../shared/BusinessMemory';
 import { agentAuditLog } from '../shared/AuditLog';
-import { indianEducationService } from '@/services/indianEducationService';
 import type { AgentStatus } from '../shared/types';
 
 export class CollegeAgent {
@@ -24,6 +23,7 @@ export class CollegeAgent {
   async pulse(): Promise<void> {
     this.status = 'RUNNING';
     try {
+      const { indianEducationService } = await import('@/services/indianEducationService');
       const stats = await indianEducationService.getCatalogStats();
       await agentAuditLog.record(this.name, 'PULSE_COLLEGE_CATALOG_AUDIT', {
         totalInstitutions: stats.total,

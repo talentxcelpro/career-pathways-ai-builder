@@ -103,12 +103,4 @@ export const enableRoutePreloading = () => {
 
   // 3. Keyboard focus navigation
   document.addEventListener('focusin', handleInteraction, { passive: true, capture: true });
-
-  // 4. Idle prefetch top critical routes after initial load
-  const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1500));
-  scheduleIdle(() => {
-    preloadRoute('/jobs');
-    preloadRoute('/network');
-    preloadRoute('/colleges');
-  });
 };

@@ -30,9 +30,10 @@ export const GoogleAnalytics: React.FC<GoogleAnalyticsProps> = ({
       };
     }
 
-    // Check if script already exists to avoid duplicate script injection loops
+    // Defer loading gtag.js until first user interaction or 4.5s after mount to protect LCP/TBT
     const scriptId = `ga-script-${measurementId}`;
-    if (!document.getElementById(scriptId)) {
+    const loadGtag = () => {
+      if (document.getElementById(scriptId)) return;
       const script = document.createElement('script');
       script.id = scriptId;
       script.async = true;
@@ -44,7 +45,20 @@ export const GoogleAnalytics: React.FC<GoogleAnalyticsProps> = ({
       window.gtag('config', measurementId, {
         send_page_view: false
       });
-    }
+    };
+
+    const events = ['pointerdown', 'keydown', 'scroll'];
+    const onFirstInteraction = () => {
+      events.forEach((ev) => window.removeEventListener(ev, onFirstInteraction));
+      loadGtag();
+    };
+    events.forEach((ev) => window.addEventListener(ev, onFirstInteraction, { passive: true, once: true }));
+    const timer = window.setTimeout(onFirstInteraction, 4500);
+
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((ev) => window.removeEventListener(ev, onFirstInteraction));
+    };
   }, [measurementId]);
 
   // Track page views on route changes with strict deduplication to prevent event storms / loops

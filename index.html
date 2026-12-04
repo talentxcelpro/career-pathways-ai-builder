@@ -16,7 +16,7 @@
       }
     </script>
 
-    <!-- Google Analytics - Deferred (Production hosts only) -->
+    <!-- Google Analytics Consent Defaults (script loaded lazily by GoogleAnalytics.tsx) -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -24,8 +24,6 @@
         var h = (window.location.hostname || '').toLowerCase();
         var isProd = h === 'talentxcel.in' || h.endsWith('.talentxcel.in');
         if (!isProd) return;
-        gtag('js', new Date());
-        // Google Consent Mode v2 (DPDP Act & GDPR compliant default state)
         gtag('consent', 'default', {
           'analytics_storage': 'granted',
           'ad_storage': 'denied',
@@ -33,36 +31,17 @@
           'ad_personalization': 'denied',
           'wait_for_update': 500
         });
-        gtag('config', 'G-CMYNTTNT56');
-
-        // Load GA script asynchronously after page load
-        window.addEventListener('load', function() {
-          var script = document.createElement('script');
-          script.src = 'https://www.googletagmanager.com/gtag/js?id=G-CMYNTTNT56';
-          script.async = true;
-          document.head.appendChild(script);
-        });
       })();
     </script>
 
-    <!-- Dynamic Canonical Initialization (Preserves existing SSR/prerendered tags and subdomain roots) -->
+    <!-- Dynamic Canonical Initialization (Preserves existing SSR/prerendered tags) -->
     <script>
       (function() {
         if (document.querySelector('link[rel="canonical"]')) return;
-        var h = (window.location.hostname || '').toLowerCase().replace(/:\d+$/, '');
         var p = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
-        var origin = 'https://talentxcel.in';
-        if (p === '/' && h.endsWith('.talentxcel.in') && h !== 'talentxcel.in' && h !== 'www.talentxcel.in') {
-          origin = 'https://' + (h === 'employer.talentxcel.in' ? 'employers.talentxcel.in' : h);
-        } else if (p === '/salary') {
-          origin = 'https://salary.talentxcel.in';
-          p = '/';
-        } else if (p.indexOf('/salary/') === 0) {
-          origin = 'https://salary.talentxcel.in';
-        }
         var link = document.createElement('link');
         link.rel = 'canonical';
-        link.href = origin + (p === '/' ? '/' : p);
+        link.href = 'https://talentxcel.in' + (p === '/' ? '/' : p);
         document.head.appendChild(link);
       })();
     </script>

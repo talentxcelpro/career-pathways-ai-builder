@@ -354,8 +354,8 @@ const App = () => {
     // Initialize 30-day referral campaign capture
     initReferralCapture().catch(() => {});
 
-    // Defer ALL optimizations to after initial paint
-    setTimeout(() => {
+    // Defer ALL non-critical optimizations past initial paint + LCP window
+    const initTimer = setTimeout(() => {
       try {
         const startTime = performance.now();
         
@@ -381,7 +381,8 @@ const App = () => {
       } catch (error) {
         console.warn('App initialization error:', error);
       }
-    }, 0);
+    }, 3000);
+    return () => clearTimeout(initTimer);
   }, []);
 
   // Resolve active Product Universe for multi-domain architecture
