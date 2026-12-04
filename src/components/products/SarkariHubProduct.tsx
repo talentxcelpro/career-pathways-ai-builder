@@ -3,6 +3,8 @@
 // Master Light SaaS Design System (#FFFFFF, #F4F7FC, #2563EB, #7138E8, #111827, #E2E8F0)
 
 import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { 
@@ -128,14 +130,42 @@ export const SarkariHubProduct: React.FC = () => {
     }
   ];
 
-  const filteredJobs = verifiedGovtJobs.filter(job => {
+  const { data: liveGovtJobs } = useQuery({
+    queryKey: ['sarkarihub-govt-jobs'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('jobs')
+        .select('id, title, company_name, location, employment_type, application_deadline, external_url, created_at')
+        .or('employment_type.ilike.%govt%,employment_type.ilike.%psu%,title.ilike.%scientist%,title.ilike.%officer%')
+        .order('created_at', { ascending: false })
+        .limit(20);
+      if (error || !data || data.length === 0) return null;
+      return data.map((j: any): GovtJobItem => ({
+        id: j.id,
+        title: j.title,
+        organization: j.company_name || 'Government of India',
+        category: 'Central Govt',
+        vacancies: 'Multiple Posts',
+        qualification: 'As per official notification',
+        location: j.location || 'All India',
+        deadline: j.application_deadline ? new Date(j.application_deadline).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Open',
+        officialGazetteUrl: j.external_url || 'https://ncs.gov.in',
+        isVerified: true,
+      }));
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const activeJobs = liveGovtJobs ?? verifiedGovtJobs;
+
+  const filteredJobs = activeJobs.filter(job => {
     const matchesCat = selectedCategory === 'ALL' || job.category === selectedCategory;
     const matchesSearch = !searchTerm || (job.title + ' ' + job.organization).toLowerCase().includes(searchTerm.toLowerCase());
     return matchesCat && matchesSearch;
   });
 
   return (
-    <div className="min-h-screen bg-[#F4F7FC] text-[#111827] flex flex-col font-sans selection:bg-[#2563EB] selection:text-white">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary selection:text-primary-foreground">
       <Helmet>
         <title>SarkariHub by TalentXcel — 100% Verified PSU, Defense & Govt Vacancies</title>
         <meta name="description" content="Discover authentic PSU, central government, and defense research job notifications with direct official gazette links. Zero ads, zero scam alerts." />
@@ -155,7 +185,7 @@ export const SarkariHubProduct: React.FC = () => {
       {/* Main Content Area */}
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="bg-gradient-to-b from-white via-white to-[#F4F7FC] border-b border-[#E2E8F0] px-4 pt-10 pb-12">
+        <section className="bg-background border-b border-border px-4 pt-10 pb-12">
           <div className="max-w-5xl mx-auto text-center space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-bold shadow-2xs">
               <Sparkles className="w-3.5 h-3.5 text-[#2563EB]" />

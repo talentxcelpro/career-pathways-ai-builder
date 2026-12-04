@@ -64,7 +64,7 @@ export const PayScaleProduct: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#111827] flex flex-col font-sans selection:bg-[#2563EB] selection:text-white">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary selection:text-primary-foreground">
       <Helmet>
         <title>PayScale — Salary Intelligence & Compensation Planning | TalentXcel</title>
         <meta 

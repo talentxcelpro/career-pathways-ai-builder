@@ -1,0 +1,1 @@
+UPDATE jobs SET is_active = true, status = 'active', job_status = 'open' WHERE id = 'c046ab62-41a7-4b90-8c4f-0b4139b028eb'

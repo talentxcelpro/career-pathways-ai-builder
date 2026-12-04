@@ -31,9 +31,9 @@ export const PassportClaimWidget: React.FC<PassportClaimWidgetProps> = ({
 
   if (variant === 'inline') {
     return (
-      <form onSubmit={handleSubmit} className={`flex flex-col sm:flex-row items-center gap-2 ${className}`}>
+      <form onSubmit={handleSubmit} className={`flex flex-col sm:flex-row items-center gap-2 p-1.5 rounded-2xl bg-card border border-border shadow-xs ${className}`}>
         <div className="relative flex-1 w-full">
-          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-mono select-none">
+          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground font-mono select-none">
             talentxcel.in/u/
           </span>
           <input
@@ -41,12 +41,13 @@ export const PassportClaimWidget: React.FC<PassportClaimWidgetProps> = ({
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
             placeholder="yourname"
-            className="w-full pl-36 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-mono focus:border-blue-500 outline-none transition"
+            className="w-full pl-36 pr-4 py-2 rounded-xl bg-background border border-transparent text-foreground text-xs font-mono focus:border-primary focus:outline-none transition-colors"
           />
         </div>
         <Button 
           type="submit" 
-          className="w-full sm:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-md transition whitespace-nowrap"
+          size="sm"
+          className="w-full sm:w-auto px-4 py-2 text-xs font-medium rounded-xl whitespace-nowrap"
         >
           Claim Handle &rarr;
         </Button>
@@ -55,24 +56,24 @@ export const PassportClaimWidget: React.FC<PassportClaimWidgetProps> = ({
   }
 
   return (
-    <div className={`rounded-3xl bg-gradient-to-r from-blue-900/40 via-indigo-900/30 to-purple-900/40 border border-blue-800/40 p-6 sm:p-8 text-center space-y-4 shadow-xl ${className}`}>
-      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-300 text-xs font-semibold">
-        <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
-        Zero Cost · High-Intent Professional Identity
+    <div className={`rounded-2xl bg-card border border-border p-6 sm:p-8 text-center space-y-4 shadow-xs ${className}`}>
+      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted border border-border text-muted-foreground text-xs font-medium">
+        <ShieldCheck className="w-3.5 h-3.5 text-primary" />
+        Zero cost · Verified professional identity
       </div>
 
-      <h3 className="text-xl sm:text-2xl font-black text-white">
-        Claim Your Verified Career Passport Vanity Handle
+      <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
+        Claim your verified Career Passport handle
       </h3>
 
-      <p className="text-slate-300 text-xs sm:text-sm max-w-lg mx-auto leading-relaxed">
-        Establish your verified career identity (<code className="text-blue-300 font-mono">talentxcel.in/u/yourname</code>). 
+      <p className="text-muted-foreground text-xs sm:text-sm max-w-lg mx-auto leading-relaxed">
+        Establish your verified career identity (<code className="text-primary font-mono">talentxcel.in/u/yourname</code>). 
         Showcase verified ATS scores, collect colleague endorsements, and receive direct recruiter inquiries.
       </p>
 
       <form onSubmit={handleSubmit} className="max-w-md mx-auto flex flex-col sm:flex-row items-center gap-2 pt-2">
         <div className="relative flex-1 w-full">
-          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-mono select-none">
+          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground font-mono select-none">
             talentxcel.in/u/
           </span>
           <input
@@ -80,12 +81,12 @@ export const PassportClaimWidget: React.FC<PassportClaimWidgetProps> = ({
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
             placeholder="yourname"
-            className="w-full pl-36 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-mono focus:border-blue-500 outline-none transition"
+            className="w-full pl-36 pr-4 py-2.5 rounded-xl bg-background border border-border text-foreground text-xs font-mono focus:border-primary focus:outline-none transition-colors"
           />
         </div>
         <Button 
           type="submit" 
-          className="w-full sm:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shadow-md transition whitespace-nowrap"
+          className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap"
         >
           Claim Free &rarr;
         </Button>

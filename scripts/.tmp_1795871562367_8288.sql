@@ -1,0 +1,1 @@
+SELECT * FROM public.user_subscriptions ORDER BY created_at DESC LIMIT 50;

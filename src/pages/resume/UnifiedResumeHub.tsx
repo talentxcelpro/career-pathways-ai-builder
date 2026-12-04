@@ -33,6 +33,7 @@ export default function UnifiedResumeHub() {
 
   // Search & Target Role State
   const [targetRole, setTargetRole] = useState('');
+  const [avatarError, setAvatarError] = useState(false);
   const [activeTab, setActiveTab] = useState<'All' | 'Builder' | 'ATS' | 'Templates' | 'CoverLetter' | 'Interview' | 'Passport'>('All');
   const [selectedTemplateFilter, setSelectedTemplateFilter] = useState<'all' | 'ats' | 'tech' | 'executive' | 'creative'>('all');
 
@@ -41,7 +42,7 @@ export default function UnifiedResumeHub() {
     full_name: profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'TalentXcel Candidate',
     title: profile?.headline || profile?.title || 'Software Engineer & AI Builder',
     location: profile?.location || 'Bengaluru, India',
-    avatarUrl: profile?.profile_picture_url || user?.user_metadata?.avatar_url || '/assets/avatar-placeholder.png',
+    avatarUrl: profile?.profile_picture_url || user?.user_metadata?.avatar_url || '',
     coverUrl: profile?.cover_image_url || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80'
   };
 
@@ -84,7 +85,7 @@ export default function UnifiedResumeHub() {
       title: 'Harvard Classic Executive',
       category: 'executive',
       badge: '99% ATS Pass',
-      badgeColor: 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
+      badgeColor: 'bg-muted text-foreground border-border',
       description: 'Single-column rigorous typography prioritized by Fortune 500 recruiters.',
       accent: '#0f172a',
       downloads: '14.2k uses',
@@ -94,7 +95,7 @@ export default function UnifiedResumeHub() {
       title: 'Silicon Valley Modern Tech',
       category: 'tech',
       badge: 'YC & Tier-1 Tech',
-      badgeColor: 'bg-blue-500/20 text-blue-600 dark:text-blue-400 border-blue-500/30',
+      badgeColor: 'bg-muted text-foreground border-border',
       description: 'Clean metric-driven project blocks optimized for Engineering & Product.',
       accent: '#2563eb',
       downloads: '18.9k uses',
@@ -197,13 +198,13 @@ export default function UnifiedResumeHub() {
         <meta name="twitter:image" content="https://talentxcel.in/lovable-uploads/711de76d-0f05-4939-b8b5-4acd21eb3119.png" />
       </Helmet>
 
-      <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 pb-20 text-slate-900 dark:text-slate-100">
+      <div className="min-h-screen bg-background pb-20 text-foreground">
         
         {/* ───────────────────────────────────────────────────────────────────────── */}
         {/* 1. TOP SUB-HEADER PILL NAVIGATION BAR                                      */}
         {/* ───────────────────────────────────────────────────────────────────────── */}
         <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-2">
-          <div className="bg-white dark:bg-card border border-slate-200/80 dark:border-border rounded-full p-1.5 shadow-xs flex items-center justify-between overflow-x-auto gap-1">
+          <div className="bg-card border border-border rounded-2xl lg:rounded-full p-1.5 shadow-xs flex flex-wrap items-center justify-start lg:justify-between gap-1">
             {[
               { label: 'Resume Command Center', id: 'All', icon: Sparkles, badge: 'Hub' },
               { label: 'SI Resume Builder', id: 'Builder', icon: Brain, badge: 'Active' },
@@ -260,16 +261,20 @@ export default function UnifiedResumeHub() {
               <CardContent className="px-5 pb-6 pt-0 relative space-y-4">
                 <div
                   onClick={() => navigate('/profile')}
-                  className="w-20 h-20 rounded-full border-4 border-white dark:border-card bg-white mx-auto -mt-10 overflow-hidden shadow-md flex items-center justify-center cursor-pointer hover:scale-105 transition-transform"
+                  className="w-20 h-20 rounded-full border-4 border-white dark:border-card bg-primary/10 text-primary mx-auto -mt-10 overflow-hidden shadow-md flex items-center justify-center cursor-pointer hover:scale-105 transition-transform"
                 >
-                  <img
-                    src={userInfo.avatarUrl}
-                    alt={userInfo.full_name}
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = '/assets/avatar-placeholder.png';
-                    }}
-                    className="w-full h-full object-cover"
-                  />
+                  {userInfo.avatarUrl && !avatarError ? (
+                    <img
+                      src={userInfo.avatarUrl}
+                      alt={userInfo.full_name}
+                      onError={() => setAvatarError(true)}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-xl font-semibold tracking-tight">
+                      {userInfo.full_name.charAt(0).toUpperCase()}
+                    </span>
+                  )}
                 </div>
 
                 <div className="space-y-1">
