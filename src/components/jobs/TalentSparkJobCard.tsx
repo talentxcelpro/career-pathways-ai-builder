@@ -81,13 +81,13 @@ export const TalentSparkJobCard: React.FC<TalentSparkJobCardProps> = ({
   const applicantReqBadge = (() => {
     const req = (job.applicant_location_requirements || '').toLowerCase();
     if (req.includes('worldwide') || req.includes('anywhere')) {
-      return { label: '🌐 Worldwide Remote', className: 'bg-purple-50 text-purple-700 border-purple-200' };
+      return { label: 'Worldwide Remote', className: 'bg-muted text-foreground border-border' };
     }
     if (req.includes('india') && (job.location || '').toLowerCase().includes('remote')) {
-      return { label: '🇮🇳 Open to India', className: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
+      return { label: 'Open to India', className: 'bg-primary/10 text-primary border-primary/20' };
     }
     if (req.includes('united states') || req.includes('us work') || req.includes('us citizenship') || ((job.location || '').toLowerCase().includes('united states') && req.includes('us only'))) {
-      return { label: '🇺🇸 US Auth Required', className: 'bg-amber-50 text-amber-700 border-amber-200' };
+      return { label: 'US Auth Required', className: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20' };
     }
     return null;
   })();
@@ -249,12 +249,12 @@ export const TalentSparkJobCard: React.FC<TalentSparkJobCardProps> = ({
               <p className="text-sm sm:text-base text-primary font-semibold">
                 {job.companies?.name || job.company_name}
               </p>
-              <div className="flex items-center gap-2 sm:gap-4 mt-2 text-xs sm:text-sm text-muted-foreground">
-                <div className="flex items-center gap-1">
-                  <MapPin className="h-3 w-3 sm:h-4 sm:w-4" />
-                  <span className="truncate max-w-24 sm:max-w-none">{job.location}</span>
+              <div className="flex items-center gap-2 sm:gap-4 mt-2 text-xs sm:text-sm text-muted-foreground min-w-0">
+                <div className="flex items-center gap-1 min-w-0 flex-1">
+                  <MapPin className="h-3 w-3 sm:h-4 sm:w-4 shrink-0" />
+                  <span className="truncate">{job.location}</span>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 shrink-0">
                   <Clock className="h-3 w-3 sm:h-4 sm:w-4" />
                   <span className="hidden sm:inline">{getTimeAgo(job.posted_at || job.created_at)}</span>
                   <span className="sm:hidden">{getTimeAgo(job.posted_at || job.created_at).replace(' ago', '')}</span>

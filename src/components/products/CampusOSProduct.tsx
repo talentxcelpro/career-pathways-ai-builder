@@ -148,7 +148,7 @@ export const CampusOSProduct: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F4F7FC] text-[#111827] flex flex-col font-sans selection:bg-[#2563EB] selection:text-white">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-primary selection:text-primary-foreground">
       <Helmet>
         <title>CampusOS by TalentXcel — College Placement & Student Readiness Portal</title>
         <meta name="description" content="Campus placement readiness testing, TPO cohort management, and comprehensive cutoff intelligence across 10,250+ Indian higher education institutions." />

@@ -22,9 +22,9 @@ export function CollegeDashboard() {
   return (
     <div className="space-y-6">
       {/* Welcome Section */}
-      <div className="bg-gradient-to-r from-violet-50 to-purple-50 dark:from-violet-950/20 dark:to-purple-950/20 p-6 rounded-lg">
-        <h1 className="text-2xl font-bold mb-2">College Administrator Dashboard</h1>
-        <p className="text-muted-foreground">
+      <div className="bg-card border border-border p-5 rounded-2xl">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground mb-1">College Administrator Dashboard</h1>
+        <p className="text-sm text-muted-foreground">
           Manage student placements, track progress, and connect with employers.
         </p>
       </div>
@@ -36,29 +36,29 @@ export function CollegeDashboard() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Card>
               <CardContent className="p-4 text-center">
-                <Users className="h-8 w-8 text-blue-500 mx-auto mb-2" />
-                <div className="text-2xl font-bold">1,247</div>
+                <Users className="h-6 w-6 text-primary mx-auto mb-2" />
+                <div className="text-2xl font-semibold tabular-nums">1,247</div>
                 <div className="text-xs text-muted-foreground">Total Students</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4 text-center">
-                <UserCheck className="h-8 w-8 text-green-500 mx-auto mb-2" />
-                <div className="text-2xl font-bold">342</div>
+                <UserCheck className="h-6 w-6 text-primary mx-auto mb-2" />
+                <div className="text-2xl font-semibold tabular-nums">342</div>
                 <div className="text-xs text-muted-foreground">Placed Students</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4 text-center">
-                <Building2 className="h-8 w-8 text-purple-500 mx-auto mb-2" />
-                <div className="text-2xl font-bold">89</div>
+                <Building2 className="h-6 w-6 text-primary mx-auto mb-2" />
+                <div className="text-2xl font-semibold tabular-nums">89</div>
                 <div className="text-xs text-muted-foreground">Partner Companies</div>
               </CardContent>
             </Card>
             <Card>
               <CardContent className="p-4 text-center">
-                <Award className="h-8 w-8 text-orange-500 mx-auto mb-2" />
-                <div className="text-2xl font-bold">78%</div>
+                <Award className="h-6 w-6 text-primary mx-auto mb-2" />
+                <div className="text-2xl font-semibold tabular-nums">78%</div>
                 <div className="text-xs text-muted-foreground">Placement Rate</div>
               </CardContent>
             </Card>

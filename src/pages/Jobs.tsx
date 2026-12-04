@@ -39,7 +39,6 @@ import { JobCategoriesGrid } from '@/components/jobs/JobCategoriesGrid';
 import { HundredsOfIndustriesSection } from '@/components/jobs/HundredsOfIndustriesSection';
 import { OptimizedJobCard } from '@/components/jobs/OptimizedJobCard';
 import { CompactJobCard } from '@/components/jobs/CompactJobCard';
-import { SocialNetworkConversionCTA } from '@/components/network/SocialNetworkConversionCTA';
 import { StickyHubJobAlertBar } from '@/components/jobs/StickyHubJobAlertBar';
 
 // Input validation schema for security
@@ -794,12 +793,6 @@ const Jobs = () => {
                         ✓ You have viewed all {totalCount} active verified opportunities.
                       </div>
                     )}
-
-                    {/* Viral Social Network Conversion Flywheel Banner */}
-                    <SocialNetworkConversionCTA
-                      roleTitle={filters.search}
-                      location={filters.location}
-                    />
                   </>
                 )}
               </div>

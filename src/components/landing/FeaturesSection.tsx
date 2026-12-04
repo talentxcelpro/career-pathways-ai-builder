@@ -56,38 +56,34 @@ export const FeaturesSection = () => {
   ];
 
   return (
-    <section className="py-20 bg-white">
+    <section className="py-8 bg-background border-t border-border/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-16">
-          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-light text-slate-900 mb-4 break-words">
-            Everything You Need to
-            <span className="block font-medium bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              Accelerate Your Career
-            </span>
+        <div className="text-center mb-6">
+          <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-1.5 tracking-tight">
+            Everything You Need to{' '}
+            <span className="text-primary">Accelerate Your Career</span>
           </h2>
-          <p className="text-sm sm:text-base md:text-xl text-slate-600 max-w-3xl mx-auto">
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl mx-auto">
             From networking to skill-building, discover all the tools and opportunities to reach your professional goals
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
           {features.map((feature, index) => {
             const Icon = feature.icon;
             return (
               <div 
                 key={index}
                 onClick={() => feature.link.startsWith('http') ? window.open(feature.link, '_blank') : navigate(feature.link)}
-                className="group p-5 sm:p-8 bg-gradient-to-br from-slate-50 to-white border border-slate-200 rounded-2xl hover:shadow-lg hover:shadow-blue-100/50 transition-all duration-300 hover:-translate-y-1 cursor-pointer"
+                className="group p-3.5 bg-card border border-border rounded-xl hover:border-primary/40 transition-colors cursor-pointer flex flex-col justify-start"
               >
-                <div className="flex items-center mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                    <Icon className="h-6 w-6 text-white" />
-                  </div>
+                <div className="w-8 h-8 bg-muted rounded-lg flex items-center justify-center text-primary mb-2.5">
+                  <Icon className="h-4 w-4" />
                 </div>
-                <h3 className="text-xl font-semibold text-slate-900 mb-3 group-hover:text-blue-600 transition-colors">
+                <h3 className="text-xs font-semibold text-foreground mb-1 group-hover:text-primary transition-colors line-clamp-2">
                   {feature.title}
                 </h3>
-                <p className="text-slate-600 leading-relaxed">
+                <p className="text-[11px] text-muted-foreground leading-snug line-clamp-2">
                   {feature.description}
                 </p>
               </div>

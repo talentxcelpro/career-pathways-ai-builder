@@ -287,22 +287,11 @@ export default function RecruiterLandingPage() {
       {/* Main Content Area */}
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="bg-gradient-to-b from-white via-white to-[#F4F7FC] border-b border-[#E2E8F0] px-4 pt-10 pb-16 text-center space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#2563EB] text-xs font-bold shadow-2xs">
-            <Sparkles className="h-3.5 w-3.5 text-[#2563EB]" />
-            <span>Stop Managing ATS Rows. Make The Database Work For You.</span>
+        <section className="bg-background border-b border-border px-4 pt-6 pb-8 text-center space-y-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted border border-border text-muted-foreground text-xs font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+            <span>Stop managing ATS rows. Make the database work for you.</span>
           </div>
-
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[#111827] max-w-4xl mx-auto leading-tight">
-            The Talent Database That <br />
-            <span className="bg-gradient-to-r from-[#2563EB] to-[#7138E8] bg-clip-text text-transparent">
-              Actively Hires For You.
-            </span>
-          </h1>
-
-          <p className="text-sm sm:text-base text-[#64748B] max-w-2xl mx-auto leading-relaxed">
-            Define your hiring requirement. TalentXcel instantly discovers, ranks by proof-backed skills, and engages {metrics.totalProfessionalsDisplay} candidates in one unified hiring operating system.
-          </p>
 
           {/* Interactive Live Search Bar (Product Value Before Signup) */}
           <div className="max-w-3xl mx-auto pt-3 space-y-3">
@@ -348,22 +337,6 @@ export default function RecruiterLandingPage() {
                 </button>
               ))}
             </div>
-          </div>
-
-          {/* Live Metric Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto pt-8 border-t border-[#E2E8F0]">
-            {[
-              { label: 'Active Candidates', val: metrics.activeCandidatesDisplay, sub: 'Indexed in Talent Graph' },
-              { label: 'Verified Skills', val: '4,218+', sub: 'Proof-backed profiles' },
-              { label: 'Immediate Joiners', val: '1,420+', sub: 'Available within 15 days' },
-              { label: 'Average Time-to-Hire', val: '18 Days', sub: 'vs 45 days industry avg' }
-            ].map((m, idx) => (
-              <div key={idx} className="p-4 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs text-left">
-                <p className="text-2xl font-black text-[#111827]">{m.val}</p>
-                <p className="text-xs font-bold text-[#2563EB] mt-0.5">{m.label}</p>
-                <p className="text-[11px] text-[#64748B] mt-0.5">{m.sub}</p>
-              </div>
-            ))}
           </div>
         </section>
 

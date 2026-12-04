@@ -504,66 +504,7 @@ const CareerDashboard: React.FC = () => {
         <link rel="canonical" href="https://talentxcel.in/career-dashboard" />
       </Helmet>
 
-      <div className="min-h-screen bg-[#F4F7FB] pb-16 text-[#111827]">
-        {/* =========================================================================
-            TOP BANNER (Exact Visual Match with Attached Design)
-            Features glowing cyan brain emblem, SI LIVE badge, futuristic digital globe,
-            and 4-item checklist on the right
-           ========================================================================= */}
-        <div className="relative overflow-hidden bg-gradient-to-r from-[#0F172A] via-[#1E3A8A] to-[#2563EB] text-white shadow-lg mx-3 sm:mx-6 lg:mx-8 mt-3 rounded-3xl border border-blue-400/20">
-          {/* Subtle Globe / Tech Background Overlay */}
-          <div className="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(#38BDF8_1px,transparent_1px)] [background-size:16px_16px]"></div>
-          <div className="absolute -right-24 -top-24 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-          <div className="relative max-w-7xl mx-auto px-5 sm:px-8 py-5 sm:py-6 flex flex-col md:flex-row items-center justify-between gap-6">
-            
-            {/* Left Brand & Title */}
-            <div className="flex items-center gap-4 flex-1 min-w-0">
-              {/* Glowing Blue Brain Icon Badge */}
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#4F46E5] p-0.5 shadow-lg shadow-cyan-500/30 flex items-center justify-center flex-shrink-0">
-                <div className="w-full h-full bg-[#0F172A]/90 rounded-[14px] flex items-center justify-center">
-                  <Brain className="h-7 w-7 text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.7)]" />
-                </div>
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white truncate">
-                    TalentXcel Career Intelligence Hub
-                  </h1>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[11px] font-black text-emerald-300 uppercase tracking-wider">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    SI LIVE
-                  </span>
-                </div>
-                <p className="text-xs sm:text-sm text-blue-100/90 font-medium mt-0.5">
-                  Your SI-powered career command center
-                </p>
-              </div>
-            </div>
-
-            {/* Right Checklist Perks (Exact Match with Attached Design) */}
-            <div className="hidden lg:flex flex-col gap-1.5 text-xs text-white/95 font-semibold bg-white/10 backdrop-blur-md px-5 py-3 rounded-2xl border border-white/15 shadow-inner">
-              <div className="flex items-center justify-between gap-4 text-slate-100">
-                <span className="flex items-center gap-2"><span>🎁</span> Discover Opportunities</span>
-                <Check className="h-3.5 w-3.5 text-cyan-300 stroke-[3]" />
-              </div>
-              <div className="flex items-center justify-between gap-4 text-slate-100">
-                <span className="flex items-center gap-2"><span>🧭</span> AI Career Guidance</span>
-                <Check className="h-3.5 w-3.5 text-cyan-300 stroke-[3]" />
-              </div>
-              <div className="flex items-center justify-between gap-4 text-slate-100">
-                <span className="flex items-center gap-2"><span>🎓</span> Skill Growth &amp; Learning</span>
-                <Check className="h-3.5 w-3.5 text-cyan-300 stroke-[3]" />
-              </div>
-              <div className="flex items-center justify-between gap-4 text-slate-100">
-                <span className="flex items-center gap-2"><span>💼</span> Get Hired Worldwide</span>
-                <Check className="h-3.5 w-3.5 text-cyan-300 stroke-[3]" />
-              </div>
-            </div>
-          </div>
-        </div>
-
+      <div className="min-h-screen bg-background pb-16 text-foreground">
         {/* =========================================================================
             MAIN DASHBOARD CONTAINER
            ========================================================================= */}
@@ -583,24 +524,23 @@ const CareerDashboard: React.FC = () => {
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-base sm:text-lg font-black text-[#111827] truncate">
-                      Welcome back, {activeCriteria.fullName || userProfile?.full_name || 'TalentXcel Services'}! 👋
+                    <h2 className="text-base sm:text-lg font-semibold text-foreground truncate">
+                      {activeCriteria.fullName || userProfile?.full_name || 'Career Dashboard'}
                     </h2>
-                    <p className="text-xs sm:text-sm text-[#475569] font-medium mt-1">
-                      Your TalentXcel SI Career Assistant found{' '}
-                      <span className="font-extrabold text-[#2563EB]">
-                        {jobMatches.length > 0 ? (recentJobs?.length ? recentJobs.length + 7 : 17) : 17} new matches
+                    <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                      <span className="font-semibold text-primary tabular-nums">
+                        {jobMatches.length} {jobMatches.length === 1 ? 'match' : 'matches'}
                       </span>{' '}
-                      today for {activeCriteria.targetRole}.
+                      found for {activeCriteria.targetRole}.
                     </p>
                   </div>
                 </CardContent>
               </Card>
             </div>
 
-            {/* Right: TXC Balance & Level Card (Amber Card with 3D Gift Icon) */}
+            {/* Right: TXC Balance & Level Card */}
             <div className="lg:col-span-1">
-              <Card className="bg-gradient-to-br from-[#FFFBEB] via-[#FEF9C3]/80 to-[#FEF08A]/40 border border-[#FDE68A] shadow-xs rounded-3xl hover:shadow-sm transition-all h-full">
+              <Card className="bg-card border border-border shadow-xs rounded-2xl h-full">
                 <CardContent className="p-5 sm:p-6 flex items-center justify-between h-full">
                   <div>
                     <div className="flex items-center gap-2 mb-1.5">

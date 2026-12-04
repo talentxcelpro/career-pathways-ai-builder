@@ -165,7 +165,7 @@ export const SalaryBenchmarkModule: React.FC = () => {
             <Sparkles className="w-3.5 h-3.5 text-blue-300" />
             <span>Salary Benchmark Intelligence Engine • 2026 Empirical Cohorts</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
             Know Your True Market Value Across 16 Industries
           </h2>
           <p className="text-sm text-slate-300 leading-relaxed">
@@ -176,7 +176,7 @@ export const SalaryBenchmarkModule: React.FC = () => {
 
       {/* Benchmark Controls Grid */}
       <div className="bg-white rounded-3xl border border-[#E2E8F0] p-6 shadow-xs space-y-5">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
           {/* 1. Designation Search & Select */}
           <div className="lg:col-span-2">
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">

@@ -50,34 +50,34 @@ export const SEOJobCategories = () => {
   const filteredSkills = useMemo(() => jobSkills.filter(s => norm(s.name).includes(norm(query))), [query]);
 
   return (
-    <section className="py-16 bg-slate-50/50">
-      <div className="container mx-auto px-4 sm:px-6">
-        <div className="text-center mb-12">
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-slate-900 mb-4 break-words">
+    <section className="py-8 bg-background border-t border-border/60">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="text-center mb-6">
+          <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-1.5 tracking-tight">
             Explore Jobs by Category
           </h2>
-          <p className="text-sm sm:text-base md:text-lg text-slate-600 max-w-2xl mx-auto">
-            Discover thousands of opportunities across different roles, locations, and skill sets
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl mx-auto">
+            Discover opportunities across roles, locations, and skill sets
           </p>
         </div>
 
-        <div className="max-w-xl mx-auto mb-8">
+        <div className="max-w-md mx-auto mb-6">
           <label htmlFor="seo-categories-search" className="sr-only">Search roles, locations, or skills</label>
           <input
             id="seo-categories-search"
             type="search"
-            placeholder="Search roles, locations, or skills..."
+            placeholder="Search roles, locations, or skills"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full rounded-full border border-slate-200 bg-white/80 px-5 py-3 text-slate-700 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/40"
+            className="w-full rounded-full border border-border bg-card px-4 py-2 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground shadow-xs focus:outline-none focus:ring-2 focus:ring-primary/30"
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Jobs by Role */}
-          <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 lg:p-8 shadow-sm hover:shadow-md transition-shadow">
-            <h3 className="text-xl font-semibold text-slate-900 mb-6 flex items-center">
-              <span className="w-3 h-3 bg-blue-500 rounded-full mr-3"></span>
+          <div className="bg-card rounded-2xl border border-border p-4 sm:p-5 shadow-xs">
+            <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center">
+              <span className="w-2 h-2 bg-primary rounded-full mr-2"></span>
               Jobs by Role
             </h3>
             <div className="space-y-3">
@@ -100,12 +100,12 @@ export const SEOJobCategories = () => {
           </div>
 
           {/* Jobs by Location */}
-          <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 lg:p-8 shadow-sm hover:shadow-md transition-shadow">
-            <h3 className="text-xl font-semibold text-slate-900 mb-6 flex items-center">
-              <span className="w-3 h-3 bg-green-500 rounded-full mr-3"></span>
+          <div className="bg-card rounded-2xl border border-border p-4 sm:p-5 shadow-xs">
+            <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center">
+              <span className="w-2 h-2 bg-primary rounded-full mr-2"></span>
               Jobs by Location
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-1.5 text-xs sm:text-sm">
               {filteredLocations.map((location) => (
                 <Link
                   key={location.slug}
@@ -125,12 +125,12 @@ export const SEOJobCategories = () => {
           </div>
 
           {/* Jobs by Skills */}
-          <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 lg:p-8 shadow-sm hover:shadow-md transition-shadow">
-            <h3 className="text-xl font-semibold text-slate-900 mb-6 flex items-center">
-              <span className="w-3 h-3 bg-purple-500 rounded-full mr-3"></span>
+          <div className="bg-card rounded-2xl border border-border p-4 sm:p-5 shadow-xs">
+            <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center">
+              <span className="w-2 h-2 bg-primary rounded-full mr-2"></span>
               Jobs by Skills
             </h3>
-            <div className="space-y-3">
+            <div className="space-y-1.5 text-xs sm:text-sm">
               {filteredSkills.map((skill) => (
                 <Link
                   key={skill.slug}
@@ -151,10 +151,10 @@ export const SEOJobCategories = () => {
         </div>
         
         {/* Main CTA to all jobs */}
-        <div className="text-center mt-12">
+        <div className="text-center mt-5">
           <Link
             to="/jobs"
-            className="inline-flex items-center px-8 py-4 bg-blue-600 text-white font-semibold rounded-full hover:bg-blue-700 transition-colors duration-200 shadow-lg hover:shadow-xl"
+            className="inline-flex items-center px-5 py-2.5 bg-primary text-primary-foreground text-xs sm:text-sm font-medium rounded-full hover:bg-primary/90 transition-colors"
           >
             Browse All Jobs
             <span className="ml-2">→</span>
