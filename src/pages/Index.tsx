@@ -57,6 +57,11 @@ const Index = () => {
       );
     }
 
+    // Logged-in users on CORE / go straight to their /network feed
+    if (!loading && user) {
+      return <Navigate to="/network" replace />;
+    }
+
     return <LandingPage />;
   };
 
