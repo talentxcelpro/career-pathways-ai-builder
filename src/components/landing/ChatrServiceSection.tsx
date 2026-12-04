@@ -37,26 +37,20 @@ export const ChatrServiceSection: React.FC = () => {
   };
 
   return (
-    <section className="py-20 px-4 bg-gradient-to-br from-background via-muted/30 to-background relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute inset-0 opacity-5">
-        <div className="absolute top-20 left-10 w-72 h-72 bg-primary rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-10 w-96 h-96 bg-accent rounded-full blur-3xl" />
-      </div>
-
-      <div className="max-w-6xl mx-auto relative z-10">
+    <section className="py-8 px-4 bg-background border-t border-border/60">
+      <div className="max-w-7xl mx-auto">
         {/* Hero Content */}
-        <div className="text-center mb-16">
+        <div className="text-center mb-6">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 border border-primary/20 rounded-full text-sm font-medium text-primary mb-6">
-            <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-muted border border-border rounded-full text-xs font-medium text-muted-foreground mb-3">
+            <span className="w-1.5 h-1.5 bg-primary rounded-full" />
             Services / Technologies
           </div>
 
           {/* Headline */}
-          <h2 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6 tracking-tight break-words">
-            CHATR — A Communication Service
-            <span className="block text-primary">by TalentXcel</span>
+          <h2 className="text-xl sm:text-2xl font-semibold text-foreground mb-2 tracking-tight">
+            CHATR — A Communication Service{' '}
+            <span className="text-primary">by TalentXcel</span>
           </h2>
 
           {/* Subheadline */}

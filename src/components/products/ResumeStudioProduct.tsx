@@ -315,14 +315,6 @@ export const ResumeStudioProduct: React.FC = () => {
               <span>Free ATS Resume Builder & Keyword Tailoring Engine</span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl font-black text-[#111827] tracking-tight leading-tight">
-              Build an <span className="bg-gradient-to-r from-[#2563EB] to-[#7138E8] bg-clip-text text-transparent">ATS-Beating Resume</span> in Minutes
-            </h1>
-
-            <p className="text-[#64748B] text-xs sm:text-sm max-w-2xl mx-auto">
-              Real-time applicant tracking score, recruiter-approved formatting templates, bullet-point action verb enhancer, and 1-click vector PDF export.
-            </p>
-
             {/* Live ATS Meter Bar */}
             <div className="max-w-md mx-auto bg-white border border-[#E2E8F0] p-3 rounded-2xl shadow-xs flex items-center justify-between gap-4 mt-4">
               <div className="text-left">

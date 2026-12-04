@@ -116,7 +116,7 @@ const FOUNDATION_CIRCLES: Omit<ProfessionalCommunity, 'online_count'>[] = [
     member_count: 1420,
     is_private: false,
     is_featured: true,
-    cover_gradient: 'from-indigo-900 via-purple-950 to-slate-900',
+    cover_gradient: 'from-blue-50 to-indigo-50 dark:from-blue-950/40 dark:to-indigo-950/40',
     tags: ['#AgenticRAG', '#PyTorch', '#LLMArchitectures', '#AutonomousAgents'],
     host_name: 'Sarah Chen',
     host_title: 'Staff AI Researcher',
@@ -134,7 +134,7 @@ const FOUNDATION_CIRCLES: Omit<ProfessionalCommunity, 'online_count'>[] = [
     member_count: 980,
     is_private: false,
     is_featured: true,
-    cover_gradient: 'from-blue-900 via-slate-900 to-cyan-950',
+    cover_gradient: 'from-slate-50 to-blue-50 dark:from-slate-900 dark:to-blue-950/40',
     tags: ['#DistributedSystems', '#Rust', '#Kafka', '#DatabaseInternals'],
     host_name: 'Marcus Vance',
     host_title: 'Principal Systems Architect',
@@ -152,7 +152,7 @@ const FOUNDATION_CIRCLES: Omit<ProfessionalCommunity, 'online_count'>[] = [
     member_count: 850,
     is_private: false,
     is_featured: false,
-    cover_gradient: 'from-cyan-900 via-teal-950 to-slate-900',
+    cover_gradient: 'from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/40',
     tags: ['#Kubernetes', '#eBPF', '#Terraform', '#GitOps'],
     host_name: 'Arjun Nair',
     host_title: 'Head of Infrastructure Engineering',
@@ -170,7 +170,7 @@ const FOUNDATION_CIRCLES: Omit<ProfessionalCommunity, 'online_count'>[] = [
     member_count: 620,
     is_private: false,
     is_featured: true,
-    cover_gradient: 'from-purple-900 via-slate-950 to-indigo-950',
+    cover_gradient: 'from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/40',
     tags: ['#EngineeringLeadership', '#TechStrategy', '#CTO', '#ExecutiveScale'],
     host_name: 'Sophia Al-Mansoor',
     host_title: 'Chief Technology Officer',
@@ -284,7 +284,7 @@ export const Communities: React.FC = () => {
             online_count: 0,
             is_private: !g.is_public,
             is_featured: (g.member_count || 0) > 10,
-            cover_gradient: 'from-indigo-900 via-purple-950 to-slate-900',
+            cover_gradient: 'from-blue-50 to-indigo-50 dark:from-blue-950/40 dark:to-indigo-950/40',
             tags: g.rules ? g.rules.split(',').map((t: string) => t.trim()) : ['#TalentXcel', '#Community'],
             host_name: host?.full_name || 'Community Moderator',
             host_title: host?.title || 'Circle Lead',
@@ -591,27 +591,23 @@ export const Communities: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
 
         {/* Hero Header */}
-        <div className="relative rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 overflow-hidden shadow-xl border border-indigo-900/40">
-          <div className="relative z-10 max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-bold">
-              <Sparkles className="w-3.5 h-3.5" />
-              Verified Domain Guilds &amp; Circles
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+        <div className="rounded-2xl bg-card border border-border px-5 py-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0 space-y-0.5">
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground truncate">
               Professional Communities &amp; Circles
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-medium">
-              Join specialized technical networks, exchange production architectures, and build deep professional relationships with verified engineers, architects, and leaders.
+            <p className="text-xs sm:text-sm text-muted-foreground truncate">
+              Verified domain guilds for engineers, architects, and leaders.
             </p>
-            <div className="pt-2 flex flex-wrap gap-2.5">
-              <Button
-                onClick={() => setIsCreateOpen(true)}
-                className="rounded-xl h-9 px-4 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md flex items-center gap-1.5"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Establish New Circle
-              </Button>
-            </div>
+          </div>
+          <div className="shrink-0">
+            <Button
+              onClick={() => setIsCreateOpen(true)}
+              className="rounded-xl h-9 px-4 text-xs font-medium flex items-center gap-1.5"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Establish New Circle
+            </Button>
           </div>
         </div>
 

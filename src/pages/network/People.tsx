@@ -535,7 +535,7 @@ const People: React.FC = () => {
         )}
 
         {/* ── Apple-Style Unified Search & Multi-Industry Filter Bar ─── */}
-        <div className="bg-white/80 dark:bg-slate-900/70 backdrop-blur-xl rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-800/80 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-3.5">
+        <div className="bg-card rounded-2xl p-3 sm:p-4 border border-border shadow-xs space-y-2.5">
           {/* Sleek Search Pill */}
           <div className="relative flex items-center w-full bg-slate-100/70 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full px-4 h-11 border border-transparent focus-within:border-slate-300 dark:focus-within:border-slate-600 focus-within:bg-white dark:focus-within:bg-slate-900 transition-all">
             <Search className="w-4 h-4 text-slate-400 shrink-0 mr-2.5" />
@@ -559,25 +559,25 @@ const People: React.FC = () => {
                 if (!searchTerm) setSearchTerm('Senior AI Engineer');
                 toast.success('Filtered public profiles using your search.');
               }}
-              className="h-8 px-4 rounded-full bg-slate-900 hover:bg-black dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-xs shrink-0 transition-colors"
+              className="h-8 px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-medium shadow-xs shrink-0 transition-colors"
             >
               Search
             </button>
           </div>
 
           {/* Global Hubs Carousel */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
-            <span className="text-[11px] font-semibold text-slate-400 shrink-0 mr-1.5 uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="text-[11px] font-medium text-muted-foreground shrink-0 mr-1.5">
               Hub:
             </span>
             {GLOBAL_HUBS.map((hub) => (
               <button
                 key={hub.id}
                 onClick={() => setSelectedHub(hub.id)}
-                className={`shrink-0 px-3 py-1 rounded-full text-xs transition-all ${
+                className={`shrink-0 px-3 py-1 rounded-full text-xs transition-colors ${
                   selectedHub === hub.id
-                    ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs font-medium'
-                    : 'bg-slate-100/70 hover:bg-slate-200/70 dark:bg-slate-800/60 dark:hover:bg-slate-700/60 text-slate-600 dark:text-slate-400 border border-slate-200/40 dark:border-slate-700/40'
+                    ? 'bg-primary text-primary-foreground shadow-xs font-medium'
+                    : 'bg-muted/70 hover:bg-muted text-muted-foreground border border-border/50'
                 }`}
               >
                 {hub.label}
@@ -586,18 +586,18 @@ const People: React.FC = () => {
           </div>
 
           {/* Cross-Industry Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs border-t border-slate-100 dark:border-slate-800/60 pt-3">
-            <span className="text-[11px] font-semibold text-slate-400 shrink-0 mr-1.5 uppercase tracking-wider">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs border-t border-border/60 pt-2">
+            <span className="text-[11px] font-medium text-muted-foreground shrink-0 mr-1.5">
               Industry:
             </span>
             {DOMAIN_CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
                 onClick={() => setSelectedDomain(cat.id)}
-                className={`shrink-0 px-3 py-1 rounded-full text-xs transition-all ${
+                className={`shrink-0 px-3 py-1 rounded-full text-xs transition-colors ${
                   selectedDomain === cat.id
-                    ? 'bg-blue-600 text-white shadow-xs font-medium'
-                    : 'bg-slate-100/70 hover:bg-slate-200/70 dark:bg-slate-800/60 dark:hover:bg-slate-700/60 text-slate-600 dark:text-slate-400 border border-slate-200/40 dark:border-slate-700/40'
+                    ? 'bg-primary text-primary-foreground shadow-xs font-medium'
+                    : 'bg-muted/70 hover:bg-muted text-muted-foreground border border-border/50'
                 }`}
               >
                 {cat.label}

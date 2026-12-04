@@ -653,11 +653,11 @@ export function RecruiterOS() {
         {activeTab === 'command-center' && (
           <div className="space-y-6 animate-in fade-in duration-200">
             {/* Hero Prompt Banner */}
-            <div className="p-6 rounded-2xl bg-gradient-to-r from-blue-950/80 via-slate-900 to-indigo-950/80 border border-blue-900/50 shadow-xl relative overflow-hidden">
-              <div className="relative z-10 max-w-3xl space-y-3">
+            <div className={`p-5 rounded-2xl ${themeClasses.card} border ${themeClasses.border} shadow-xs relative overflow-hidden`}>
+              <div className="relative z-10 max-w-3xl space-y-2.5">
                 <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
-                  <span className="text-xs uppercase tracking-widest font-bold text-blue-400">Live Database Sync</span>
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  <span className="text-xs font-medium text-primary">Live Database Sync</span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
                   Good Morning, Recruitment Team

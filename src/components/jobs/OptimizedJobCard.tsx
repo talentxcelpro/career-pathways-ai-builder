@@ -168,13 +168,13 @@ const OptimizedJobCard: React.FC<OptimizedJobCardProps> = memo(({
     </CardHeader>
 
       <CardContent className="space-y-3">
-        <div className="flex items-center justify-between text-sm">
-          <div className="flex items-center gap-1 text-muted-foreground">
-            <MapPin className="h-3 w-3" />
+        <div className="flex items-center justify-between gap-2 text-sm min-w-0">
+          <div className="flex items-center gap-1 text-muted-foreground min-w-0 flex-1">
+            <MapPin className="h-3 w-3 shrink-0" />
             <span className="truncate">{job.location}</span>
           </div>
-          <div className="flex items-center gap-1 text-muted-foreground">
-            <Clock className="h-3 w-3" />
+          <div className="flex items-center gap-1 text-muted-foreground shrink-0">
+            <Clock className="h-3 w-3 shrink-0" />
             <span>{formatTimeAgo(job.posted_at)}</span>
           </div>
         </div>
