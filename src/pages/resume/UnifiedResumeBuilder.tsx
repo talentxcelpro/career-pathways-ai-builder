@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { 
   FileText, 
   Sparkles, 
@@ -1038,6 +1039,39 @@ const UnifiedResumeBuilder = () => {
         onExportPDF={handleExportPDF}
         onExportDOCX={handleExportDOCX}
       />
+
+      <Dialog open={showOAuthGate} onOpenChange={setShowOAuthGate}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-lg font-bold">
+              <Download className="h-5 w-5 text-blue-600" />
+              Save &amp; Download Your ATS Resume
+            </DialogTitle>
+            <DialogDescription className="text-sm text-slate-600">
+              Sign in with Google in 1 click to save your draft and proceed to Razorpay checkout to unlock {(pendingExportType || 'pdf').toUpperCase()} download.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 pt-2">
+            <Button
+              onClick={handleOAuthExportConversion}
+              disabled={isOAuthLoading}
+              className="w-full h-11 bg-blue-600 hover:bg-blue-700 text-white font-semibold"
+            >
+              {isOAuthLoading ? 'Redirecting to Google...' : 'Continue with Google'}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowOAuthGate(false);
+                navigate(`/auth/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+              }}
+              className="w-full h-10 text-xs font-medium"
+            >
+              Sign in with Email instead
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <UpgradeModal
         isOpen={showPaymentGate}
