@@ -81,6 +81,7 @@ import { SourceFidelityRenderer } from "@/components/resume/templates/SourceFide
 import { deriveCanonicalCareerStage } from "@/utils/careerStageClassifier";
 import { YourCareerAssistantBanner } from "@/components/resume/builder/YourCareerAssistantBanner";
 import { ContextualNextBestActionSidebar } from "@/components/resume/builder/ContextualNextBestActionSidebar";
+import { UpgradeModal } from "@/components/billing/UpgradeModal";
 
 const UnifiedResumeBuilder = () => {
   const { id } = useParams();
@@ -106,6 +107,8 @@ const UnifiedResumeBuilder = () => {
   const { user } = useAuth();
   const { role: routeRole } = useParams<{ role?: string }>();
   const [showOAuthGate, setShowOAuthGate] = useState(false);
+  const [showPaymentGate, setShowPaymentGate] = useState(false);
+  const [hasPaidDownloadAccess, setHasPaidDownloadAccess] = useState(false);
   const [pendingExportType, setPendingExportType] = useState<'pdf' | 'docx' | null>(null);
   const [isOAuthLoading, setIsOAuthLoading] = useState(false);
   const [showCareerReadyModal, setShowCareerReadyModal] = useState(false);
@@ -298,9 +301,35 @@ const UnifiedResumeBuilder = () => {
     }
   }, [localData]);
 
+  const checkPaidResumeAccess = async (userId: string): Promise<boolean> => {
+    if (hasPaidDownloadAccess) return true;
+    try {
+      const { data } = await supabase
+        .from('subscribers')
+        .select('subscribed, status, plan_tier, subscription_end')
+        .eq('user_id', userId)
+        .maybeSingle();
+      const isPaid = Boolean(
+        data?.subscribed &&
+        data?.status === 'active' &&
+        data?.plan_tier &&
+        data.plan_tier !== 'free' &&
+        (!data.subscription_end || new Date(data.subscription_end).getTime() > Date.now())
+      );
+      if (isPaid) setHasPaidDownloadAccess(true);
+      return isPaid;
+    } catch {
+      return false;
+    }
+  };
+
   // Telemetry and post-auth pending export resume execution
   useEffect(() => {
     trackFunnelEvent('tool_started', { tool: 'resume-builder', role: routeRole });
+
+    if (user?.id) {
+      checkPaidResumeAccess(user.id);
+    }
 
     const pendingStr = localStorage.getItem('tx_pending_resume_draft');
     if (pendingStr) {
@@ -308,12 +337,19 @@ const UnifiedResumeBuilder = () => {
         const parsed = JSON.parse(pendingStr);
         if (user && parsed.pendingExport) {
           trackFunnelEvent('signup_completed', { trigger: 'resume_builder_export' });
-          toast.success('Signed in! Downloading your ATS resume now...');
           localStorage.removeItem('tx_pending_resume_draft');
-          setTimeout(() => {
-            if (parsed.pendingExport === 'pdf') exportToPDF(parsed.data || localData);
-            else if (parsed.pendingExport === 'docx') exportToDOCX(parsed.data || localData);
-          }, 600);
+          checkPaidResumeAccess(user.id).then((isPaid) => {
+            if (isPaid) {
+              toast.success('Signed in! Downloading your ATS resume now...');
+              setTimeout(() => {
+                if (parsed.pendingExport === 'pdf') exportToPDF(parsed.data || localData);
+                else if (parsed.pendingExport === 'docx') exportToDOCX(parsed.data || localData);
+              }, 600);
+            } else {
+              setPendingExportType(parsed.pendingExport);
+              setShowPaymentGate(true);
+            }
+          });
         }
       } catch (_) {}
     }
@@ -375,38 +411,36 @@ const UnifiedResumeBuilder = () => {
     toast.success(`Generated Targeted Resume for "${title}" from Master Profile`);
   };
 
-  const handleExportPDF = () => {
+  const handleExportWithPaymentGate = async (format: 'pdf' | 'docx') => {
     if (!user) {
       try {
         localStorage.setItem('tx_pending_resume_draft', JSON.stringify({
           data: localData,
-          pendingExport: 'pdf',
+          pendingExport: format,
           updatedAt: Date.now()
         }));
       } catch (_) {}
-      trackFunnelEvent('oauth_gate_shown', { trigger: 'resume_export_pdf' });
-      setPendingExportType('pdf');
+      trackFunnelEvent('oauth_gate_shown', { trigger: `resume_export_${format}` });
+      setPendingExportType(format);
       setShowOAuthGate(true);
       return;
     }
-    exportToPDF(localData);
-  };
-  const handleExportDOCX = () => {
-    if (!user) {
-      try {
-        localStorage.setItem('tx_pending_resume_draft', JSON.stringify({
-          data: localData,
-          pendingExport: 'docx',
-          updatedAt: Date.now()
-        }));
-      } catch (_) {}
-      trackFunnelEvent('oauth_gate_shown', { trigger: 'resume_export_docx' });
-      setPendingExportType('docx');
-      setShowOAuthGate(true);
+
+    const isPaid = await checkPaidResumeAccess(user.id);
+    if (!isPaid) {
+      trackFunnelEvent('payment_gate_shown', { trigger: `resume_export_${format}` });
+      setPendingExportType(format);
+      setShowExportModal(false);
+      setShowPaymentGate(true);
       return;
     }
-    exportToDOCX(localData);
+
+    if (format === 'pdf') exportToPDF(localData);
+    else exportToDOCX(localData);
   };
+
+  const handleExportPDF = () => handleExportWithPaymentGate('pdf');
+  const handleExportDOCX = () => handleExportWithPaymentGate('docx');
 
   if (isLoading) {
     return (
@@ -1003,6 +1037,24 @@ const UnifiedResumeBuilder = () => {
         resumeData={localData}
         onExportPDF={handleExportPDF}
         onExportDOCX={handleExportDOCX}
+      />
+
+      <UpgradeModal
+        isOpen={showPaymentGate}
+        onClose={() => setShowPaymentGate(false)}
+        initialSelectedTier="starter"
+        targetFeatureName="ATS Resume Download (PDF & DOCX)"
+        onSuccess={() => {
+          setHasPaidDownloadAccess(true);
+          setShowPaymentGate(false);
+          const formatToExport = pendingExportType || 'pdf';
+          setPendingExportType(null);
+          toast.success('Payment verified! Downloading your ATS resume...');
+          setTimeout(() => {
+            if (formatToExport === 'docx') exportToDOCX(localData);
+            else exportToPDF(localData);
+          }, 300);
+        }}
       />
     </>
   );
