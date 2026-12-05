@@ -16,9 +16,9 @@ import { RouteTransition } from '@/components/navigation/RouteTransition';
 import { FooterWrapper } from "./components/layout/FooterWrapper";
 import { OptimizedAuthProvider } from "./contexts/OptimizedAuthContext";
 import { VoicePlayerProvider } from "@/contexts/VoicePlayerContext";
-import { VoiceMiniPlayer } from "@/components/voice/VoiceMiniPlayer";
+const VoiceMiniPlayer = lazy(() => import("@/components/voice/VoiceMiniPlayer").then(m => ({ default: m.VoiceMiniPlayer })));
 import { TXCAutoMiner } from '@/components/txc/TXCAutoMiner';
-import { FinalLaunchChecklist } from '@/components/deployment/FinalLaunchChecklist';
+const FinalLaunchChecklist = lazy(() => import('@/components/deployment/FinalLaunchChecklist').then(m => ({ default: m.FinalLaunchChecklist })));
 import { AuthErrorRecovery } from "./components/auth/AuthErrorRecovery";
 import { AuthErrorBoundary } from "./components/auth/AuthErrorBoundary";
 import { BundleErrorFallback } from "./components/BundleErrorFallback";
@@ -30,8 +30,8 @@ import { initializeJobsOptimizations } from '@/utils/jobsPerformanceOptimizer';
 import { ReactErrorBoundary } from './components/error/ReactErrorBoundary';
 import { initReferralCapture } from '@/utils/referralTracker';
 import { InstallPrompt, InstallButton } from '@/components/pwa/InstallPrompt';
-import { IOSInstallPrompt } from '@/components/pwa/IOSInstallPrompt';
-import { ChromePWAPrompt } from '@/components/pwa/ChromePWAPrompt';
+const IOSInstallPrompt = lazy(() => import('@/components/pwa/IOSInstallPrompt').then(m => ({ default: m.IOSInstallPrompt })));
+const ChromePWAPrompt = lazy(() => import('@/components/pwa/ChromePWAPrompt').then(m => ({ default: m.ChromePWAPrompt })));
 import { CopilotProvider } from "@/components/ai/CopilotProvider";
 import { SafeRealtimeProvider } from "@/components/realtime/SafeRealtimeProvider";
 import { SitemapRedirect } from "@/components/seo/SitemapRedirect";
@@ -87,7 +87,7 @@ import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import { AdminLayout } from "./components/admin/AdminLayout";
 import { PublicAccessGuard } from "./components/auth/PublicAccessGuard";
 import { EmployerAccessGuard } from "./components/employer/EmployerAccessGuard";
-import { GoogleOneTapLogin } from "./components/auth/GoogleOneTapLogin";
+const GoogleOneTapLogin = lazy(() => import("./components/auth/GoogleOneTapLogin").then(m => ({ default: m.GoogleOneTapLogin })));
 import { useOptimizedAuth } from "./hooks/useOptimizedAuth";
 import { SilentAuthHandler } from "./components/auth/SilentAuthHandler";
 import { MobileAppInitializer } from "./components/MobileAppInitializer";
@@ -397,7 +397,7 @@ const App = () => {
             <ScrollRestoration />
             <GoogleAnalytics measurementId="G-CMYNTTNT56" />
             <OptimizedAuthProvider>
-                          <GoogleOneTapLogin autoSelect={true} />
+                          <Suspense fallback={null}><GoogleOneTapLogin autoSelect={true} /></Suspense>
               <VoicePlayerProvider>
               <NotificationProvider>
               <Suspense fallback={<PageFallbackSkeleton />}>
@@ -1467,7 +1467,7 @@ const App = () => {
                     <PageSpecificBottomNav />
                   </Suspense>
                     </NotificationProvider>
-                    <VoiceMiniPlayer />
+                    <Suspense fallback={null}><VoiceMiniPlayer /></Suspense>
                   </VoicePlayerProvider>
                                     </OptimizedAuthProvider>
               </BrowserRouter>
@@ -1476,8 +1476,10 @@ const App = () => {
            <MobileStatusBar />
             {/* Real-time Connection Status indicator removed per UX request */}
            {/* PWA Install Prompts */}
-           <ChromePWAPrompt />
-           <IOSInstallPrompt />
+           <Suspense fallback={null}>
+             <ChromePWAPrompt />
+             <IOSInstallPrompt />
+           </Suspense>
            <Toaster richColors position="top-right" />
          </QueryClientProvider>
      </ErrorBoundary>

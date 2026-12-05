@@ -92,7 +92,7 @@ export default defineConfig(({ mode }) => ({
           if (id.includes('node_modules/fabric')) {
             return 'fabric-vendor';
           }
-          // 5. Heavy graphics, 3D, and flow libraries loaded on-demand
+          // 5. Heavy graphics, 3D, flow, and document export/OCR libraries loaded on-demand
           if (id.includes('node_modules/@react-three') || id.includes('node_modules/three')) {
             return 'three-vendor';
           }
@@ -111,7 +111,49 @@ export default defineConfig(({ mode }) => ({
           if (id.includes('node_modules/recharts')) {
             return 'recharts-vendor';
           }
-          // 6. Keep React core runtime and remaining vendor libraries in core vendor
+          if (
+            id.includes('node_modules/jspdf') ||
+            id.includes('node_modules/html2canvas') ||
+            id.includes('node_modules/docx') ||
+            id.includes('node_modules/mammoth') ||
+            id.includes('node_modules/jszip') ||
+            id.includes('node_modules/tesseract.js') ||
+            id.includes('node_modules/bluebird') ||
+            id.includes('node_modules/file-saver')
+          ) {
+            return 'doc-export-vendor';
+          }
+          if (id.includes('node_modules/framer-motion')) {
+            return 'motion-vendor';
+          }
+          if (id.includes('node_modules/@supabase')) {
+            return 'supabase-vendor';
+          }
+          if (id.includes('node_modules/@radix-ui')) {
+            return 'radix-vendor';
+          }
+          if (id.includes('node_modules/lucide-react')) {
+            return 'icons-vendor';
+          }
+          if (
+            id.includes('node_modules/react-markdown') ||
+            id.includes('node_modules/remark-') ||
+            id.includes('node_modules/rehype-') ||
+            id.includes('node_modules/unified') ||
+            id.includes('node_modules/micromark')
+          ) {
+            return 'markdown-vendor';
+          }
+          if (
+            id.includes('node_modules/react/') ||
+            id.includes('node_modules/react-dom/') ||
+            id.includes('node_modules/scheduler/') ||
+            id.includes('node_modules/react-router') ||
+            id.includes('node_modules/@remix-run/router')
+          ) {
+            return 'react-core';
+          }
+          // 6. Remaining core vendor utilities
           if (id.includes('node_modules')) {
             return 'vendor';
           }
