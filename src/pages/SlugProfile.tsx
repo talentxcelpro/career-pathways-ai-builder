@@ -466,28 +466,29 @@ const handleMessage = async () => {
           <div ref={profileRef} className="flex-1 min-w-0 px-4 md:px-6 py-6 space-y-6">
             
             {/* ============================================================================ */}
-            {/* 1. HYPER-PREMIUM HERO BANNER SECTION WITH GUARANTEED HIGH-CONTRAST BUTTONS */}
+            {/* 1. UNIFIED COVER BANNER + PROFILE HERO CARD (Clean White Base)               */}
             {/* ============================================================================ */}
-            <div className="relative rounded-2xl overflow-hidden shadow-xl border border-border/50 bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-[#0f172a] text-white">
+            <div className="relative rounded-2xl overflow-hidden shadow-sm border border-border/60 bg-white dark:bg-card text-foreground">
               
-              {/* User Cover Banner Image (matches Network Home banner) */}
-              {(profile.cover_image_url || (profile as any).banner_url || (profile as any).banner_picture_url) && (
-                <img
-                  src={profile.cover_image_url || (profile as any).banner_url || (profile as any).banner_picture_url}
-                  alt={`${profile.full_name} cover banner`}
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
-              )}
+              {/* Top Cover Banner Strip (Full clarity, un-darkened, matches Network Home) */}
+              <div className="relative w-full h-36 sm:h-44 bg-gradient-to-r from-[#0d1b2a] via-[#1b263b] to-[#0d1b2a] overflow-hidden">
+                {(profile.cover_image_url || (profile as any).banner_url || (profile as any).banner_picture_url) ? (
+                  <img
+                    src={profile.cover_image_url || (profile as any).banner_url || (profile as any).banner_picture_url}
+                    alt={`${profile.full_name} cover banner`}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-600/30 via-teal-700/20 to-slate-950" />
+                )}
+              </div>
 
-              {/* Background Decorative Mesh / Contrast Overlay */}
-              <div className={`absolute inset-0 pointer-events-none ${(profile.cover_image_url || (profile as any).banner_url || (profile as any).banner_picture_url) ? 'bg-gradient-to-r from-[#0f172a]/85 via-[#1e1b4b]/70 to-[#0f172a]/80' : 'bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-500/20 via-purple-500/10 to-transparent'}`} />
-
-              <div className="relative p-4 md:p-6 flex flex-col md:flex-row gap-4 md:gap-5 items-start md:items-center justify-between">
-                <div className="flex flex-col md:flex-row gap-4 md:gap-5 items-start md:items-center">
+              <div className="relative px-4 pb-5 pt-0 md:px-6 md:pb-6 flex flex-col gap-3">
+                <div className="flex flex-col md:flex-row gap-4 md:gap-5 items-start md:items-end justify-between">
                   
-                  {/* Glowing Avatar Frame */}
-                  <div className="relative flex-shrink-0">
-                    <div className="w-20 h-20 md:w-24 md:h-24 rounded-full p-1 bg-gradient-to-br from-sky-300 via-blue-400 to-indigo-500 shadow-xl">
+                  {/* Overlapping Circular Avatar Frame (matches Network Home) */}
+                  <div className="relative flex-shrink-0 -mt-12 sm:-mt-14 z-10">
+                    <div className="w-24 h-24 md:w-28 md:h-28 rounded-full p-1 bg-white dark:bg-card shadow-lg">
                       <Avatar className="w-full h-full rounded-full border-2 border-sky-400 bg-sky-100 dark:bg-sky-950 shadow-inner overflow-hidden flex items-center justify-center">
                         <AvatarImage 
                           src={profile.profile_picture_url || undefined} 
@@ -500,45 +501,46 @@ const handleMessage = async () => {
                       </Avatar>
                     </div>
                     {/* Active Indicator Badge */}
-                    <span className="absolute bottom-0.5 right-0.5 w-4 h-4 bg-emerald-500 border-2 border-slate-900 rounded-full shadow-md" title="Active on TalentXcel" />
+                    <span className="absolute bottom-1 right-1 w-4 h-4 bg-emerald-500 border-2 border-white dark:border-card rounded-full shadow-md" title="Active on TalentXcel" />
                   </div>
+                </div>
 
-                  {/* Name & Headline (20% smaller typography) */}
-                  <div className="space-y-1.5">
+                {/* Name & Headline */}
+                <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h1 className="text-xl md:text-2xl font-extrabold tracking-tight text-white flex items-center gap-1.5">
+                      <h1 className="text-xl md:text-2xl font-extrabold tracking-tight text-foreground flex items-center gap-1.5">
                         {profile.full_name}
-                        <CheckCircle2 className="h-5 w-5 text-cyan-400 fill-cyan-400/20 shrink-0" />
+                        <CheckCircle2 className="h-5 w-5 text-blue-600 fill-blue-500/10 shrink-0" />
                       </h1>
                       <div className="flex flex-wrap gap-1.5">
-                        <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/30 text-[11px] font-semibold px-2 py-0.5 rounded-full">
+                        <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30 text-[11px] font-semibold px-2 py-0.5 rounded-full">
                           Open to Work
                         </Badge>
-                        <Badge className="bg-purple-500/20 text-purple-300 border-purple-500/30 hover:bg-purple-500/30 text-[11px] font-semibold px-2 py-0.5 rounded-full">
+                        <Badge className="bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100 dark:bg-purple-500/20 dark:text-purple-300 dark:border-purple-500/30 text-[11px] font-semibold px-2 py-0.5 rounded-full">
                           Available for Projects
                         </Badge>
                       </div>
                     </div>
 
                     {profile.title && (
-                      <p className="text-sm md:text-base font-semibold text-slate-200">{profile.title}</p>
+                      <p className="text-sm md:text-base font-semibold text-slate-800 dark:text-slate-200">{profile.title}</p>
                     )}
 
                     {profile.headline && (
-                      <p className="text-xs md:text-sm text-slate-300 max-w-2xl leading-relaxed">{profile.headline}</p>
+                      <p className="text-xs md:text-sm text-muted-foreground max-w-2xl leading-relaxed">{profile.headline}</p>
                     )}
 
-                    <div className="flex flex-wrap items-center gap-3.5 text-xs text-slate-400 pt-0.5 font-medium">
+                    <div className="flex flex-wrap items-center gap-3.5 text-xs text-muted-foreground pt-0.5 font-medium">
                       {profile.location && (
                         <span className="flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5 text-cyan-400" />
+                          <MapPin className="h-3.5 w-3.5 text-blue-600 dark:text-cyan-400" />
                           {profile.location}
                         </span>
                       )}
                       {profile.website && (
                         <span className="flex items-center gap-1">
-                          <Globe className="h-3.5 w-3.5 text-cyan-400" />
-                          <a href={profile.website} target="_blank" rel="noopener noreferrer" className="hover:underline text-slate-300">
+                          <Globe className="h-3.5 w-3.5 text-blue-600 dark:text-cyan-400" />
+                          <a href={profile.website} target="_blank" rel="noopener noreferrer" className="hover:underline text-blue-600 dark:text-blue-400">
                             {profile.website.replace(/^https?:\/\//, '')}
                           </a>
                         </span>
@@ -550,81 +552,81 @@ const handleMessage = async () => {
                         visibility={isOwnProfile ? 'everyone' : presenceData?.visibility}
                         isVisible={isOwnProfile ? true : presenceData?.is_visible}
                         variant="compact"
-                        className="bg-slate-800/80 px-2.5 py-0.5 rounded-full border border-slate-700/60"
+                        className="bg-slate-100 dark:bg-slate-800/80 px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-slate-700/60"
                       />
                     </div>
                   </div>
-                </div>
               </div>
 
-              {/* Inset Action Toolbar (20% smaller padding and buttons) */}
-              <div className="bg-slate-900/90 backdrop-blur-md px-4 py-2.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              {/* Inset Action Toolbar */}
+              <div className="bg-slate-50/80 dark:bg-muted/30 px-4 py-2.5 border-t border-border/60 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2.5">
                   {/* Dynamic Connect Button */}
                   {isOwnProfile ? (
-                    <Button onClick={() => navigate('/profile/edit')} className="rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold shadow-md border-0 h-8 px-4 text-xs">
+                    <Button onClick={() => navigate('/profile/edit')} className="rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold shadow-xs border-0 h-8 px-4 text-xs">
                       <Edit className="h-3.5 w-3.5 mr-1.5 text-white" />
                       <span className="text-white font-semibold">Edit Profile</span>
                     </Button>
                   ) : connectionState?.status === 'accepted' ? (
-                    <Button variant="secondary" disabled className="rounded-full bg-slate-800 text-white border border-slate-700 h-8 px-4 text-xs">
-                      <UserCheck className="h-3.5 w-3.5 mr-1.5 text-emerald-400" />
-                      <span className="text-white font-semibold">Connected</span>
+                    <Button variant="secondary" disabled className="rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-white border border-slate-200 dark:border-slate-700 h-8 px-4 text-xs">
+                      <UserCheck className="h-3.5 w-3.5 mr-1.5 text-emerald-600 dark:text-emerald-400" />
+                      <span className="font-semibold">Connected</span>
                     </Button>
                   ) : connectionState?.status === 'pending' ? (
-                    <Button variant="secondary" disabled className="rounded-full bg-slate-800 text-white border border-slate-700 h-8 px-4 text-xs">
-                      <Clock className="h-3.5 w-3.5 mr-1.5 text-amber-400" />
-                      <span className="text-white font-semibold">Request Sent</span>
+                    <Button variant="secondary" disabled className="rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-white border border-slate-200 dark:border-slate-700 h-8 px-4 text-xs">
+                      <Clock className="h-3.5 w-3.5 mr-1.5 text-amber-600 dark:text-amber-400" />
+                      <span className="font-semibold">Request Sent</span>
                     </Button>
                   ) : (
-                    <Button onClick={handleConnect} disabled={isSending} className="rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold shadow-md border-0 h-8 px-4 text-xs">
+                    <Button onClick={handleConnect} disabled={isSending} className="rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold shadow-xs border-0 h-8 px-4 text-xs">
                       {isSending ? <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin text-white" /> : <Users className="h-3.5 w-3.5 mr-1.5 text-white" />}
                       <span className="text-white font-semibold">Connect</span>
                     </Button>
                   )}
 
-                                    {/* Dynamic Follow Button */}
+                  {/* Dynamic Follow Button */}
                   {!isOwnProfile && (
                     <Button
                       onClick={handleToggleFollow}
                       disabled={isFollowLoading}
-                      className={`rounded-full border h-8 px-4 text-xs font-semibold backdrop-blur-md transition-colors ${
+                      variant="outline"
+                      className={`rounded-full h-8 px-4 text-xs font-semibold transition-colors ${
                         isFollowing
-                          ? 'bg-emerald-600/90 hover:bg-emerald-700 text-white border-emerald-500'
-                          : 'bg-white/10 hover:bg-white/20 text-white border-white/30'
+                          ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600'
+                          : 'bg-white dark:bg-card hover:bg-slate-100 dark:hover:bg-muted text-foreground border-border'
                       }`}
                     >
-                      <UserCheck className="h-3.5 w-3.5 mr-1.5 text-emerald-300" />
-                      <span className="text-white font-semibold">{isFollowing ? 'Following' : 'Follow'}</span>
+                      <UserCheck className={`h-3.5 w-3.5 mr-1.5 ${isFollowing ? 'text-white' : 'text-emerald-600'}`} />
+                      <span className="font-semibold">{isFollowing ? 'Following' : 'Follow'}</span>
                     </Button>
                   )}
 
-{/* Dynamic Message Button */}
+                  {/* Dynamic Message Button */}
                   {!isOwnProfile && (
-                    <Button onClick={handleMessage} className="rounded-full border border-white/30 bg-white/10 hover:bg-white/20 text-white font-semibold shadow-xs h-8 px-4 text-xs backdrop-blur-md">
-                      <MessageSquare className="h-3.5 w-3.5 mr-1.5 text-cyan-300" />
-                      <span className="text-white font-semibold">Message</span>
+                    <Button variant="outline" onClick={handleMessage} className="rounded-full bg-white dark:bg-card hover:bg-slate-100 dark:hover:bg-muted text-foreground border-border font-semibold shadow-2xs h-8 px-4 text-xs">
+                      <MessageSquare className="h-3.5 w-3.5 mr-1.5 text-blue-600" />
+                      <span className="font-semibold">Message</span>
                     </Button>
                   )}
 
                   {/* Work With Me Button */}
-                  <Button onClick={handleWorkWithMe} className="rounded-full border border-white/30 bg-white/10 hover:bg-white/20 text-white font-semibold shadow-xs h-8 px-4 text-xs backdrop-blur-md">
-                    <Briefcase className="h-3.5 w-3.5 mr-1.5 text-purple-300" />
-                    <span className="text-white font-semibold">Work With Me</span>
+                  <Button variant="outline" onClick={handleWorkWithMe} className="rounded-full bg-white dark:bg-card hover:bg-slate-100 dark:hover:bg-muted text-foreground border-border font-semibold shadow-2xs h-8 px-4 text-xs">
+                    <Briefcase className="h-3.5 w-3.5 mr-1.5 text-purple-600" />
+                    <span className="font-semibold">Work With Me</span>
                   </Button>
 
                   {/* Website Button */}
                   {profile.website && (
-                    <Button asChild className="rounded-full border border-white/30 bg-white/10 hover:bg-white/20 text-white font-semibold shadow-xs h-8 px-4 text-xs backdrop-blur-md">
+                    <Button variant="outline" asChild className="rounded-full bg-white dark:bg-card hover:bg-slate-100 dark:hover:bg-muted text-foreground border-border font-semibold shadow-2xs h-8 px-4 text-xs">
                       <a href={profile.website} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="h-3.5 w-3.5 mr-1.5 text-emerald-300" />
-                        <span className="text-white font-semibold">Website</span>
+                        <ExternalLink className="h-3.5 w-3.5 mr-1.5 text-emerald-600" />
+                        <span className="font-semibold">Website</span>
                       </a>
                     </Button>
                   )}
                 </div>
 
-                <Button variant="ghost" size="icon" className="rounded-full text-slate-300 hover:text-white hover:bg-slate-800">
+                <Button variant="ghost" size="icon" className="rounded-full text-muted-foreground hover:text-foreground">
                   <MoreHorizontal className="h-5 w-5" />
                 </Button>
               </div>

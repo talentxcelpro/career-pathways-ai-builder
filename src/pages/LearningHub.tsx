@@ -100,8 +100,8 @@ export default function LearningHub() {
     title: profile?.headline || profile?.title || 'Career Enthusiast',
     location: profile?.location || 'India',
     skills: ['Operations Strategy', 'Data Analytics', 'Project Execution'],
-    avatarUrl: profile?.profile_picture_url || user?.user_metadata?.avatar_url || '/assets/avatar-placeholder.png',
-    coverUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80'
+    avatarUrl: profile?.profile_picture_url || (profile as any)?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || '/assets/avatar-placeholder.png',
+    coverUrl: profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url || ''
   });
 
   useEffect(() => {
@@ -122,7 +122,7 @@ export default function LearningHub() {
             location: location,
             skills: ['Operations Strategy', 'Data Analytics', 'Project Execution'],
             avatarUrl: avatar,
-            coverUrl: profile?.cover_image_url || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80'
+            coverUrl: profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url || ''
           });
         }
       } catch (err) {

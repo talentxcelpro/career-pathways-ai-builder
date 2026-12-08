@@ -101,8 +101,8 @@ export default function CollegeDetail() {
     full_name: profile?.full_name || user?.user_metadata?.full_name || 'TalentXcel Student',
     title: profile?.headline || profile?.title || 'Higher Education Aspirant',
     location: profile?.location || 'India',
-    avatarUrl: profile?.profile_picture_url || user?.user_metadata?.avatar_url || '/assets/avatar-placeholder.png',
-    coverUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80'
+    avatarUrl: profile?.profile_picture_url || (profile as any)?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || '/assets/avatar-placeholder.png',
+    coverUrl: profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url || ''
   });
 
   useEffect(() => {
@@ -111,8 +111,8 @@ export default function CollegeDetail() {
         full_name: profile?.full_name || user?.user_metadata?.full_name || 'TalentXcel Student',
         title: profile?.headline || profile?.title || 'Higher Education Aspirant',
         location: profile?.location || 'India',
-        avatarUrl: profile?.profile_picture_url || user?.user_metadata?.avatar_url || '/assets/avatar-placeholder.png',
-        coverUrl: profile?.cover_image_url || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80'
+        avatarUrl: profile?.profile_picture_url || (profile as any)?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || '/assets/avatar-placeholder.png',
+        coverUrl: profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url || ''
       });
     }
   }, [profile, user]);

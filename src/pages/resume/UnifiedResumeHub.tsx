@@ -42,8 +42,8 @@ export default function UnifiedResumeHub() {
     full_name: profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'TalentXcel Candidate',
     title: profile?.headline || profile?.title || 'Software Engineer & AI Builder',
     location: profile?.location || 'Bengaluru, India',
-    avatarUrl: profile?.profile_picture_url || user?.user_metadata?.avatar_url || '',
-    coverUrl: profile?.cover_image_url || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80'
+    avatarUrl: profile?.profile_picture_url || (profile as any)?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || '',
+    coverUrl: profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url || ''
   };
 
   useEffect(() => {
