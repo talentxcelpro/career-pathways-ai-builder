@@ -111,22 +111,7 @@ export default defineConfig(({ mode }) => ({
           if (id.includes('node_modules/recharts')) {
             return 'recharts-vendor';
           }
-          if (
-            id.includes('node_modules/jspdf') ||
-            id.includes('node_modules/html2canvas') ||
-            id.includes('node_modules/docx') ||
-            id.includes('node_modules/mammoth') ||
-            id.includes('node_modules/jszip') ||
-            id.includes('node_modules/tesseract.js') ||
-            id.includes('node_modules/bluebird') ||
-            id.includes('node_modules/file-saver')
-          ) {
-            return 'doc-export-vendor';
-          }
-          if (id.includes('node_modules/lucide-react')) {
-            return 'icons-vendor';
-          }
-          // 6. Keep React core, Supabase, Framer Motion, Radix, Markdown, commonjsHelpers, and core utilities together in vendor
+          // 6. Keep React core, Supabase, Framer Motion, Radix, Markdown, doc-export, icons, commonjsHelpers, and core utilities together in vendor
           // (Splitting CJS-wrapped packages out of vendor causes circular ESM/commonjsHelpers init errors)
           if (id.includes('node_modules')) {
             return 'vendor';
