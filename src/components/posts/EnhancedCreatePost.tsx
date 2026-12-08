@@ -50,6 +50,7 @@ interface MediaItem {
 
 interface EnhancedCreatePostProps {
   onPostCreate?: (post: any) => void;
+  avatarUrl?: string;
 }
 
 const COMMON_TECH_HUBS = [
@@ -65,7 +66,7 @@ const COMMON_TECH_HUBS = [
   'London, UK'
 ];
 
-export const EnhancedCreatePost: React.FC<EnhancedCreatePostProps> = ({ onPostCreate }) => {
+export const EnhancedCreatePost: React.FC<EnhancedCreatePostProps> = ({ onPostCreate, avatarUrl }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -497,7 +498,7 @@ export const EnhancedCreatePost: React.FC<EnhancedCreatePostProps> = ({ onPostCr
       <Card className="w-full max-w-[680px] mx-auto border border-slate-200/80 dark:border-border/60 shadow-xs bg-white dark:bg-card rounded-2xl p-3 sm:p-4 space-y-2.5">
         <div className="flex items-center gap-3">
           <Avatar className="w-9 h-9 border border-slate-200 dark:border-border shrink-0">
-            <AvatarImage src={user?.user_metadata?.avatar_url} />
+            <AvatarImage src={avatarUrl || user?.user_metadata?.avatar_url || user?.user_metadata?.picture} className="object-cover" />
             <AvatarFallback className="bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-extrabold text-xs">
               {user?.email?.charAt(0).toUpperCase() || 'U'}
             </AvatarFallback>

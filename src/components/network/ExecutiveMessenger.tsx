@@ -464,7 +464,7 @@ export const ExecutiveMessenger: React.FC = () => {
   });
 
   return (
-    <div className="w-full h-[calc(100vh-100px)] min-h-[580px] max-w-7xl mx-auto rounded-3xl border border-slate-200/80 dark:border-border/60 shadow-xl bg-white dark:bg-card overflow-hidden flex flex-col md:flex-row">
+    <div className="w-full flex-1 min-h-0 max-w-7xl mx-auto rounded-2xl border border-slate-200/80 dark:border-border/60 shadow-xl bg-white dark:bg-card overflow-hidden flex flex-col md:flex-row">
       
       {/* Executive Call Modal Component */}
       <ExecutiveCallModal
@@ -497,7 +497,7 @@ export const ExecutiveMessenger: React.FC = () => {
       {/* ============================================================================ */}
       {/* LEFT COLUMN: REAL USER CONVERSATION LIST */}
       {/* ============================================================================ */}
-      <div className="w-full md:w-80 lg:w-96 border-r border-slate-200/80 dark:border-border/60 flex flex-col bg-slate-50/50 dark:bg-muted/20 shrink-0">
+      <div className="w-full md:w-80 lg:w-96 border-r border-slate-200/80 dark:border-border/60 flex flex-col h-full min-h-0 overflow-hidden bg-slate-50/50 dark:bg-muted/20 shrink-0">
         
         {/* Header Bar */}
         <div className="p-4 border-b border-slate-200/80 dark:border-border/60 space-y-3">
@@ -623,7 +623,7 @@ export const ExecutiveMessenger: React.FC = () => {
       {/* RIGHT COLUMN: REAL CHAT THREAD WORKSPACE */}
       {/* ============================================================================ */}
       {selectedConversationId ? (
-        <div className="flex-1 flex flex-col h-full bg-white dark:bg-card overflow-hidden">
+        <div className="flex-1 flex flex-col h-full min-h-0 min-w-0 bg-white dark:bg-card overflow-hidden">
           
           {/* Top Active Chat Header (PROMINENT HD CALL BUTTONS) */}
           <div className="p-3 sm:p-4 border-b border-slate-200/80 dark:border-border/60 flex items-center justify-between bg-slate-900 text-white shadow-md z-20 shrink-0">
@@ -698,7 +698,7 @@ export const ExecutiveMessenger: React.FC = () => {
           </div>
 
           {/* Messages Feed Area */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/40 dark:bg-muted/10">
+          <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 bg-slate-50/40 dark:bg-muted/10">
             {isLoadingMsgs ? (
               <div className="flex justify-center p-8">
                 <Loader2 className="h-6 w-6 animate-spin text-blue-600" />

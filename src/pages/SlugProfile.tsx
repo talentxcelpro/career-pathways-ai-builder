@@ -470,20 +470,29 @@ const handleMessage = async () => {
             {/* ============================================================================ */}
             <div className="relative rounded-2xl overflow-hidden shadow-xl border border-border/50 bg-gradient-to-r from-[#0f172a] via-[#1e1b4b] to-[#0f172a] text-white">
               
-              {/* Background Decorative Mesh Pattern */}
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-500/20 via-purple-500/10 to-transparent pointer-events-none" />
+              {/* User Cover Banner Image (matches Network Home banner) */}
+              {(profile.cover_image_url || (profile as any).banner_url || (profile as any).banner_picture_url) && (
+                <img
+                  src={profile.cover_image_url || (profile as any).banner_url || (profile as any).banner_picture_url}
+                  alt={`${profile.full_name} cover banner`}
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+              )}
+
+              {/* Background Decorative Mesh / Contrast Overlay */}
+              <div className={`absolute inset-0 pointer-events-none ${(profile.cover_image_url || (profile as any).banner_url || (profile as any).banner_picture_url) ? 'bg-gradient-to-r from-[#0f172a]/85 via-[#1e1b4b]/70 to-[#0f172a]/80' : 'bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-500/20 via-purple-500/10 to-transparent'}`} />
 
               <div className="relative p-4 md:p-6 flex flex-col md:flex-row gap-4 md:gap-5 items-start md:items-center justify-between">
                 <div className="flex flex-col md:flex-row gap-4 md:gap-5 items-start md:items-center">
                   
-                  {/* Glowing Avatar Frame (20% smaller with Light Blue background) */}
+                  {/* Glowing Avatar Frame */}
                   <div className="relative flex-shrink-0">
                     <div className="w-20 h-20 md:w-24 md:h-24 rounded-full p-1 bg-gradient-to-br from-sky-300 via-blue-400 to-indigo-500 shadow-xl">
                       <Avatar className="w-full h-full rounded-full border-2 border-sky-400 bg-sky-100 dark:bg-sky-950 shadow-inner overflow-hidden flex items-center justify-center">
                         <AvatarImage 
                           src={profile.profile_picture_url || undefined} 
                           alt={profile.full_name} 
-                          className="w-full h-full object-contain p-1.5 bg-sky-100 dark:bg-sky-950" 
+                          className="w-full h-full object-cover" 
                         />
                         <AvatarFallback className="text-xl md:text-2xl font-black bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-200">
                           {(profile?.full_name || profile?.name || 'U').charAt(0).toUpperCase()}

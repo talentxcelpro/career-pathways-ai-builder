@@ -307,7 +307,7 @@ const Network: React.FC = () => {
                 </div>
 
                 {/* Enhanced Create Post Card */}
-                <EnhancedCreatePost />
+                <EnhancedCreatePost avatarUrl={liveProfile?.profile_picture_url || liveProfile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture} />
 
                 {/* Feed Controls Bar: All Posts | Trending | Following */}
                 <div className="flex items-center justify-between pt-0.5">

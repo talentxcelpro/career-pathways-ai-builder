@@ -109,7 +109,20 @@ const Profile = () => {
         <ProfileCompletionBanner profile={profile} />
         
         {/* Profile Header */}
-        <div className="bg-white rounded-lg shadow-sm border p-6 mb-6">
+        <div className="bg-white rounded-lg shadow-sm border overflow-hidden mb-6">
+          {/* Cover Banner matching Network Home */}
+          <div className="relative w-full h-32 sm:h-40 bg-gradient-to-r from-[#0d1b2a] via-[#1b263b] to-[#0d1b2a] overflow-hidden">
+            {(profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url) ? (
+              <img
+                src={profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url}
+                alt="Profile cover banner"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-600/30 via-teal-700/20 to-slate-950" />
+            )}
+          </div>
+          <div className="p-6">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center space-x-4">
               <div className="relative">
@@ -319,6 +332,7 @@ const Profile = () => {
               </Button>
             </div>
           )}
+          </div>
         </div>
 
         {/* Portfolio Section */}
