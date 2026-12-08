@@ -174,8 +174,8 @@ export function resolveSeoMeta(
         };
       case 'salary-role':
         return {
-          title: `${entityName} Salary Guide in ${extra.city || 'India'} (2026 Benchmark) | TalentXcel`,
-          description: `Explore verified compensation benchmarks, salary curves, and market ranges for ${entityName} in ${extra.city || 'India'} on TalentXcel Salary Intelligence.`
+          title: `${entityName} Salary in ${extra.city || 'India'} (2026) — Freshers & Senior Pay | TalentXcel`,
+          description: `Check 2026 ${entityName} salary range in ${extra.city || 'India'} for freshers, mid-level & senior roles. Compare top-paying companies and apply to open roles on TalentXcel.`
         };
       case 'college':
         return {
@@ -184,8 +184,8 @@ export function resolveSeoMeta(
         };
       case 'job':
         return {
-          title: `${extra.title} at ${extra.company} (${extra.location}) | TalentXcel`,
-          description: `Apply for ${extra.title} at ${extra.company} in ${extra.location}. Verified employment terms and fast direct application on TalentXcel.`
+          title: `${extra.title} at ${extra.company} (${extra.location}) — Apply Now | TalentXcel`,
+          description: `Apply now for ${extra.title} at ${extra.company} in ${extra.location}. Direct 1-click apply, verified role details & instant alerts on TalentXcel.`
         };
       case 'location':
         return {

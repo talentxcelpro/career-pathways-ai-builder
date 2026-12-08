@@ -527,7 +527,7 @@ export const Navbar = () => {
                 onClick={() => navigate('/auth/login')}
                 variant="ghost" 
                 size="sm"
-                className="text-slate-300 hover:text-white text-xs font-bold px-1.5 sm:px-2.5 h-8 shrink-0"
+                className="!bg-transparent hover:!bg-white/10 text-slate-200 hover:text-white text-xs font-bold px-2 sm:px-3 h-8 shrink-0"
               >
                 Log In
               </Button>
