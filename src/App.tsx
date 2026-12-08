@@ -354,7 +354,14 @@ const App = () => {
     // Initialize 30-day referral campaign capture
     initReferralCapture().catch(() => {});
 
-    // Defer ALL non-critical optimizations past initial paint + LCP window
+    // Install lightweight hover/touch route preloading right after first paint
+    const preloadTimer = setTimeout(() => {
+      import('@/utils/routePreloader')
+        .then(({ enableRoutePreloading }) => enableRoutePreloading())
+        .catch(() => {});
+    }, 250);
+
+    // Defer heavy background optimizations past initial paint + LCP window
     const initTimer = setTimeout(() => {
       try {
         const startTime = performance.now();
@@ -367,10 +374,6 @@ const App = () => {
         idleCallback(() => {
           initializePerformanceOptimizations();
           // Optimized: Deferred jobs prefetching from global root to /jobs route to conserve Disk I/O budget
-          
-          import('@/utils/routePreloader').then(({ enableRoutePreloading }) => {
-            enableRoutePreloading();
-          });
 
           import('@/hooks/usePredictivePreloading').then(() => {
             console.log('🤖 SI-powered performance features initialized');
@@ -382,7 +385,10 @@ const App = () => {
         console.warn('App initialization error:', error);
       }
     }, 3000);
-    return () => clearTimeout(initTimer);
+    return () => {
+      clearTimeout(preloadTimer);
+      clearTimeout(initTimer);
+    };
   }, []);
 
   // Resolve active Product Universe for multi-domain architecture

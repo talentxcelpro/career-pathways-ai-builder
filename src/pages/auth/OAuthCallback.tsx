@@ -74,7 +74,7 @@ const OAuthCallback = () => {
               const provider = (oAuthUser.app_metadata?.provider || '').toLowerCase();
               const method: AuthMethod = provider.includes('linkedin') ? 'linkedin' : provider.includes('google') ? 'google' : 'email';
               trackAuthSession(oAuthUser, method);
-              await attributeStoredReferral().catch(() => {});
+              attributeStoredReferral().catch(() => {});
             }
             if (oAuthUser?.email) {
               const isRecentRegistration = oAuthUser.created_at && (Date.now() - new Date(oAuthUser.created_at).getTime()) < 15 * 60 * 1000;
@@ -107,23 +107,27 @@ const OAuthCallback = () => {
               userMetadata: exchangeData.session.user?.user_metadata,
             });
 
-            // Auto-claim any pending anonymous ATS scans
+            // Auto-claim any pending anonymous ATS scans in background (never block redirect)
             try {
               const pendingScanStr = sessionStorage.getItem('tx_pending_ats_scan');
               if (pendingScanStr) {
                 const pendingScan = JSON.parse(pendingScanStr);
                 if (pendingScan.scanId && pendingScan.sessionFingerprint) {
-                  await supabase.rpc('claim_ats_scan', {
-                    p_scan_id: pendingScan.scanId,
-                    p_session_fingerprint: pendingScan.sessionFingerprint
-                  });
+                  void Promise.resolve(
+                    supabase.rpc('claim_ats_scan', {
+                      p_scan_id: pendingScan.scanId,
+                      p_session_fingerprint: pendingScan.sessionFingerprint
+                    })
+                  ).catch(() => {});
                 }
               }
-            } catch (claimErr) {
-              console.warn('[OAuthCallback] Scan claim notice:', claimErr);
-            }
+            } catch {}
 
-            window.location.replace(dest);
+            if (dest.startsWith('/')) {
+              navigate(dest, { replace: true });
+            } else {
+              window.location.replace(dest);
+            }
             return;
           }
           if (exchangeError) {

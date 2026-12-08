@@ -52,19 +52,6 @@ export const SafeRealtimeProvider: FC<SafeRealtimeProviderProps> = ({
 
   useEffect(() => {
     let mounted = true;
-    console.log('🎯 Safe TalentXcel Realtime Provider initializing...');
-    
-    // Check authentication safely
-    const initAuth = async () => {
-      try {
-        const { data: { session } } = await supabase.auth.getSession();
-        console.log('🔍 Safe auth session for realtime:', session ? 'authenticated' : 'not authenticated');
-      } catch (error) {
-        console.warn('Auth session check failed:', error);
-      }
-    };
-
-    initAuth();
 
     // Safe update callback with error handling
     const onUpdateCallback = (table: WatchedTable, payload: RealtimePayload) => {
@@ -126,7 +113,9 @@ export const SafeRealtimeProvider: FC<SafeRealtimeProviderProps> = ({
         }
 
         await initTalentXcelRealtime(onUpdateCallback);
-        console.log('🎯 Realtime initialized successfully');
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('txc:realtime-ready'));
+        }
       } catch (initError) {
         console.warn(`Realtime init attempt ${attempt} deferred:`, initError);
         if (attempt < 2) {

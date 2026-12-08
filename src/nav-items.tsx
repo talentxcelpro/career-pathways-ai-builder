@@ -1,5 +1,6 @@
 import React from "react";
 import { NavItem } from "./types/nav-item";
+import { PageFallbackSkeleton } from "./components/navigation/PageFallbackSkeleton";
 import { coreRoutes } from "./navigation/coreRoutes";
 import { authRoutes } from "./navigation/authRoutes";
 import { jobRoutes } from "./navigation/jobRoutes";
@@ -42,7 +43,7 @@ const TestingDashboard  = React.lazy(() => import("./pages/TestingDashboard").th
 const SavedJobsPage     = React.lazy(() => import("./pages/SavedJobs").then(m => ({ default: m.SavedJobsPage })));
 
 const S = ({ C }: { C: React.LazyExoticComponent<any> }) => (
-  <React.Suspense fallback={null}><C /></React.Suspense>
+  <React.Suspense fallback={<PageFallbackSkeleton />}><C /></React.Suspense>
 );
 
 // SI Agent routes

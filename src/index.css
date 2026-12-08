@@ -57,8 +57,8 @@ a, button, input, select, textarea, [role="button"], [tabindex] {
 /* Fluid, hardware-accelerated page transition animation */
 @keyframes pageSlideFade {
   0% {
-    opacity: 0.88;
-    transform: translate3d(0, 3px, 0);
+    opacity: 0.92;
+    transform: translate3d(0, 4px, 0);
   }
   100% {
     opacity: 1;
@@ -67,7 +67,7 @@ a, button, input, select, textarea, [role="button"], [tabindex] {
 }
 
 .page-transition {
-  animation: pageSlideFade 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: pageSlideFade 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: opacity, transform;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
