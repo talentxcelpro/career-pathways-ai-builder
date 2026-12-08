@@ -18,6 +18,7 @@ import { Link } from 'react-router-dom';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { resolveCoverBannerUrl } from '@/utils/profileMedia';
 
 interface ProfileBannerProps {
   profile: any;
@@ -168,9 +169,9 @@ export const ProfileBanner: React.FC<ProfileBannerProps> = ({
       {/* Banner Image */}
       <div className="relative">
         <div 
-          className="h-48 bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800"
+          className="h-48 bg-gradient-to-r from-[#0d1b2a] via-[#1b263b] to-[#0d1b2a]"
           style={{
-            backgroundImage: profile?.cover_image_url ? `url(${profile.cover_image_url})` : undefined,
+            backgroundImage: resolveCoverBannerUrl(profile) ? `url(${resolveCoverBannerUrl(profile)})` : undefined,
             backgroundSize: 'cover',
             backgroundPosition: 'center'
           }}
