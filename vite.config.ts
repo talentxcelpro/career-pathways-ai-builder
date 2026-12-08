@@ -123,29 +123,11 @@ export default defineConfig(({ mode }) => ({
           ) {
             return 'doc-export-vendor';
           }
-          if (id.includes('node_modules/framer-motion')) {
-            return 'motion-vendor';
-          }
-          if (id.includes('node_modules/@supabase')) {
-            return 'supabase-vendor';
-          }
-          if (id.includes('node_modules/@radix-ui')) {
-            return 'radix-vendor';
-          }
           if (id.includes('node_modules/lucide-react')) {
             return 'icons-vendor';
           }
-          if (
-            id.includes('node_modules/react-markdown') ||
-            id.includes('node_modules/remark-') ||
-            id.includes('node_modules/rehype-') ||
-            id.includes('node_modules/unified') ||
-            id.includes('node_modules/micromark')
-          ) {
-            return 'markdown-vendor';
-          }
-          // 6. Keep React core runtime, router, commonjsHelpers, and remaining core utilities together in vendor
-          // (Splitting react/react-dom out of vendor creates a circular ESM cycle with commonjsHelpers)
+          // 6. Keep React core, Supabase, Framer Motion, Radix, Markdown, commonjsHelpers, and core utilities together in vendor
+          // (Splitting CJS-wrapped packages out of vendor causes circular ESM/commonjsHelpers init errors)
           if (id.includes('node_modules')) {
             return 'vendor';
           }
