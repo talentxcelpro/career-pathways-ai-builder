@@ -188,9 +188,31 @@ export type LegacySlugDisposition =
   | { type: '410' }
   | { type: '301'; location: string };
 
+export const GSC_HIGH_IMPRESSION_301_OVERRIDES: Record<string, string> = {
+  'devops-cloud-infrastructure-engineer-south-indian-bank-hq-thrissur-kerala-india': '/jobs?q=South+Indian+Bank',
+  'engineering-manager-platform-cmc-vellore-vellore-tamil-nadu-india': '/jobs?q=CMC+Vellore',
+  'graduate-engineer-trainee-get-mrpl-ongc-mangalore-karnataka-india': '/jobs?q=MRPL',
+  'engineering-manager-platform-bhel-trichy-tiruchirappalli-tamil-nadu-india': '/jobs?q=BHEL+Trichy',
+  'graduate-engineer-trainee-get-bosch-nashik-maharashtra-india-1': '/jobs?q=Bosch+Nashik',
+  'senior-staff-engineer-tech-lead-elcot-gangaikondan-it-park-tirunelveli-tamil-nadu-india': '/jobs?q=ELCOT',
+  'digital-marketing-performance-specialist-infosys-mysuru-campus-mysuru-karnataka-india': '/jobs?q=Infosys+Mysuru',
+  'junior-backend-developer-node-python-hcl-technologies-noida-uttar-pradesh-india-1': '/locations/noida',
+  'junior-software-engineer-react-frontend-kirloskar-ferrous-solapur-maharashtra-india': '/jobs?q=Kirloskar',
+  'junior-software-engineer-react-frontend-tata-motors-jamshedpur-jharkhand-india': '/jobs?q=Tata+Motors+Jamshedpur',
+  'software-development-engineer-ii-full-stack-elcot-salem-salem-tamil-nadu-india': '/jobs?q=ELCOT+Salem',
+  'associate-data-analyst-iim-kozhikode-startups-calicut-kerala-india': '/jobs?q=Calicut',
+  'junior-backend-developer-node-python-timken-india-jamshedpur-jharkhand-india': '/jobs?q=Timken+Jamshedpur',
+  'banking-associate-relationship-executive-kollam-technopark-kundara-kollam-kerala-india': '/locations/kollam',
+  'digital-marketing-performance-specialist-tcs-bhubaneswar-odisha-india': '/locations/bhubaneswar',
+};
+
 export function resolveLegacyJobSlugDisposition(slug: string): LegacySlugDisposition | null {
   const clean = (slug || '').trim().toLowerCase();
   if (!clean) return null;
+  const gscOverride = GSC_HIGH_IMPRESSION_301_OVERRIDES[clean];
+  if (gscOverride) {
+    return { type: '301', location: `https://talentxcel.in${gscOverride}` };
+  }
   if (DEAD_410_JOB_SLUGS.has(clean) || SNAPSHOT_410_JOB_SLUGS.has(clean)) {
     return { type: '410' };
   }

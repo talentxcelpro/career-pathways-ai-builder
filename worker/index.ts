@@ -317,7 +317,7 @@ export default {
       !/^\/(api|_next|static|favicon\.ico|manifest\.json|robots\.txt|sitemap|sitemaps|assets)/.test(pathname) &&
       !/\.[a-z0-9]{2,5}$/i.test(pathname)
     ) {
-      const cacheKey = new Request(`https://seo-cache.talentxcel.in/v2${pathname}`);
+      const cacheKey = new Request(`https://seo-cache.talentxcel.in/v3${pathname}`);
       const cache = (caches as unknown as { default: Cache }).default;
       const cached = await cache.match(cacheKey);
       if (cached) return cached;

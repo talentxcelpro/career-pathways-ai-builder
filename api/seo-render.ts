@@ -2943,6 +2943,14 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
       "url": canonical
     };
   }
+  // 11b. High-CTR Employer / Hire Landing Pages
+  else if (cleanPath === 'hire' || cleanPath === 'recruiters') {
+    title = 'Hire Pre-Screened Tech & Fresher Talent in 48 Hours | TalentXcel';
+    description = 'Post verified jobs, screen candidates with TalentScore, and hire pre-vetted engineers, analysts, and campus talent fast with TalentXcel Recruiter OS.';
+    canonical = `https://talentxcel.in/${cleanPath}`;
+    h1 = 'Hire Pre-Screened Indian Tech & Fresher Talent Fast';
+    bodyContent = `<section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"><h2 class="text-xl font-bold text-white">${escapeHtml(h1)}</h2><p class="text-slate-300 text-sm leading-relaxed">${escapeHtml(description)}</p><div class="flex flex-wrap gap-3 pt-2"><a href="https://talentxcel.in/recruiters" class="px-5 py-2.5 bg-blue-600 text-white font-bold text-sm rounded-xl">Post a Job Now</a><a href="https://talentxcel.in/services/talent-management" class="px-5 py-2.5 bg-slate-800 text-slate-200 font-bold text-sm rounded-xl border border-slate-700">Enterprise Hiring</a></div></section>`;
+  }
   // 12. Core Static Pages & Known Hubs
   else if (CORE_STATIC_ROUTES.has(cleanPath)) {
     const h1Title = formatTitle(cleanPath || 'TalentXcel Platform');
