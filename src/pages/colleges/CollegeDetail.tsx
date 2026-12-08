@@ -208,11 +208,16 @@ export default function CollegeDetail() {
           
           {/* User Profile Card */}
           <Card className="rounded-3xl border-slate-200/80 dark:border-border bg-white dark:bg-card shadow-sm overflow-hidden text-center">
-            <div
-              className="h-24 bg-cover bg-center relative"
-              style={{ backgroundImage: `url(${userInfo.coverUrl})` }}
-            >
-              <div className="absolute inset-0 bg-slate-900/30"></div>
+            <div className="h-24 relative bg-gradient-to-r from-[#0d1b2a] via-[#1b263b] to-[#0d1b2a] overflow-hidden">
+              {(userInfo.coverUrl || profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url) ? (
+                <img
+                  src={userInfo.coverUrl || profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url}
+                  alt="Cover banner"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-600/30 via-teal-700/20 to-slate-950" />
+              )}
             </div>
 
             <CardContent className="px-5 pb-6 pt-0 relative space-y-4">
