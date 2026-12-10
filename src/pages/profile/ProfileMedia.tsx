@@ -60,26 +60,26 @@ const ProfileMedia = () => {
       title="Media & Portfolio" 
       description="Showcase your work with photos, videos, and project portfolio"
     >
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Media Upload Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card className="border-0 shadow-lg">
-            <CardHeader>
-              <CardTitle>Profile Media</CardTitle>
-              <CardDescription>Upload your professional photo and video resume</CardDescription>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+          <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+            <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
+              <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Profile Media</CardTitle>
+              <CardDescription className="text-xs text-muted-foreground mt-0.5">Upload your professional photo and video resume</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="p-3.5 sm:p-5 pt-0 space-y-4">
               <ProfilePhotoUpload onUploadSuccess={(url) => console.log('Photo uploaded:', url)} />
               <VideoResumeUpload onUploadSuccess={(url) => console.log('Video uploaded:', url)} />
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-lg">
-            <CardHeader>
-              <CardTitle>Media Guidelines</CardTitle>
-              <CardDescription>Tips for professional media</CardDescription>
+          <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+            <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
+              <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Media Guidelines</CardTitle>
+              <CardDescription className="text-xs text-muted-foreground mt-0.5">Tips for professional media</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="p-3.5 sm:p-5 pt-0 space-y-4">
               <div className="space-y-3">
                 <div>
                   <h4 className="font-medium text-sm">Profile Photo</h4>
@@ -99,12 +99,12 @@ const ProfileMedia = () => {
         </div>
 
         {/* Portfolio Section */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
+        <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+          <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
             <div className="flex justify-between items-center">
               <div>
-                <CardTitle>Project Portfolio</CardTitle>
-                <CardDescription>Showcase your best work and projects</CardDescription>
+                <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Project Portfolio</CardTitle>
+                <CardDescription className="text-xs text-muted-foreground mt-0.5">Showcase your best work and projects</CardDescription>
               </div>
               <Button 
                 onClick={() => setShowPortfolioForm(true)}
@@ -116,7 +116,7 @@ const ProfileMedia = () => {
               </Button>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-3.5 sm:p-5 pt-0">
             {showPortfolioForm && (
               <PortfolioForm
                 formData={portfolioFormData}
@@ -131,12 +131,12 @@ const ProfileMedia = () => {
         </Card>
 
         {/* Portfolio Tips */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
-            <CardTitle>Portfolio Best Practices</CardTitle>
-            <CardDescription>Make your work stand out</CardDescription>
+        <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+          <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Portfolio Best Practices</CardTitle>
+            <CardDescription className="text-xs text-muted-foreground mt-0.5">Make your work stand out</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-3.5 sm:p-5 pt-0">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-3">
                 <div>

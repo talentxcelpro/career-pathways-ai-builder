@@ -25,8 +25,10 @@ import {
   CheckCircle,
   AlertCircle,
   Star,
-  Briefcase
+  Briefcase,
+  Sparkles
 } from 'lucide-react';
+import { SocialLogin } from '@/components/auth/SocialLogin';
 import { updateMetaTags } from '@/utils/metaTags';
 import { formatDistanceToNow } from 'date-fns';
 import { formatSalaryRange } from '@/utils/currencyUtils';
@@ -634,11 +636,41 @@ const JobDetail = () => {
                   
                 </div>
 
+                {!currentUser && (
+                  <div className="pt-3 border-t border-slate-100 dark:border-border space-y-2.5">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200">
+                      <Sparkles className="h-3.5 w-3.5 text-blue-600 shrink-0" />
+                      <span>1-Click Sign In for Instant Apply &amp; Alerts</span>
+                    </div>
+                    <SocialLogin variant="default" />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full text-xs font-semibold"
+                      onClick={() => navigate(`/resume?job=${encodeURIComponent(job.slug || job.id)}`)}
+                    >
+                      Check Free ATS Resume Match →
+                    </Button>
+                  </div>
+                )}
+
                 {hasApplied && (
-                  <div className="p-3 bg-green-50 rounded-lg border border-green-200">
+                  <div className="p-3 bg-green-50 rounded-lg border border-green-200 space-y-2">
                     <p className="text-sm text-green-800">
                       You have already applied for this position. The company will review your application and get back to you.
                     </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full text-xs font-semibold bg-white text-blue-700 border-blue-200 hover:bg-blue-50"
+                      onClick={() =>
+                        navigate(
+                          `/network?compose=referral&role=${encodeURIComponent(job.title || '')}&company=${encodeURIComponent(job.companies?.name || job.company_name || '')}`
+                        )
+                      }
+                    >
+                      Ask for a Referral on TalentXcel Network →
+                    </Button>
                   </div>
                 )}
               </CardContent>

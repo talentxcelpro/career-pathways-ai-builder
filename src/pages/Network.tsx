@@ -78,6 +78,18 @@ const Network: React.FC = () => {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [postFilter, setPostFilter] = useState<'all' | 'latest' | 'trending' | 'following'>('all');
+  const [composerPrefill, setComposerPrefill] = useState<string>(() => {
+    const mode = searchParams.get('compose');
+    if (mode === 'referral') {
+      const role = searchParams.get('role') || 'this role';
+      const company = searchParams.get('company') || 'a top company';
+      return `Just applied for ${role} at ${company} on TalentXcel! Would love to connect with hiring managers or team members for a referral or insights. #OpenToWork #TalentXcel`;
+    }
+    if (mode === 'intro') {
+      return `Hi TalentXcel Network! Excited to connect with hiring leaders and peers here. Open to new opportunities and collaborations. #Networking #TalentXcel`;
+    }
+    return '';
+  });
   const queryClient = useQueryClient();
   
   const handleRefreshFeed = () => {
@@ -307,7 +319,50 @@ const Network: React.FC = () => {
                 </div>
 
                 {/* Enhanced Create Post Card */}
-                <EnhancedCreatePost avatarUrl={liveProfile?.profile_picture_url || liveProfile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture} />
+                <EnhancedCreatePost
+                  avatarUrl={liveProfile?.profile_picture_url || liveProfile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture}
+                  prefillContent={composerPrefill}
+                />
+
+                {/* Quick 1-Click Starter Prompts to Kickstart Network Posting */}
+                {user && (
+                  <div className="flex flex-wrap items-center gap-1.5 px-1">
+                    <span className="text-[11px] font-semibold text-muted-foreground mr-1">Quick post:</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setComposerPrefill(
+                          `Hi TalentXcel Network! I'm ${liveProfile?.full_name || 'a professional'} (${liveProfile?.title || 'Open to Opportunities'}) based in ${liveProfile?.location || 'India'}. Looking to connect with recruiters and peers! #OpenToWork #TalentXcel`
+                        )
+                      }
+                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200/80 transition-colors"
+                    >
+                      👋 Introduce Yourself
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setComposerPrefill(
+                          `Looking for referrals in ${liveProfile?.title || 'Tech & Growth'} roles across ${liveProfile?.location || 'India / Remote'}. Happy to share my Career Passport & resume—let's connect! #Hiring #Referrals`
+                        )
+                      }
+                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/80 transition-colors"
+                    >
+                      🚀 Ask for Referral
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setComposerPrefill(
+                          `Sharing a quick career milestone: exploring new challenges in ${liveProfile?.title || 'my field'}. What skills are hiring teams prioritizing most in 2026? #CareerGrowth`
+                        )
+                      }
+                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200/80 transition-colors"
+                    >
+                      💡 Start Discussion
+                    </button>
+                  </div>
+                )}
 
                 {/* Feed Controls Bar: All Posts | Trending | Following */}
                 <div className="flex items-center justify-between pt-0.5">

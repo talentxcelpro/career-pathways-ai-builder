@@ -75,7 +75,7 @@ const ProfileDocuments = () => {
       title="Documents" 
       description="Manage your certificates, education documents, and professional credentials"
     >
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Document Type Overview */}
         <DocumentTypeCards documents={documents} />
 
@@ -90,12 +90,12 @@ const ProfileDocuments = () => {
         )}
 
         {/* Documents List */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
+        <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+          <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
             <div className="flex justify-between items-center">
               <div>
-                <CardTitle>Your Documents</CardTitle>
-                <CardDescription>Manage and organize your professional documents</CardDescription>
+                <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Your Documents</CardTitle>
+                <CardDescription className="text-xs text-muted-foreground mt-0.5">Manage and organize your professional documents</CardDescription>
               </div>
               <Button 
                 onClick={() => setShowUploadForm(true)}
@@ -107,7 +107,7 @@ const ProfileDocuments = () => {
               </Button>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-3.5 sm:p-5 pt-0">
             <DocumentsList
               documents={documents}
               onDownload={handleDownload}
@@ -117,12 +117,12 @@ const ProfileDocuments = () => {
         </Card>
 
         {/* Document Tips */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
-            <CardTitle>Document Guidelines</CardTitle>
-            <CardDescription>Best practices for uploading documents</CardDescription>
+        <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+          <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Document Guidelines</CardTitle>
+            <CardDescription className="text-xs text-muted-foreground mt-0.5">Best practices for uploading documents</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-3.5 sm:p-5 pt-0">
             <div className="space-y-4">
               <div className="flex items-start space-x-3">
                 <div className="h-6 w-6 bg-green-100 rounded-full flex items-center justify-center mt-1">

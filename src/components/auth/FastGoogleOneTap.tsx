@@ -1,4 +1,6 @@
-import { useEffect, useCallback, useRef } from 'react';
+import { useEffect, useCallback, useRef, useState } from 'react';
+import { X, Sparkles } from 'lucide-react';
+import { SocialLogin } from './SocialLogin';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
@@ -83,6 +85,7 @@ export const FastGoogleOneTap: React.FC<FastGoogleOneTapProps> = ({
   const initializedRef = useRef(false);
   const rawNonceRef = useRef<string | null>(null);
   const prevUserRef = useRef(user);
+  const [showFallbackCard, setShowFallbackCard] = useState(false);
 
   const handleCredentialResponse = useCallback(async (response: any) => {
     try {
@@ -152,9 +155,17 @@ export const FastGoogleOneTap: React.FC<FastGoogleOneTapProps> = ({
         }
       } catch (_) {}
     }
-    if (disabled || user || hasActiveAuthSession() || initializedRef.current || isDismissedInSession || isDismissedCooldown) {
+    const path = typeof window !== 'undefined' ? window.location.pathname.toLowerCase() : '';
+    const isAuthRoute = path.startsWith('/auth') || path.startsWith('/login') || path.startsWith('/signup');
+    if (disabled || user || hasActiveAuthSession() || initializedRef.current) {
       if (user && window.google?.accounts?.id?.cancel) {
         window.google.accounts.id.cancel();
+      }
+      return;
+    }
+    if (isDismissedInSession || isDismissedCooldown) {
+      if (!isAuthRoute && !sessionStorage.getItem('tx_auto_auth_dismissed')) {
+        setShowFallbackCard(true);
       }
       return;
     }
@@ -202,11 +213,17 @@ export const FastGoogleOneTap: React.FC<FastGoogleOneTapProps> = ({
           console.log('[GoogleOneTap] Prompt not displayed:', reason);
           try { sessionStorage.setItem('tx_onetap_dismissed', reason); } catch (_) {}
           trackOneTapDismissed(reason);
+          if (!isAuthRoute && !sessionStorage.getItem('tx_auto_auth_dismissed')) {
+            setShowFallbackCard(true);
+          }
         } else if (notification.isSkippedMoment()) {
           const reason = notification.getSkippedReason?.() || 'skipped';
           console.log('[GoogleOneTap] Prompt skipped:', reason);
           try { sessionStorage.setItem('tx_onetap_dismissed', reason); } catch (_) {}
           trackOneTapDismissed(reason);
+          if (!isAuthRoute && !sessionStorage.getItem('tx_auto_auth_dismissed')) {
+            setShowFallbackCard(true);
+          }
         } else if (notification.isDismissedMoment()) {
           console.log('[GoogleOneTap] Prompt dismissed by user');
           try {
@@ -216,6 +233,7 @@ export const FastGoogleOneTap: React.FC<FastGoogleOneTapProps> = ({
           trackOneTapDismissed('dismissed');
         } else if (notification.isDisplayed()) {
           console.log('🚀 [GoogleOneTap] Prompt displayed to user');
+          setShowFallbackCard(false);
           trackOneTapShown();
         }
       });
@@ -224,6 +242,9 @@ export const FastGoogleOneTap: React.FC<FastGoogleOneTapProps> = ({
     } catch (error) {
       console.error('Failed to initialize Google One Tap:', error);
       initializedRef.current = false;
+      if (!isAuthRoute && !sessionStorage.getItem('tx_auto_auth_dismissed')) {
+        setShowFallbackCard(true);
+      }
     }
   }, [handleCredentialResponse, autoSelect, disabled, user]);
 
@@ -258,10 +279,45 @@ export const FastGoogleOneTap: React.FC<FastGoogleOneTapProps> = ({
   useEffect(() => {
     if (prevUserRef.current && !user && !hasActiveAuthSession()) {
       initializedRef.current = false;
-      try { sessionStorage.removeItem('tx_onetap_dismissed'); } catch (_) {}
+      try {
+        sessionStorage.removeItem('tx_onetap_dismissed');
+        sessionStorage.removeItem('tx_auto_auth_dismissed');
+      } catch (_) {}
     }
     prevUserRef.current = user;
   }, [user]);
 
-  return null;
+  if (!showFallbackCard || disabled || user || hasActiveAuthSession()) {
+    return null;
+  }
+
+  return (
+    <div className="fixed top-16 right-4 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-2xl bg-white dark:bg-card border border-slate-200 dark:border-border shadow-2xl p-3.5 animate-in fade-in slide-in-from-top-2 duration-200">
+      <div className="flex items-start justify-between gap-2 mb-2.5">
+        <div className="flex items-center gap-1.5">
+          <Sparkles className="h-4 w-4 text-blue-600 shrink-0" />
+          <div>
+            <p className="text-xs font-extrabold text-slate-900 dark:text-foreground leading-tight">
+              Instant Sign In / Sign Up
+            </p>
+            <p className="text-[11px] text-muted-foreground leading-tight">
+              Continue in 1 click with Google or LinkedIn
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          aria-label="Dismiss sign in prompt"
+          onClick={() => {
+            setShowFallbackCard(false);
+            try { sessionStorage.setItem('tx_auto_auth_dismissed', '1'); } catch (_) {}
+          }}
+          className="p-1 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-muted transition-colors"
+        >
+          <X className="h-3.5 w-3.5" />
+        </button>
+      </div>
+      <SocialLogin variant="default" />
+    </div>
+  );
 };

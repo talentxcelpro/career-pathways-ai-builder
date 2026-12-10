@@ -23,14 +23,14 @@ export function FollowedCompanies({ userId }: FollowedCompaniesProps) {
 
   if (isLoading) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Building className="h-5 w-5" />
+      <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+        <CardHeader className="p-4 sm:p-5 pb-3">
+          <CardTitle className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <Building className="h-4 w-4 text-blue-600" />
             Followed Companies
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-5 pt-0">
           <div className="space-y-4">
             {[...Array(3)].map((_, i) => (
               <div key={i} className="flex items-center space-x-3 animate-pulse">
@@ -49,20 +49,20 @@ export function FollowedCompanies({ userId }: FollowedCompaniesProps) {
 
   if (followedCompanies.length === 0) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Building className="h-5 w-5" />
+      <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+        <CardHeader className="p-4 sm:p-5 pb-3">
+          <CardTitle className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <Building className="h-4 w-4 text-blue-600" />
             Followed Companies
           </CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="text-center py-6">
-            <Building className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-            <p className="text-gray-600 mb-4">You haven't followed any companies yet</p>
+        <CardContent className="p-4 sm:p-5 pt-0">
+          <div className="text-center py-5">
+            <Building className="h-9 w-9 mx-auto text-slate-400 mb-2.5" />
+            <p className="text-xs text-muted-foreground mb-3">You haven't followed any companies yet</p>
             <Link to="/companies">
-              <Button>
-                <ExternalLink className="h-4 w-4 mr-2" />
+              <Button size="sm" className="h-8 px-3.5 text-xs font-semibold rounded-lg">
+                <ExternalLink className="h-3.5 w-3.5 mr-1.5" />
                 Explore Companies
               </Button>
             </Link>
@@ -73,14 +73,14 @@ export function FollowedCompanies({ userId }: FollowedCompaniesProps) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Building className="h-5 w-5" />
+    <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+      <CardHeader className="p-4 sm:p-5 pb-3">
+        <CardTitle className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <Building className="h-4 w-4 text-blue-600" />
           Followed Companies ({followedCompanies.length})
         </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="p-4 sm:p-5 pt-0">
         <div className="space-y-4">
           {followedCompanies.map((follow) => (
             <div 

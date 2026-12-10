@@ -31,22 +31,18 @@ const hasActiveAuthSession = (): boolean => {
   return false;
 };
 
-// Internal routes where Google One Tap must NEVER appear
+// Strictly internal/auth routes where floating auto-auth prompt should not appear
 const APP_ROUTE_PREFIXES = [
-  '/career-map',
+  '/auth',
+  '/login',
+  '/signup',
   '/dashboard',
   '/command-center',
   '/employer',
-  '/passport',
-  '/profile',
   '/settings',
   '/admin',
   '/jobs/manage',
   '/jobs/post',
-  '/network',
-  '/learning/my-',
-  '/resume/editor',
-  '/resume/wizard',
   '/launch',
   '/diagnostics',
   '/debug'

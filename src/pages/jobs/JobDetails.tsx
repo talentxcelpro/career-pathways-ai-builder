@@ -47,6 +47,7 @@ import { RelatedHubsMesh } from '@/components/seo/RelatedHubsMesh';
 import { JobAlertCaptureCard } from '@/components/jobs/JobAlertCaptureCard';
 import { WhatsAppChannelCard } from '@/components/jobs/WhatsAppChannelCard';
 import { FALLBACK_JOBS } from '@/hooks/useJobsCriticalPath';
+import { SocialLogin } from '@/components/auth/SocialLogin';
 
 const JobsByRoleCity = React.lazy(() => import('@/pages/seo/jobs/JobsByRoleCity'));
 
@@ -900,6 +901,39 @@ export default function JobDetails() {
                     Share with Friends
                   </Button>
                 </div>
+
+                {!user ? (
+                  <div className="pt-4 mt-2 border-t border-slate-100 space-y-2.5 max-w-md">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                      <Sparkles className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                      <span>1-Click Sign In for Instant Apply &amp; Job Alerts</span>
+                    </div>
+                    <SocialLogin variant="default" />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full text-xs font-semibold border-slate-200 text-slate-700 hover:bg-slate-50"
+                      onClick={() => navigate(`/resume?job=${encodeURIComponent(job.seo_slug || slugOrId || job.id)}`)}
+                    >
+                      Check Free ATS Resume Match →
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="pt-3 border-t border-slate-100">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="text-xs font-semibold text-blue-700 border-blue-200 hover:bg-blue-50"
+                      onClick={() =>
+                        navigate(
+                          `/network?compose=referral&role=${encodeURIComponent(job.title || '')}&company=${encodeURIComponent(companyName || '')}`
+                        )
+                      }
+                    >
+                      Ask for a Referral on TalentXcel Network →
+                    </Button>
+                  </div>
+                )}
               </section>
 
               {/* Company Info Box */}

@@ -193,12 +193,13 @@ export const SocialLogin: React.FC<SocialLoginProps> = ({
         });
 
         gsiButtonRef.current.innerHTML = '';
+        const targetWidth = Math.min(380, Math.max(220, Math.floor(gsiButtonRef.current.getBoundingClientRect().width) || 290));
         google.accounts.id.renderButton(gsiButtonRef.current, {
           type: 'standard',
           theme: 'outline',
           size: 'large',
           text: 'continue_with',
-          width: 380,
+          width: targetWidth,
           logo_alignment: 'center',
         });
 
@@ -270,7 +271,7 @@ export const SocialLogin: React.FC<SocialLoginProps> = ({
         {/* Official Google Identity Services button rendered visibly without an opacity-0 overlay */}
         <div
           ref={gsiButtonRef}
-          className={`${gsiReady ? 'flex' : 'hidden'} w-full min-h-[44px] items-center justify-center [&>div]:!w-full [&_iframe]:!w-full`}
+          className={`${gsiReady ? 'flex' : 'hidden'} w-full min-h-[44px] items-center justify-center overflow-hidden [&>div]:!w-full [&_iframe]:!max-w-full`}
           style={{
             pointerEvents: loading ? 'none' : 'auto',
             colorScheme: 'light',

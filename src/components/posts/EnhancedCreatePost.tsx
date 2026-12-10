@@ -51,6 +51,7 @@ interface MediaItem {
 interface EnhancedCreatePostProps {
   onPostCreate?: (post: any) => void;
   avatarUrl?: string;
+  prefillContent?: string;
 }
 
 const COMMON_TECH_HUBS = [
@@ -66,11 +67,11 @@ const COMMON_TECH_HUBS = [
   'London, UK'
 ];
 
-export const EnhancedCreatePost: React.FC<EnhancedCreatePostProps> = ({ onPostCreate, avatarUrl }) => {
+export const EnhancedCreatePost: React.FC<EnhancedCreatePostProps> = ({ onPostCreate, avatarUrl, prefillContent }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [content, setContent] = useState('');
+  const [content, setContent] = useState(prefillContent || '');
   const [location, setLocation] = useState('');
   const [showLocationInput, setShowLocationInput] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
@@ -104,7 +105,14 @@ export const EnhancedCreatePost: React.FC<EnhancedCreatePostProps> = ({ onPostCr
 
   // Posting state
   const [isPosting, setIsPosting] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(Boolean(prefillContent));
+
+  useEffect(() => {
+    if (prefillContent) {
+      setContent(prefillContent);
+      setIsExpanded(true);
+    }
+  }, [prefillContent]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);

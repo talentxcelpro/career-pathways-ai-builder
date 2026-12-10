@@ -241,7 +241,7 @@ const ProfileSettings = () => {
                   <Globe className="h-5 w-5 mr-2 text-primary" />
                   Regional & Localization
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-xs text-muted-foreground mt-0.5">
                   Configure your primary job market, display currency, and local timezone
                 </CardDescription>
               </div>
@@ -359,7 +359,7 @@ const ProfileSettings = () => {
               <Eye className="h-5 w-5 mr-2 text-primary" />
               Privacy & Visibility
             </CardTitle>
-            <CardDescription>Control who can discover and contact your profile</CardDescription>
+            <CardDescription className="text-xs text-muted-foreground mt-0.5">Control who can discover and contact your profile</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 pt-4">
             <div>
@@ -427,7 +427,7 @@ const ProfileSettings = () => {
             <Separator className="my-2" />
 
             <div className="space-y-3">
-              <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/30 transition-colors">
+              <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-muted/30 transition-colors">
                 <div>
                   <h4 className="text-sm font-medium">Show Email Address</h4>
                   <p className="text-xs text-muted-foreground">Allow verified recruiters to see your email</p>
@@ -438,7 +438,7 @@ const ProfileSettings = () => {
                 />
               </div>
 
-              <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/30 transition-colors">
+              <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-muted/30 transition-colors">
                 <div>
                   <h4 className="text-sm font-medium">Show Phone Number</h4>
                   <p className="text-xs text-muted-foreground">Allow recruiters with direct jobs to call</p>
@@ -449,7 +449,7 @@ const ProfileSettings = () => {
                 />
               </div>
 
-              <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/30 transition-colors">
+              <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-muted/30 transition-colors">
                 <div>
                   <h4 className="text-sm font-medium">Allow Direct Messaging</h4>
                   <p className="text-xs text-muted-foreground">Receive in-platform messages from hiring managers</p>
@@ -470,10 +470,10 @@ const ProfileSettings = () => {
               <Bell className="h-5 w-5 mr-2 text-primary" />
               Notifications & Alerts
             </CardTitle>
-            <CardDescription>Choose the alerts and job recommendations you receive</CardDescription>
+            <CardDescription className="text-xs text-muted-foreground mt-0.5">Choose the alerts and job recommendations you receive</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 pt-4">
-            <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/30 transition-colors">
+            <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-muted/30 transition-colors">
               <div>
                 <h4 className="text-sm font-medium">Fresher & Matched Job Alerts</h4>
                 <p className="text-xs text-muted-foreground">Real-time alerts when fresh jobs match your skills</p>
@@ -484,7 +484,7 @@ const ProfileSettings = () => {
               />
             </div>
 
-            <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/30 transition-colors">
+            <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-muted/30 transition-colors">
               <div>
                 <h4 className="text-sm font-medium">Email Notifications</h4>
                 <p className="text-xs text-muted-foreground">Receive updates about application status via email</p>
@@ -495,7 +495,7 @@ const ProfileSettings = () => {
               />
             </div>
 
-            <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/30 transition-colors">
+            <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-muted/30 transition-colors">
               <div>
                 <h4 className="text-sm font-medium">Message Notifications</h4>
                 <p className="text-xs text-muted-foreground">Get notified when employers reply to applications</p>
@@ -506,7 +506,7 @@ const ProfileSettings = () => {
               />
             </div>
 
-            <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/30 transition-colors">
+            <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-muted/30 transition-colors">
               <div>
                 <h4 className="text-sm font-medium">Weekly Career Digest</h4>
                 <p className="text-xs text-muted-foreground">Summary of hiring trends, salary insights, and top vacancies</p>
@@ -526,7 +526,7 @@ const ProfileSettings = () => {
               <Lock className="h-5 w-5 mr-2 text-primary" />
               Security & Credentials
             </CardTitle>
-            <CardDescription>Manage account authentication and password security</CardDescription>
+            <CardDescription className="text-xs text-muted-foreground mt-0.5">Manage account authentication and password security</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 pt-4">
             <div className="max-w-md space-y-3">
@@ -565,7 +565,7 @@ const ProfileSettings = () => {
 
             <Separator className="my-2" />
 
-            <div className="flex items-center justify-between p-2 rounded-lg hover:bg-muted/30 transition-colors">
+            <div className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-muted/30 transition-colors">
               <div>
                 <h4 className="text-sm font-medium">Login Security Alerts</h4>
                 <p className="text-xs text-muted-foreground">Receive security emails when unrecognized devices log in</p>

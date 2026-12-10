@@ -39,20 +39,20 @@ const ProfileCoverLetter = () => {
       title="Cover Letters" 
       description="Create, manage, and upload your cover letters"
     >
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Upload and Create Section */}
         <CoverLetterUpload />
 
         {/* Saved Cover Letters */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
-            <CardTitle>Your Cover Letters</CardTitle>
-            <CardDescription>Manage your saved cover letter templates</CardDescription>
+        <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+          <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Your Cover Letters</CardTitle>
+            <CardDescription className="text-xs text-muted-foreground mt-0.5">Manage your saved cover letter templates</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-3.5 sm:p-5 pt-0">
             <div className="space-y-4">
               {savedLetters.length > 0 ? savedLetters.map((letter) => (
-                <div key={letter.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+                <div key={letter.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-4 border rounded-xl hover:bg-gray-50 transition-colors">
                   <div className="flex items-center space-x-4">
                     <div className="h-12 w-10 bg-gradient-to-r from-green-500 to-blue-500 rounded flex items-center justify-center">
                       <FileText className="h-6 w-6 text-white" />
@@ -97,12 +97,12 @@ const ProfileCoverLetter = () => {
         </Card>
 
         {/* Cover Letter Tips */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
-            <CardTitle>Cover Letter Best Practices</CardTitle>
-            <CardDescription>Tips for writing effective cover letters</CardDescription>
+        <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+          <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Cover Letter Best Practices</CardTitle>
+            <CardDescription className="text-xs text-muted-foreground mt-0.5">Tips for writing effective cover letters</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-3.5 sm:p-5 pt-0">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-3">
                 <div>

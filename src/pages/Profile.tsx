@@ -1,6 +1,6 @@
 
 import React, { useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import ProfileLayout from '@/components/profile/ProfileLayout';
 import { ProfileCompletionBanner } from '@/components/profile/ProfileCompletionBanner';
@@ -11,7 +11,9 @@ import { ProfileViewers } from '@/components/profile/ProfileViewers';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Share2, Eye, Download, ExternalLink } from 'lucide-react';
+import { Share2, Eye, Download, ExternalLink, Camera, Loader2 } from 'lucide-react';
+import { useFileUpload } from '@/hooks/useFileUpload';
+import { toast } from 'sonner';
 import { incrementProfileView } from '@/utils/profileHelpers';
 import { useState } from 'react';
 import ProBadge from '@/components/network/ProBadge';
@@ -19,11 +21,65 @@ import { useAuth } from '@/contexts/AuthContext';
 import { SessionStatusIndicator } from '@/components/auth/SessionStatusIndicator';
 import { ListenButton } from '@/components/voice/ListenButton';
 import { getResumeSignedUrl } from '@/lib/storage/resumeSignedUrl';
+import { useAccurateProfileStats } from '@/hooks/useAccurateProfileStats';
+import { resolveCoverBannerUrl } from '@/utils/profileMedia';
 
 const Profile = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [showShareDialog, setShowShareDialog] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
+  const [isAdjustingCover, setIsAdjustingCover] = useState(false);
+  const [coverPosY, setCoverPosY] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem('txc_cover_pos_y'));
+      if (!Number.isNaN(saved) && saved >= 0 && saved <= 100) return saved;
+    } catch (_) {}
+    return 50;
+  });
+  const dragStartRef = React.useRef<{ y: number; startPos: number } | null>(null);
+
+  const handleCoverPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isAdjustingCover) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragStartRef.current = { y: e.clientY, startPos: coverPosY };
+  };
+
+  const handleCoverPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isAdjustingCover || !dragStartRef.current) return;
+    const deltaY = e.clientY - dragStartRef.current.y;
+    const next = Math.max(0, Math.min(100, Math.round(dragStartRef.current.startPos - deltaY * 0.5)));
+    setCoverPosY(next);
+  };
+
+  const handleCoverPointerUp = () => {
+    if (!dragStartRef.current) return;
+    dragStartRef.current = null;
+    try { localStorage.setItem('txc_cover_pos_y', String(coverPosY)); } catch (_) {}
+  };
   const { user: currentUser, loading: authLoading } = useAuth();
+  const { data: stats } = useAccurateProfileStats(currentUser?.id);
+  const { uploadFile } = useFileUpload({ bucket: 'avatars', maxSize: 5 * 1024 * 1024, allowedTypes: ['image/*'] });
+
+  const handleCoverUpload = async (file: File) => {
+    if (!currentUser?.id) return;
+    setUploadingCover(true);
+    try {
+      const url = await uploadFile(file);
+      const { error: upErr } = await supabase
+        .from('profiles')
+        .update({ cover_image_url: url })
+        .eq('id', currentUser.id);
+      if (upErr) throw upErr;
+      queryClient.invalidateQueries({ queryKey: ['profile', currentUser.id] });
+      queryClient.invalidateQueries({ queryKey: ['live-user-profile-card', currentUser.id] });
+      toast.success('Cover image updated!');
+    } catch (e: any) {
+      toast.error(e?.message || 'Failed to upload cover image');
+    } finally {
+      setUploadingCover(false);
+    }
+  };
 
   const { data: profile, isLoading, error } = useQuery({
     queryKey: ['profile', currentUser?.id],
@@ -91,8 +147,9 @@ const Profile = () => {
     return null; // Will redirect to login
   }
 
-  const profileUrl = profile?.custom_profile_url 
-    ? `${window.location.origin}/profile/${profile.custom_profile_url}`
+  const publicSlug = (profile as any)?.slug || (profile as any)?.username || profile?.custom_profile_url;
+  const profileUrl = publicSlug
+    ? `${window.location.origin}/u/${publicSlug}`
     : `${window.location.origin}/profile/${currentUser.id}`;
 
   const socialPlatforms = {
@@ -104,26 +161,77 @@ const Profile = () => {
 
   return (
     <ProfileLayout title="Profile" description="View and manage your professional profile">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Profile Completion Banner */}
+      <div className="w-full space-y-4">
+        {/* Compact Profile Completion Strip */}
         <ProfileCompletionBanner profile={profile} />
         
         {/* Profile Header */}
-        <div className="bg-white rounded-lg shadow-sm border overflow-hidden mb-6">
+        <div className="bg-white dark:bg-card rounded-2xl shadow-xs border border-slate-200/80 dark:border-slate-800/80 overflow-hidden mb-4">
           {/* Cover Banner matching Network Home */}
-          <div className="relative w-full h-32 sm:h-40 bg-gradient-to-r from-[#0d1b2a] via-[#1b263b] to-[#0d1b2a] overflow-hidden">
-            {(profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url) ? (
+          <div
+            onPointerDown={handleCoverPointerDown}
+            onPointerMove={handleCoverPointerMove}
+            onPointerUp={handleCoverPointerUp}
+            onPointerCancel={handleCoverPointerUp}
+            className={`relative w-full h-32 sm:h-40 bg-gradient-to-r from-[#0d1b2a] via-[#1b263b] to-[#0d1b2a] overflow-hidden select-none ${
+              isAdjustingCover ? 'cursor-ns-resize ring-2 ring-blue-500 ring-inset' : ''
+            }`}
+          >
+            {resolveCoverBannerUrl(profile) ? (
               <img
-                src={profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url}
+                src={resolveCoverBannerUrl(profile)}
                 alt="Profile cover banner"
-                className="w-full h-full object-cover"
+                draggable={false}
+                style={{ objectPosition: `50% ${coverPosY}%` }}
+                className="w-full h-full object-cover pointer-events-none"
               />
             ) : (
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-600/30 via-teal-700/20 to-slate-950" />
             )}
+            {isAdjustingCover && (
+              <div className="absolute inset-0 bg-black/25 flex items-center justify-center pointer-events-none">
+                <span className="px-3 py-1 rounded-full bg-black/70 text-white text-xs font-semibold">
+                  Drag up or down to reposition ({coverPosY}%)
+                </span>
+              </div>
+            )}
+            <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+              {resolveCoverBannerUrl(profile) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isAdjustingCover) {
+                      try { localStorage.setItem('txc_cover_pos_y', String(coverPosY)); } catch (_) {}
+                      toast.success('Cover position saved!');
+                    }
+                    setIsAdjustingCover((prev) => !prev);
+                  }}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-white text-[11px] font-semibold backdrop-blur-md transition-colors shadow-sm ${
+                    isAdjustingCover ? 'bg-blue-600 hover:bg-blue-500' : 'bg-black/55 hover:bg-black/75'
+                  }`}
+                  title="Drag to adjust cover image position"
+                >
+                  {isAdjustingCover ? 'Save Position' : 'Adjust Cover'}
+                </button>
+              )}
+              <label
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 hover:bg-black/75 text-white text-[11px] font-semibold cursor-pointer backdrop-blur-md transition-colors shadow-sm"
+                title="Update cover banner"
+              >
+                {uploadingCover ? <Loader2 className="h-3 w-3 animate-spin" /> : <Camera className="h-3 w-3" />}
+                <span>{uploadingCover ? 'Uploading...' : 'Change Cover'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  disabled={uploadingCover}
+                  onChange={(e) => e.target.files?.[0] && handleCoverUpload(e.target.files[0])}
+                />
+              </label>
+            </div>
           </div>
-          <div className="p-6">
-          <div className="flex items-center justify-between mb-6">
+          <div className="p-4 sm:p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
             <div className="flex items-center space-x-4">
               <div className="relative">
                 {profile?.profile_picture_url ? (
@@ -152,8 +260,8 @@ const Profile = () => {
                 )}
               </div>
               <div>
-                <div className="flex items-center gap-3 mb-2">
-                  <h1 className="text-3xl font-bold text-gray-900">
+                <div className="flex items-center gap-2.5 mb-1">
+                  <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
                     {profile?.full_name || currentUser.email || 'Your Profile'}
                   </h1>
                   {profile?.pro_status && (
@@ -161,24 +269,24 @@ const Profile = () => {
                       plan={profile.pro_status === 'starter' ? 'Starter' : 
                             profile.pro_status === 'business' ? 'Business' : 
                             profile.pro_status === 'elite' ? 'Elite' : 'Starter'} 
-                      size="md" 
+                      size="sm" 
                     />
                   )}
                 </div>
                 {profile?.title && (
-                  <p className="text-xl text-gray-600">{profile.title}</p>
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{profile.title}</p>
                 )}
                 {profile?.location && (
-                  <p className="text-gray-500">{profile.location}</p>
+                  <p className="text-xs text-muted-foreground">{profile.location}</p>
                 )}
                 
                  {/* Profile Stats */}
-                 <div className="flex items-center space-x-4 mt-2">
+                 <div className="flex items-center space-x-3 mt-2">
                    <ProfileViewers 
                      profileUserId={currentUser.id} 
-                     viewsCount={profile?.profile_views_count || 0} 
+                     viewsCount={stats?.profileViews ?? profile?.profile_views_count ?? 0} 
                    />
-                  <Badge variant="outline" className="capitalize">
+                  <Badge variant="outline" className="capitalize text-[11px]">
                     {profile?.profile_visibility || 'public'} profile
                   </Badge>
                 </div>
@@ -214,25 +322,25 @@ const Profile = () => {
           
           {/* About Section */}
           {profile?.about && (
-            <div className="mb-6">
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold text-gray-900">About</h2>
+            <div className="mb-5">
+              <div className="mb-1.5 flex items-center justify-between gap-3">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-white">About</h2>
                 <ListenButton text={profile.about} source={`${profile?.full_name || 'Profile'} · About`} />
               </div>
-              <p className="text-gray-700 whitespace-pre-wrap">{profile.about}</p>
+              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">{profile.about}</p>
             </div>
           )}
           
           {/* Skills */}
           {profile?.skills && profile.skills.length > 0 && (
-            <div className="mb-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-2">Skills</h2>
-              <div className="flex flex-wrap gap-2">
+            <div className="mb-5">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-white mb-2">Skills</h2>
+              <div className="flex flex-wrap gap-1.5">
                 {profile.skills.map((skill, index) => (
                   <Badge
                     key={index}
                     variant="secondary"
-                    className="px-3 py-1"
+                    className="px-2.5 py-0.5 text-xs font-medium"
                   >
                     {skill}
                   </Badge>
@@ -242,7 +350,7 @@ const Profile = () => {
           )}
           
           {/* Contact & Social Info */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
             {profile?.email && (
               <div>
                 <span className="font-medium">Email:</span> {profile.email}
@@ -263,7 +371,7 @@ const Profile = () => {
                 <span className="font-medium">Industry:</span> {profile.industry}
               </div>
             )}
-            {profile?.experience_years && (
+            {(profile?.experience_years ?? 0) > 0 && (
               <div>
                 <span className="font-medium">Experience:</span> {profile.experience_years} years
               </div>
@@ -285,16 +393,16 @@ const Profile = () => {
 
           {/* Social Links */}
           {profile?.social_links && Object.keys(profile.social_links).length > 0 && (
-            <div className="mt-4 pt-4 border-t">
-              <h3 className="font-medium text-gray-900 mb-2">Connect with me</h3>
-              <div className="flex flex-wrap gap-3">
+            <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-2">Connect with me</h3>
+              <div className="flex flex-wrap gap-2">
                 {Object.entries(profile.social_links).map(([platform, url]) => (
                   <a
                     key={platform}
                     href={url as string}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm transition-colors"
+                    className="inline-flex items-center px-2.5 py-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-full text-xs font-medium transition-colors"
                   >
                     {socialPlatforms[platform as keyof typeof socialPlatforms] || platform}
                     <ExternalLink className="h-3 w-3 ml-1" />
@@ -305,18 +413,18 @@ const Profile = () => {
           )}
 
           {/* Public Profile Link */}
-          <div className="mt-4 pt-4 border-t">
-            <div className="flex items-center justify-between">
+          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h3 className="font-medium text-gray-900">Public Profile</h3>
-                <p className="text-sm text-gray-600">Share your profile with others</p>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Public Profile</h3>
+                <p className="text-xs text-muted-foreground">Share your profile with others</p>
               </div>
               <div className="flex items-center space-x-2">
-                <code className="text-sm bg-gray-100 px-2 py-1 rounded">
+                <code className="text-xs bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg truncate max-w-xs sm:max-w-sm">
                   {profileUrl}
                 </code>
-                <Button size="sm" variant="outline" onClick={() => setShowShareDialog(true)}>
-                  <Share2 className="h-4 w-4 mr-1" />
+                <Button size="sm" variant="outline" className="h-8 text-xs" onClick={() => setShowShareDialog(true)}>
+                  <Share2 className="h-3.5 w-3.5 mr-1" />
                   Share
                 </Button>
               </div>

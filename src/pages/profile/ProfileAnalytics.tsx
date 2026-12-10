@@ -172,7 +172,7 @@ const ProfileAnalytics = () => {
       title="Profile Analytics" 
       description="Track your profile performance and engagement metrics"
     >
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Enhanced Dashboard Toggle */}
         <div className="flex justify-between items-center">
           <div className="flex items-center space-x-4">
@@ -212,11 +212,11 @@ const ProfileAnalytics = () => {
         {viewMode === 'enhanced' ? (
           <EnhancedCareerDashboard />
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-4">
 
         {/* Key Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          <Card className="border-0 shadow-lg">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-4">
+          <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
             <CardContent className="p-6 text-center">
               <Eye className="h-8 w-8 text-blue-600 mx-auto mb-2" />
               <div className="text-2xl font-bold text-gray-900">
@@ -229,7 +229,7 @@ const ProfileAnalytics = () => {
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-lg">
+          <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
             <CardContent className="p-6 text-center">
               <TrendingUp className="h-8 w-8 text-green-600 mx-auto mb-2" />
               <div className="text-2xl font-bold text-gray-900">
@@ -242,7 +242,7 @@ const ProfileAnalytics = () => {
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-lg">
+          <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
             <CardContent className="p-6 text-center">
               <Users className="h-8 w-8 text-purple-600 mx-auto mb-2" />
               <div className="text-2xl font-bold text-gray-900">
@@ -255,7 +255,7 @@ const ProfileAnalytics = () => {
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-lg">
+          <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
             <CardContent className="p-6 text-center">
               <MessageSquare className="h-8 w-8 text-orange-600 mx-auto mb-2" />
               <div className="text-2xl font-bold text-gray-900">
@@ -268,7 +268,7 @@ const ProfileAnalytics = () => {
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-lg">
+          <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
             <CardContent className="p-6 text-center">
               <Download className="h-8 w-8 text-red-600 mx-auto mb-2" />
               <div className="text-2xl font-bold text-gray-900">
@@ -281,7 +281,7 @@ const ProfileAnalytics = () => {
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-lg">
+          <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
             <CardContent className="p-6 text-center">
               <BarChart3 className="h-8 w-8 text-indigo-600 mx-auto mb-2" />
               <div className="text-2xl font-bold text-gray-900">
@@ -296,12 +296,12 @@ const ProfileAnalytics = () => {
         </div>
 
         {/* Profile Views Chart */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
-            <CardTitle>Profile Views Over Time</CardTitle>
-            <CardDescription>Track how your profile visibility changes over time</CardDescription>
+        <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+          <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Profile Views Over Time</CardTitle>
+            <CardDescription className="text-xs text-muted-foreground mt-0.5">Track how your profile visibility changes over time</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-3.5 sm:p-5 pt-0">
             <div className="h-64">
               {isLoading ? (
                 <div className="flex items-center justify-center h-full">
@@ -346,13 +346,13 @@ const ProfileAnalytics = () => {
         </Card>
 
         {/* Engagement Insights */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card className="border-0 shadow-lg">
-            <CardHeader>
-              <CardTitle>Top Keywords</CardTitle>
-              <CardDescription>Keywords that led people to your profile</CardDescription>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+          <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+            <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
+              <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Top Keywords</CardTitle>
+              <CardDescription className="text-xs text-muted-foreground mt-0.5">Keywords that led people to your profile</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-3.5 sm:p-5 pt-0">
               <div className="text-center py-8">
                 <div className="text-gray-500 mb-2">No keyword data available yet</div>
                 <p className="text-sm text-gray-400">Keywords that lead people to your profile will appear here</p>
@@ -360,12 +360,12 @@ const ProfileAnalytics = () => {
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-lg">
-            <CardHeader>
-              <CardTitle>Profile Completeness</CardTitle>
-              <CardDescription>Improve your profile to increase visibility</CardDescription>
+          <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+            <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
+              <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Profile Completeness</CardTitle>
+              <CardDescription className="text-xs text-muted-foreground mt-0.5">Improve your profile to increase visibility</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-3.5 sm:p-5 pt-0">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-sm">Overall Completeness</span>
@@ -399,12 +399,12 @@ const ProfileAnalytics = () => {
         </div>
 
         {/* Recent Activity */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
-            <CardDescription>Latest interactions with your profile</CardDescription>
+        <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+          <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Recent Activity</CardTitle>
+            <CardDescription className="text-xs text-muted-foreground mt-0.5">Latest interactions with your profile</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-3.5 sm:p-5 pt-0">
             <div className="text-center py-8">
               <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-gray-900 mb-2">No Recent Activity</h3>
@@ -414,13 +414,13 @@ const ProfileAnalytics = () => {
         </Card>
 
         {/* Performance Tips */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
-            <CardTitle>Tips to Improve Visibility</CardTitle>
-            <CardDescription>Recommendations to boost your profile performance</CardDescription>
+        <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+          <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Tips to Improve Visibility</CardTitle>
+            <CardDescription className="text-xs text-muted-foreground mt-0.5">Recommendations to boost your profile performance</CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <CardContent className="p-3.5 sm:p-5 pt-0">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
               <div className="space-y-4">
                 <h4 className="font-medium text-gray-900">Quick Wins</h4>
                 <ul className="space-y-2 text-sm text-gray-600">
