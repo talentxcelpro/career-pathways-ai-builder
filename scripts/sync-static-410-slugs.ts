@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'fs';
+import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
 
 interface TakedownSnapshot {
@@ -11,6 +11,16 @@ export function syncStatic410Slugs(): { total: number; templateCount: number; re
   const snapshotPath = resolve('scripts/data/takedown-410-snapshot.json');
   const snapshot: TakedownSnapshot = JSON.parse(readFileSync(snapshotPath, 'utf8'));
 
+  // Never 410 any slug that is currently live in public/sitemap-jobs.xml
+  const liveSitemapSlugs = new Set<string>();
+  const jobsSitemapPath = resolve('public/sitemap-jobs.xml');
+  if (existsSync(jobsSitemapPath)) {
+    const xml = readFileSync(jobsSitemapPath, 'utf8');
+    for (const m of xml.matchAll(/\/jobs\/([^<]+)<\/loc>/g)) {
+      liveSitemapSlugs.add(m[1].trim().toLowerCase());
+    }
+  }
+
   const allSlugs = Array.from(
     new Set([
       ...(snapshot.templateSlugs || []),
@@ -18,7 +28,7 @@ export function syncStatic410Slugs(): { total: number; templateCount: number; re
     ])
   )
     .map((s) => s.trim().toLowerCase())
-    .filter(Boolean)
+    .filter((s) => Boolean(s) && !liveSitemapSlugs.has(s))
     .sort();
 
   const entries = allSlugs
