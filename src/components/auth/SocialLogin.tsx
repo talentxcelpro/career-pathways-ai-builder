@@ -193,7 +193,13 @@ export const SocialLogin: React.FC<SocialLoginProps> = ({
         });
 
         gsiButtonRef.current.innerHTML = '';
-        const targetWidth = Math.min(380, Math.max(220, Math.floor(gsiButtonRef.current.getBoundingClientRect().width) || 290));
+        const measuredWidth = Math.floor(
+          gsiButtonRef.current.parentElement?.getBoundingClientRect().width ||
+            gsiButtonRef.current.getBoundingClientRect().width ||
+            0
+        );
+        const viewportCap = typeof window !== 'undefined' ? Math.max(200, window.innerWidth - 88) : 400;
+        const targetWidth = Math.min(400, viewportCap, Math.max(200, measuredWidth || 280));
         google.accounts.id.renderButton(gsiButtonRef.current, {
           type: 'standard',
           theme: 'outline',
