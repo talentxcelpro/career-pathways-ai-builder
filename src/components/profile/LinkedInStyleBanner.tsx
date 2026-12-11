@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Camera, Edit3, Zap, CheckCircle2, MapPin, Briefcase, Building2, ChevronRight, ShieldCheck, Users, ArrowUpDown, Bookmark, Clock, Settings, Eye, BookOpen, PenTool, Loader2 } from 'lucide-react';
+import { Camera, Edit3, Zap, CheckCircle2, MapPin, Briefcase, Building2, ChevronRight, ShieldCheck, Users, ArrowUpDown, Bookmark, Clock, Settings, Eye, BookOpen, PenTool, Loader2, Move, Maximize2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useFileUpload } from '@/hooks/useFileUpload';
 import { toast } from 'sonner';
@@ -32,6 +32,51 @@ export const LinkedInStyleBanner: React.FC<LinkedInStyleBannerProps> = ({
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState<'banner' | 'avatar' | null>(null);
+  const [isAdjustingCover, setIsAdjustingCover] = useState(false);
+  const [coverPosX, setCoverPosX] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem('txc_cover_pos_x'));
+      if (!Number.isNaN(saved) && saved >= 0 && saved <= 100) return saved;
+    } catch (_) {}
+    return 50;
+  });
+  const [coverPosY, setCoverPosY] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem('txc_cover_pos_y'));
+      if (!Number.isNaN(saved) && saved >= 0 && saved <= 100) return saved;
+    } catch (_) {}
+    return 50;
+  });
+  const [coverFit, setCoverFit] = useState<'cover' | 'contain'>(() => {
+    try {
+      return localStorage.getItem('txc_cover_fit') === 'contain' ? 'contain' : 'cover';
+    } catch (_) {}
+    return 'cover';
+  });
+  const dragStartRef = React.useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
+
+  const handleCoverPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isAdjustingCover) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragStartRef.current = { x: e.clientX, y: e.clientY, startX: coverPosX, startY: coverPosY };
+  };
+
+  const handleCoverPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isAdjustingCover || !dragStartRef.current) return;
+    const dx = e.clientX - dragStartRef.current.x;
+    const dy = e.clientY - dragStartRef.current.y;
+    setCoverPosX(Math.max(0, Math.min(100, Math.round(dragStartRef.current.startX - dx * 0.5))));
+    setCoverPosY(Math.max(0, Math.min(100, Math.round(dragStartRef.current.startY - dy * 0.5))));
+  };
+
+  const handleCoverPointerUp = () => {
+    if (!dragStartRef.current) return;
+    dragStartRef.current = null;
+    try {
+      localStorage.setItem('txc_cover_pos_x', String(coverPosX));
+      localStorage.setItem('txc_cover_pos_y', String(coverPosY));
+    } catch (_) {}
+  };
 
   // Fetch real live profile from Supabase profiles table
   const { data: dbProfile, refetch: refetchProfile } = useQuery({
@@ -119,33 +164,97 @@ export const LinkedInStyleBanner: React.FC<LinkedInStyleBannerProps> = ({
       {/* 1. PROFILE CARD MATCHING MOCKUP 1:1 (Compact 50% space reduction) */}
       <Card className="overflow-hidden border border-slate-200/80 dark:border-border/60 shadow-xs bg-white dark:bg-card rounded-2xl">
         
-        {/* Cover Banner Header - Clean compact height, capped so it never bleeds outside the card */}
-        <div className="relative w-full h-16 sm:h-18 max-h-20 bg-gradient-to-r from-[#0d1b2a] via-[#1b263b] to-[#0d1b2a] overflow-hidden flex items-center justify-end px-3">
+        {/* Cover Banner Header */}
+        <div
+          onPointerDown={handleCoverPointerDown}
+          onPointerMove={handleCoverPointerMove}
+          onPointerUp={handleCoverPointerUp}
+          onPointerCancel={handleCoverPointerUp}
+          className={`relative w-full h-24 sm:h-28 bg-gradient-to-r from-[#0d1b2a] via-[#1b263b] to-[#0d1b2a] overflow-hidden flex items-start justify-end p-2.5 ${
+            isAdjustingCover ? 'cursor-grab active:cursor-grabbing select-none ring-2 ring-blue-500/70' : ''
+          }`}
+        >
           {coverUrl ? (
-            <img src={coverUrl} alt="Cover" className="absolute inset-0 w-full h-full object-cover opacity-80 max-h-20" />
+            <img
+              src={coverUrl}
+              alt="Cover"
+              draggable={false}
+              style={{ objectPosition: `${coverPosX}% ${coverPosY}%` }}
+              className={`absolute inset-0 w-full h-full pointer-events-none ${
+                coverFit === 'contain' ? 'object-contain bg-slate-900' : 'object-cover opacity-90'
+              }`}
+            />
           ) : (
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-600/30 via-teal-700/20 to-slate-950" />
           )}
 
-          {/* Camera Edit Button for Banner */}
+          {isAdjustingCover && (
+            <div className="absolute inset-0 bg-black/25 flex items-center justify-center pointer-events-none">
+              <span className="px-2.5 py-1 rounded-full bg-black/75 text-white text-[10px] font-semibold">
+                Drag to reposition ({coverPosX}%, {coverPosY}%)
+              </span>
+            </div>
+          )}
+
+          {/* Cover Adjust / Fit / Upload Controls */}
           {isOwnProfile && (
-            <label 
-              className="relative z-10 p-1.5 rounded-full bg-black/50 hover:bg-black/75 text-white cursor-pointer backdrop-blur-md transition-colors shadow-sm" 
-              title="Update banner image"
-            >
-              {uploading === 'banner' ? (
-                <Loader2 className="h-3 w-3 animate-spin" />
-              ) : (
-                <Camera className="h-3 w-3" />
+            <div className="relative z-10 flex items-center gap-1">
+              {coverUrl && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = coverFit === 'cover' ? 'contain' : 'cover';
+                      setCoverFit(next);
+                      try { localStorage.setItem('txc_cover_fit', next); } catch (_) {}
+                      toast.success(next === 'contain' ? 'Showing full cover image' : 'Filling cover frame');
+                    }}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-black/55 hover:bg-black/75 text-white text-[10px] font-semibold backdrop-blur-md transition-colors shadow-sm"
+                    title={coverFit === 'contain' ? 'Fill frame' : 'Show full image'}
+                  >
+                    <Maximize2 className="h-2.5 w-2.5" />
+                    <span>{coverFit === 'contain' ? 'Fill' : 'Fit All'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isAdjustingCover) {
+                        try {
+                          localStorage.setItem('txc_cover_pos_x', String(coverPosX));
+                          localStorage.setItem('txc_cover_pos_y', String(coverPosY));
+                        } catch (_) {}
+                        toast.success('Cover position saved!');
+                      }
+                      setIsAdjustingCover((prev) => !prev);
+                    }}
+                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-white text-[10px] font-semibold backdrop-blur-md transition-colors shadow-sm ${
+                      isAdjustingCover ? 'bg-blue-600 hover:bg-blue-500' : 'bg-black/55 hover:bg-black/75'
+                    }`}
+                    title="Drag to adjust what part of the cover shows"
+                  >
+                    <Move className="h-2.5 w-2.5" />
+                    <span>{isAdjustingCover ? 'Save' : 'Adjust'}</span>
+                  </button>
+                </>
               )}
-              <input 
-                type="file" 
-                accept="image/*" 
-                className="hidden" 
-                disabled={uploading !== null}
-                onChange={(e) => e.target.files?.[0] && handleImageUpload('banner', e.target.files[0])} 
-              />
-            </label>
+              <label 
+                className="p-1.5 rounded-full bg-black/55 hover:bg-black/75 text-white cursor-pointer backdrop-blur-md transition-colors shadow-sm" 
+                title="Update banner image"
+              >
+                {uploading === 'banner' ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : (
+                  <Camera className="h-3 w-3" />
+                )}
+                <input 
+                  type="file" 
+                  accept="image/*" 
+                  className="hidden" 
+                  disabled={uploading !== null}
+                  onChange={(e) => e.target.files?.[0] && handleImageUpload('banner', e.target.files[0])} 
+                />
+              </label>
+            </div>
           )}
         </div>
 

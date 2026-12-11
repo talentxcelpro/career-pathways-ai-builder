@@ -30,6 +30,13 @@ const Profile = () => {
   const [showShareDialog, setShowShareDialog] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [isAdjustingCover, setIsAdjustingCover] = useState(false);
+  const [coverPosX, setCoverPosX] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem('txc_cover_pos_x'));
+      if (!Number.isNaN(saved) && saved >= 0 && saved <= 100) return saved;
+    } catch (_) {}
+    return 50;
+  });
   const [coverPosY, setCoverPosY] = useState<number>(() => {
     try {
       const saved = Number(localStorage.getItem('txc_cover_pos_y'));
@@ -37,25 +44,35 @@ const Profile = () => {
     } catch (_) {}
     return 50;
   });
-  const dragStartRef = React.useRef<{ y: number; startPos: number } | null>(null);
+  const [coverFit, setCoverFit] = useState<'cover' | 'contain'>(() => {
+    try {
+      return localStorage.getItem('txc_cover_fit') === 'contain' ? 'contain' : 'cover';
+    } catch (_) {}
+    return 'cover';
+  });
+  const dragStartRef = React.useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
 
   const handleCoverPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isAdjustingCover) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    dragStartRef.current = { y: e.clientY, startPos: coverPosY };
+    dragStartRef.current = { x: e.clientX, y: e.clientY, startX: coverPosX, startY: coverPosY };
   };
 
   const handleCoverPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isAdjustingCover || !dragStartRef.current) return;
-    const deltaY = e.clientY - dragStartRef.current.y;
-    const next = Math.max(0, Math.min(100, Math.round(dragStartRef.current.startPos - deltaY * 0.5)));
-    setCoverPosY(next);
+    const dx = e.clientX - dragStartRef.current.x;
+    const dy = e.clientY - dragStartRef.current.y;
+    setCoverPosX(Math.max(0, Math.min(100, Math.round(dragStartRef.current.startX - dx * 0.5))));
+    setCoverPosY(Math.max(0, Math.min(100, Math.round(dragStartRef.current.startY - dy * 0.5))));
   };
 
   const handleCoverPointerUp = () => {
     if (!dragStartRef.current) return;
     dragStartRef.current = null;
-    try { localStorage.setItem('txc_cover_pos_y', String(coverPosY)); } catch (_) {}
+    try {
+      localStorage.setItem('txc_cover_pos_x', String(coverPosX));
+      localStorage.setItem('txc_cover_pos_y', String(coverPosY));
+    } catch (_) {}
   };
   const { user: currentUser, loading: authLoading } = useAuth();
   const { data: stats } = useAccurateProfileStats(currentUser?.id);
@@ -182,8 +199,10 @@ const Profile = () => {
                 src={resolveCoverBannerUrl(profile)}
                 alt="Profile cover banner"
                 draggable={false}
-                style={{ objectPosition: `50% ${coverPosY}%` }}
-                className="w-full h-full object-cover pointer-events-none"
+                style={{ objectPosition: `${coverPosX}% ${coverPosY}%` }}
+                className={`w-full h-full pointer-events-none ${
+                  coverFit === 'contain' ? 'object-contain bg-slate-900' : 'object-cover'
+                }`}
               />
             ) : (
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-600/30 via-teal-700/20 to-slate-950" />
@@ -191,28 +210,46 @@ const Profile = () => {
             {isAdjustingCover && (
               <div className="absolute inset-0 bg-black/25 flex items-center justify-center pointer-events-none">
                 <span className="px-3 py-1 rounded-full bg-black/70 text-white text-xs font-semibold">
-                  Drag up or down to reposition ({coverPosY}%)
+                  Drag to reposition ({coverPosX}%, {coverPosY}%)
                 </span>
               </div>
             )}
             <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
               {resolveCoverBannerUrl(profile) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (isAdjustingCover) {
-                      try { localStorage.setItem('txc_cover_pos_y', String(coverPosY)); } catch (_) {}
-                      toast.success('Cover position saved!');
-                    }
-                    setIsAdjustingCover((prev) => !prev);
-                  }}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-white text-[11px] font-semibold backdrop-blur-md transition-colors shadow-sm ${
-                    isAdjustingCover ? 'bg-blue-600 hover:bg-blue-500' : 'bg-black/55 hover:bg-black/75'
-                  }`}
-                  title="Drag to adjust cover image position"
-                >
-                  {isAdjustingCover ? 'Save Position' : 'Adjust Cover'}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = coverFit === 'cover' ? 'contain' : 'cover';
+                      setCoverFit(next);
+                      try { localStorage.setItem('txc_cover_fit', next); } catch (_) {}
+                      toast.success(next === 'contain' ? 'Showing full cover image' : 'Filling cover frame');
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/55 hover:bg-black/75 text-white text-[11px] font-semibold backdrop-blur-md transition-colors shadow-sm"
+                    title={coverFit === 'contain' ? 'Fill cover frame' : 'Show full cover image without cropping'}
+                  >
+                    {coverFit === 'contain' ? 'Fill Frame' : 'Fit All'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isAdjustingCover) {
+                        try {
+                          localStorage.setItem('txc_cover_pos_x', String(coverPosX));
+                          localStorage.setItem('txc_cover_pos_y', String(coverPosY));
+                        } catch (_) {}
+                        toast.success('Cover position saved!');
+                      }
+                      setIsAdjustingCover((prev) => !prev);
+                    }}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-white text-[11px] font-semibold backdrop-blur-md transition-colors shadow-sm ${
+                      isAdjustingCover ? 'bg-blue-600 hover:bg-blue-500' : 'bg-black/55 hover:bg-black/75'
+                    }`}
+                    title="Drag to adjust cover image position"
+                  >
+                    {isAdjustingCover ? 'Save Position' : 'Adjust Cover'}
+                  </button>
+                </>
               )}
               <label
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 hover:bg-black/75 text-white text-[11px] font-semibold cursor-pointer backdrop-blur-md transition-colors shadow-sm"
