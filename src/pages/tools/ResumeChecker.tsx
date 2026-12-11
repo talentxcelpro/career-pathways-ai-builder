@@ -11,7 +11,8 @@ import { ScoreBreakdown } from '@/components/resume/checker/ScoreBreakdown';
 import { JobTailoringSection } from '@/components/resume/checker/JobTailoringSection';
 import { ResumePreview } from '@/components/resume/checker/ResumePreview';
 import { toast } from 'sonner';
-import { Upload, FileCheck, ArrowLeft, Sparkles } from 'lucide-react';
+import { Upload, FileCheck, ArrowLeft, Sparkles, Share2 } from 'lucide-react';
+import { SocialLogin } from '@/components/auth/SocialLogin';
 
 interface ResumeAnalysisResult {
   overallScore: number;
@@ -230,16 +231,48 @@ Responsibilities:
               />
               
               {/* Action Buttons */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Button onClick={handleBuildResume} className="w-full">
                   <Sparkles className="h-4 w-4 mr-2" />
                   Build with TalentXcel
+                </Button>
+                <Button
+                  variant="outline"
+                  asChild
+                  className="w-full border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                >
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `I just scored ${analysisResult.overallScore}/100 on the free TalentXcel ATS Resume Checker! Check your score free: https://talentxcel.in/tools/ats-checker?utm_source=whatsapp&utm_medium=ats_share`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Share2 className="h-4 w-4 mr-2" />
+                    Share on WhatsApp
+                  </a>
                 </Button>
                 <Button variant="outline" onClick={() => window.location.reload()} className="w-full">
                   <Upload className="h-4 w-4 mr-2" />
                   Check Another Resume
                 </Button>
               </div>
+
+              {!user && (
+                <Card className="border-primary/20 bg-white/95 shadow-sm">
+                  <CardContent className="p-5">
+                    <div className="mb-3">
+                      <h3 className="text-sm font-bold text-gray-900">
+                        Save Your ATS Score ({analysisResult.overallScore}/100) & Unlock 1-Click Job Matches
+                      </h3>
+                      <p className="text-xs text-gray-600 mt-0.5">
+                        Sign in free with Google or LinkedIn to save this report and auto-match with verified jobs.
+                      </p>
+                    </div>
+                    <SocialLogin variant="default" />
+                  </CardContent>
+                </Card>
+              )}
             </div>
 
             {/* Right Column - Resume Preview */}
@@ -376,6 +409,22 @@ Responsibilities:
             <p className="text-gray-600 text-sm">Get your detailed report in under 30 seconds</p>
           </div>
         </div>
+
+        {!user && (
+          <Card className="mt-10 max-w-2xl mx-auto border-primary/20 bg-white/95 shadow-sm">
+            <CardContent className="p-5">
+              <div className="mb-3 text-center">
+                <h3 className="text-sm font-bold text-gray-900">
+                  1-Click Sign In to Save ATS Reports & Get Instant Job Alerts
+                </h3>
+                <p className="text-xs text-gray-600 mt-0.5">
+                  Free forever — continue with Google or LinkedIn in one click.
+                </p>
+              </div>
+              <SocialLogin variant="default" />
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );

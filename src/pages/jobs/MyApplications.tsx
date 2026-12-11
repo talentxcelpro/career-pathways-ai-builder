@@ -11,6 +11,7 @@ import { useNavigate } from "react-router-dom";
 import { formatSalaryRange } from "@/utils/currencyUtils";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { SocialLogin } from "@/components/auth/SocialLogin";
 
 interface JobApplication {
   id: string;
@@ -290,6 +291,9 @@ const MyApplications = () => {
               <p className="text-gray-500 mb-4">
                 Please log in to track your job applications and see updates.
               </p>
+              <div className="max-w-md mx-auto mb-4">
+                <SocialLogin variant="default" />
+              </div>
               <div className="flex justify-center gap-3">
                 <Button onClick={() => navigate('/auth')}>
                   Sign In
