@@ -70,7 +70,7 @@ export const Navbar = () => {
 
   // Get profile data — only fetch fields the Navbar actually renders
   const { data: profile } = useQuery({
-    queryKey: ['profile', user?.id],
+    queryKey: ['profile', 'nav', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
       

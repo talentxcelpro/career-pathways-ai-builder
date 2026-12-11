@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfile } from '@/hooks/useProfile';
+import { getSavedCoverDisplay } from '@/utils/coverPosition';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -253,11 +254,17 @@ export default function UnifiedResumeHub() {
             <Card className="rounded-3xl border-slate-200/80 dark:border-border bg-white dark:bg-card shadow-sm overflow-hidden text-center">
               <div className="h-24 relative bg-gradient-to-r from-[#0d1b2a] via-[#1b263b] to-[#0d1b2a] overflow-hidden">
                 {(userInfo.coverUrl || profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url) ? (
-                  <img
-                    src={userInfo.coverUrl || profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url}
-                    alt="Cover banner"
-                    className="w-full h-full object-cover"
-                  />
+                  (() => {
+                    const coverDisplay = getSavedCoverDisplay();
+                    return (
+                      <img
+                        src={userInfo.coverUrl || profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url}
+                        alt="Cover banner"
+                        style={{ objectPosition: coverDisplay.objectPosition }}
+                        className={`w-full h-full ${coverDisplay.objectFit === 'contain' ? 'object-contain bg-slate-900' : 'object-cover'}`}
+                      />
+                    );
+                  })()
                 ) : (
                   <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-600/30 via-teal-700/20 to-slate-950" />
                 )}

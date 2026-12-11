@@ -135,15 +135,20 @@ export const LinkedInStyleBanner: React.FC<LinkedInStyleBannerProps> = ({
       const uploadedUrl = await uploadFile(file);
       if (type === 'avatar') {
         await updateProfilePicture.mutateAsync(uploadedUrl);
+        queryClient.invalidateQueries({ queryKey: ['live-user-profile-card', user?.id] });
+        queryClient.invalidateQueries({ queryKey: ['profile'] });
+        queryClient.invalidateQueries({ queryKey: ['currentUser'] });
+        await refetchProfile();
+        toast.success('Profile picture updated successfully!');
       } else {
         await updateProfile.mutateAsync({ cover_image_url: uploadedUrl });
+        queryClient.invalidateQueries({ queryKey: ['live-user-profile-card', user?.id] });
+        queryClient.invalidateQueries({ queryKey: ['profile'] });
+        queryClient.invalidateQueries({ queryKey: ['currentUser'] });
+        await refetchProfile();
+        setIsAdjustingCover(true);
+        toast.success('Banner uploaded! Drag or click Fit All, then Save.');
       }
-      queryClient.invalidateQueries({ queryKey: ['live-user-profile-card', user?.id] });
-      queryClient.invalidateQueries({ queryKey: ['profile'] });
-      queryClient.invalidateQueries({ queryKey: ['currentUser'] });
-      await refetchProfile();
-      toast.success(`${type === 'banner' ? 'Banner' : 'Profile picture'} updated successfully!`);
-      setTimeout(() => window.location.reload(), 1000);
     } catch (error: any) {
       console.error('Upload error:', error);
       toast.error(error?.message || `Failed to update ${type}`);
@@ -196,10 +201,10 @@ export const LinkedInStyleBanner: React.FC<LinkedInStyleBannerProps> = ({
             </div>
           )}
 
-          {/* Cover Adjust / Fit / Upload Controls */}
+          {/* Cover Adjust / Fit (only shown while adjusting after upload) + Upload Camera */}
           {isOwnProfile && (
             <div className="relative z-10 flex items-center gap-1">
-              {coverUrl && (
+              {coverUrl && isAdjustingCover && (
                 <>
                   <button
                     type="button"
@@ -209,7 +214,7 @@ export const LinkedInStyleBanner: React.FC<LinkedInStyleBannerProps> = ({
                       try { localStorage.setItem('txc_cover_fit', next); } catch (_) {}
                       toast.success(next === 'contain' ? 'Showing full cover image' : 'Filling cover frame');
                     }}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-black/55 hover:bg-black/75 text-white text-[10px] font-semibold backdrop-blur-md transition-colors shadow-sm"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-black/65 hover:bg-black/80 text-white text-[10px] font-semibold backdrop-blur-md transition-colors shadow-sm"
                     title={coverFit === 'contain' ? 'Fill frame' : 'Show full image'}
                   >
                     <Maximize2 className="h-2.5 w-2.5" />
@@ -218,22 +223,17 @@ export const LinkedInStyleBanner: React.FC<LinkedInStyleBannerProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      if (isAdjustingCover) {
-                        try {
-                          localStorage.setItem('txc_cover_pos_x', String(coverPosX));
-                          localStorage.setItem('txc_cover_pos_y', String(coverPosY));
-                        } catch (_) {}
-                        toast.success('Cover position saved!');
-                      }
-                      setIsAdjustingCover((prev) => !prev);
+                      try {
+                        localStorage.setItem('txc_cover_pos_x', String(coverPosX));
+                        localStorage.setItem('txc_cover_pos_y', String(coverPosY));
+                      } catch (_) {}
+                      setIsAdjustingCover(false);
+                      toast.success('Cover position saved!');
                     }}
-                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-white text-[10px] font-semibold backdrop-blur-md transition-colors shadow-sm ${
-                      isAdjustingCover ? 'bg-blue-600 hover:bg-blue-500' : 'bg-black/55 hover:bg-black/75'
-                    }`}
-                    title="Drag to adjust what part of the cover shows"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-semibold backdrop-blur-md transition-colors shadow-sm"
+                    title="Save cover position"
                   >
-                    <Move className="h-2.5 w-2.5" />
-                    <span>{isAdjustingCover ? 'Save' : 'Adjust'}</span>
+                    <span>Save</span>
                   </button>
                 </>
               )}

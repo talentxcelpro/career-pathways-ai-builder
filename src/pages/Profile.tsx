@@ -90,7 +90,8 @@ const Profile = () => {
       if (upErr) throw upErr;
       queryClient.invalidateQueries({ queryKey: ['profile', currentUser.id] });
       queryClient.invalidateQueries({ queryKey: ['live-user-profile-card', currentUser.id] });
-      toast.success('Cover image updated!');
+      setIsAdjustingCover(true);
+      toast.success('Cover image updated! Drag or click Fit All, then Save Position.');
     } catch (e: any) {
       toast.error(e?.message || 'Failed to upload cover image');
     } finally {
@@ -215,7 +216,7 @@ const Profile = () => {
               </div>
             )}
             <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
-              {resolveCoverBannerUrl(profile) && (
+              {resolveCoverBannerUrl(profile) && isAdjustingCover && (
                 <>
                   <button
                     type="button"
@@ -225,7 +226,7 @@ const Profile = () => {
                       try { localStorage.setItem('txc_cover_fit', next); } catch (_) {}
                       toast.success(next === 'contain' ? 'Showing full cover image' : 'Filling cover frame');
                     }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/55 hover:bg-black/75 text-white text-[11px] font-semibold backdrop-blur-md transition-colors shadow-sm"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/65 hover:bg-black/80 text-white text-[11px] font-semibold backdrop-blur-md transition-colors shadow-sm"
                     title={coverFit === 'contain' ? 'Fill cover frame' : 'Show full cover image without cropping'}
                   >
                     {coverFit === 'contain' ? 'Fill Frame' : 'Fit All'}
@@ -233,21 +234,17 @@ const Profile = () => {
                   <button
                     type="button"
                     onClick={() => {
-                      if (isAdjustingCover) {
-                        try {
-                          localStorage.setItem('txc_cover_pos_x', String(coverPosX));
-                          localStorage.setItem('txc_cover_pos_y', String(coverPosY));
-                        } catch (_) {}
-                        toast.success('Cover position saved!');
-                      }
-                      setIsAdjustingCover((prev) => !prev);
+                      try {
+                        localStorage.setItem('txc_cover_pos_x', String(coverPosX));
+                        localStorage.setItem('txc_cover_pos_y', String(coverPosY));
+                      } catch (_) {}
+                      setIsAdjustingCover(false);
+                      toast.success('Cover position saved!');
                     }}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-white text-[11px] font-semibold backdrop-blur-md transition-colors shadow-sm ${
-                      isAdjustingCover ? 'bg-blue-600 hover:bg-blue-500' : 'bg-black/55 hover:bg-black/75'
-                    }`}
-                    title="Drag to adjust cover image position"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold backdrop-blur-md transition-colors shadow-sm"
+                    title="Save cover image position"
                   >
-                    {isAdjustingCover ? 'Save Position' : 'Adjust Cover'}
+                    Save Position
                   </button>
                 </>
               )}
