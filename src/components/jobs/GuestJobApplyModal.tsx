@@ -26,6 +26,7 @@ import {
   Compass,
   MapPin,
   Linkedin,
+  Share2,
 } from 'lucide-react';
 import { GrowthFunnelTracker } from '@/lib/analytics/growthFunnelTracker';
 import { PostApplyNetworkPromptCard } from '@/components/network/PostApplyNetworkPromptCard';
@@ -43,6 +44,7 @@ interface GuestJobApplyModalProps {
     category?: string;
     location?: string;
     companies?: { name: string } | null;
+    seo_slug?: string;
     external_url?: string;
     apply_url?: string;
   };
@@ -689,6 +691,35 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
                 </div>
               </div>
             )}
+
+            {/* Viral WhatsApp Job Share Loop */}
+            <div className="w-full min-w-0 bg-emerald-950/60 border border-emerald-500/30 rounded-xl p-3.5 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-bold text-emerald-300">
+                  Help a Friend or Batchmate Get Hired
+                </div>
+                <p className="text-[11px] text-slate-300 mt-0.5">
+                  Share this {companyName} opening in your WhatsApp or college group.
+                </p>
+              </div>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `Verified opening: ${job.title} at ${companyName}${job.location ? ` (${job.location})` : ''}. Apply free in 1 click on TalentXcel: https://talentxcel.in/jobs/${job.seo_slug || job.id}?utm_source=whatsapp&utm_medium=post_apply_share`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  GrowthFunnelTracker.track('share', {
+                    channel: 'whatsapp_post_apply',
+                    job_id: job.id,
+                  });
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap transition-colors"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                Share on WhatsApp
+              </a>
+            </div>
 
             {/* Instant ATS Diagnostic Score Card */}
             {submittedResult.atsFeedback && (
