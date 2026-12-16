@@ -45,11 +45,15 @@ export const SocialLogin: React.FC<SocialLoginProps> = ({
 
       if (error) {
         if (isDev) console.error('signInWithIdToken error:', error);
-        toast.error('Failed to sign in with Google. Please try again.');
+        loadingRef.current = false;
+        setLoading(false);
+        toast.error(error.message || 'Failed to sign in with Google. Please try again.');
         return;
       }
 
       if (!data.session) {
+        loadingRef.current = false;
+        setLoading(false);
         toast.error('Google sign in did not create a session. Please try again.');
         return;
       }
@@ -190,8 +194,6 @@ export const SocialLogin: React.FC<SocialLoginProps> = ({
           context: 'signin',
           auto_select: false,
           itp_support: true,
-          use_fedcm_for_prompt: true,
-          use_fedcm_for_button: true,
         });
 
         gsiButtonRef.current.innerHTML = '';
