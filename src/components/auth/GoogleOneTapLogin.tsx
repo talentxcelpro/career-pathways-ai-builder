@@ -7,6 +7,7 @@ import { resolvePostAuthDestination } from '@/utils/intentRouting';
 interface GoogleOneTapLoginProps {
   disabled?: boolean;
   autoSelect?: boolean;
+  requireValueTrigger?: boolean;
 }
 
 const hasActiveAuthSession = (): boolean => {
@@ -50,11 +51,23 @@ const APP_ROUTE_PREFIXES = [
 
 export const GoogleOneTapLogin: React.FC<GoogleOneTapLoginProps> = ({ 
   disabled = false,
-  autoSelect = true 
+  autoSelect = true,
+  requireValueTrigger = true,
 }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [valueTriggered, setValueTriggered] = React.useState(!requireValueTrigger);
+
+  useEffect(() => {
+    if (!requireValueTrigger) {
+      setValueTriggered(true);
+      return;
+    }
+    const onTrigger = () => setValueTriggered(true);
+    window.addEventListener('txc:trigger-one-tap', onTrigger);
+    return () => window.removeEventListener('txc:trigger-one-tap', onTrigger);
+  }, [requireValueTrigger]);
 
   const handleSuccess = useCallback(() => {
     console.log('🎉 Google One Tap login successful!');
@@ -85,8 +98,8 @@ export const GoogleOneTapLogin: React.FC<GoogleOneTapLoginProps> = ({
     }
   }, [user]);
 
-  // If user is authenticated in React state or an active unexpired session exists, DO NOT SHOW
-  if (disabled || user || hasActiveAuthSession()) {
+  // If user is authenticated in React state or an active unexpired session exists, or cold visit without value trigger, DO NOT SHOW
+  if (disabled || user || !valueTriggered || hasActiveAuthSession()) {
     return null;
   }
 

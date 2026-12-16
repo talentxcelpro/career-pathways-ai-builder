@@ -680,11 +680,14 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
             {!user && (
               <div className="w-full min-w-0 bg-white text-slate-900 rounded-xl p-3.5 sm:p-4 text-left shadow-sm border border-slate-200 space-y-2.5">
                 <div>
+                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold mb-1">
+                    Career Passport Draft Auto-Created
+                  </div>
                   <h3 className="text-sm font-bold text-slate-900">
-                    Track Your Application in 1 Click
+                    Activate Your Career Passport &amp; Get WhatsApp Alerts for Similar {job.location ? `${job.location} / ` : ''}{companyName} Jobs
                   </h3>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Sign in free with Google or LinkedIn to view live application status on <span className="font-medium">/jobs/applications</span> and get instant recruiter alerts.
+                    Draft pre-filled for <strong>{fullName || email}</strong>{currentLocation ? ` (${currentLocation})` : ''}. Sign in in 1 click to track live status and receive instant recruiter alerts.
                   </p>
                 </div>
                 <div className="w-full max-w-[400px] mx-auto">

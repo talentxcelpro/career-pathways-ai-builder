@@ -11,6 +11,13 @@ import {
   findProgrammaticLevel,
   parseRoleInCitySlug,
 } from '../src/config/programmaticJobsTaxonomy.js';
+import { resolveCompanyRecruitmentProfile } from '../src/config/companyRecruitmentCatalog.js';
+import {
+  calculateNewRegimeInHand,
+  formatInr,
+  parseLpaInHandSlug,
+  POPULAR_CTC_LPA_TIERS,
+} from '../src/lib/seo/ctcCalculator.js';
 
 const INTERNATIONAL_HUB_SLUGS: Record<string, { roleTitle: string; city: string; country: string; countryCode: string; flag: string; currency: string; metaTitle: string; metaDescription: string; canonicalUrl: string; visaNote: string }> = {
   'data-analyst-dubai-uae': {
@@ -806,6 +813,11 @@ async function fetchHubLiveStats(opts: {
       }
       if (lvlOr.length > 0) {
         filters.push(`or=(${lvlOr.join(',')})`);
+      }
+      if (typeof opts.maxExp === 'number' && opts.maxExp <= 2) {
+        for (const excl of ['senior', 'sr.', 'lead', 'manager', 'director', 'vp', 'principal', 'head', 'chief']) {
+          filters.push(`title=not.ilike.*${encodeURIComponent(excl)}*`);
+        }
       }
     }
     const qs = filters.length ? `&${filters.join('&')}` : '';
@@ -1925,6 +1937,84 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
   // 3C. Company Combinatorial Hubs & Public Profiles
   else if ((prefix === 'company' || prefix === 'companies') && secondary) {
     const compSlug = secondary.toLowerCase().trim();
+
+    // Pattern 1: /company/:slug/careers-2026 or /company/:slug/careers (High-CTR Company Recruitment Hub)
+    if (parts.length === 3 && (parts[2] === 'careers-2026' || parts[2] === 'careers')) {
+      const profile = resolveCompanyRecruitmentProfile(compSlug);
+      const hubStats = await fetchHubLiveStats({ companySlug: compSlug });
+      const liveCount = hubStats.totalCount;
+      const countText = liveCount > 0 ? `${liveCount}+` : 'Verified';
+      title = `${profile.name} Recruitment 2026: Fresher, GET & Experienced Jobs, Eligibility & Salary | TalentXcel`;
+      description = `Explore ${countText} verified openings at ${profile.name} for 2026. Check fresher/GET eligibility, selection process, in-hand salary, and apply in 1 click on TalentXcel.`;
+      canonical = `https://talentxcel.in/company/${profile.slug}/careers-2026`;
+      h1 = `${profile.name} Recruitment 2026: Jobs, Eligibility & Salary`;
+      robotsDirective = 'index, follow';
+
+      const jobsHtml = hubStats.sampleJobs.length > 0
+        ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-4 border-t border-slate-800">${hubStats.sampleJobs.map(j => `<a href="/jobs/${escapeHtml(j.seo_slug)}" class="p-4 bg-slate-950 rounded-xl border border-slate-800 hover:border-blue-500 block"><div class="text-sm font-bold text-white">${escapeHtml(j.title)}</div><div class="text-xs text-slate-400 mt-1">${escapeHtml(j.company_name)} &middot; ${escapeHtml(j.location)}</div></a>`).join('')}</div>`
+        : `<p class="text-xs text-slate-400">Browse active verified roles across <a href="/jobs" class="text-blue-400 hover:underline">TalentXcel Jobs</a>.</p>`;
+
+      bodyContent = `
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-6">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-xl font-bold text-white">2026 Hiring Overview &bull; ${escapeHtml(profile.industry)}</h2>
+            <span class="px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono font-bold text-xs rounded-full">${liveCount} Live Openings</span>
+          </div>
+          <p class="text-slate-300 text-sm leading-relaxed">${escapeHtml(profile.overview)}</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1.5">
+              <strong class="text-white block">Fresher &amp; GET Eligibility</strong>
+              <p class="text-slate-300">${escapeHtml(profile.eligibility)}</p>
+              <p class="text-slate-400">Selection: ${escapeHtml(profile.selectionProcess)}</p>
+            </div>
+            <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1.5">
+              <strong class="text-white block">Estimated Salary Ranges (2026)</strong>
+              <p class="text-slate-300">Fresher / GET: <strong class="text-emerald-400">${escapeHtml(profile.salaryBands.fresherGet)}</strong></p>
+              <p class="text-slate-300">Mid-Level: <strong>${escapeHtml(profile.salaryBands.midLevel)}</strong></p>
+              <p class="text-slate-300">Senior / Lead: <strong>${escapeHtml(profile.salaryBands.seniorLead)}</strong></p>
+            </div>
+            <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-1.5">
+              <strong class="text-white block">Top Hiring Locations</strong>
+              <div class="flex flex-wrap gap-1.5">${profile.topLocations.map(l => `<a href="/locations/${encodeURIComponent(l.toLowerCase().replace(/\s+/g, '-'))}" class="px-2 py-0.5 bg-slate-800 rounded text-slate-200 hover:text-blue-400">${escapeHtml(l)}</a>`).join('')}</div>
+            </div>
+          </div>
+          ${jobsHtml}
+        </section>
+      `;
+
+      jsonLdSchema = [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://talentxcel.in/' },
+            { '@type': 'ListItem', position: 2, name: 'Companies', item: 'https://talentxcel.in/companies' },
+            { '@type': 'ListItem', position: 3, name: `${profile.name} Recruitment 2026`, item: canonical },
+          ],
+        },
+        ...(hubStats.sampleJobs.length > 0 ? [{
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: `${profile.name} Recruitment 2026 Jobs`,
+          numberOfItems: hubStats.sampleJobs.length,
+          itemListElement: hubStats.sampleJobs.map((j, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            url: `https://talentxcel.in/jobs/${j.seo_slug}`,
+            name: j.title,
+          })),
+        }] : []),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            { '@type': 'Question', name: `How many active openings does ${profile.name} have on TalentXcel in 2026?`, acceptedAnswer: { '@type': 'Answer', text: `TalentXcel currently tracks ${liveCount} active openings at ${profile.name}.` } },
+            { '@type': 'Question', name: `What is the eligibility for ${profile.name} Fresher & GET recruitment?`, acceptedAnswer: { '@type': 'Answer', text: profile.eligibility } },
+            { '@type': 'Question', name: `What is the expected salary at ${profile.name}?`, acceptedAnswer: { '@type': 'Answer', text: `Fresher / GET packages range ${profile.salaryBands.fresherGet} and mid-level roles ${profile.salaryBands.midLevel}.` } },
+          ],
+        },
+      ];
+    } else {
     const compData = CANONICAL_COMPANIES_MAP[compSlug];
     if (!compData) {
       return null; // Genuine 404 for invalid company entities
@@ -2079,6 +2169,7 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
         "url": canonical,
         "description": compData.description
       };
+    }
     }
   }
   // 3B. Standalone City Hub (e.g. /bangalore, /hyderabad directly on jobs.talentxcel.in)
@@ -3048,6 +3139,54 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
       canonical = resolveCanaryCanonical(cleanPath, 'SALARY'); // Unit 2 Canary
       h1 = salaryToolNames[cleanPath];
       bodyContent = `<section class="bg-slate-900 border border-slate-800 rounded-2xl p-6"><h2 class="text-xl font-bold text-white">${escapeHtml(salaryToolNames[cleanPath])}</h2></section>`;
+    } else if (cleanPath === 'salary/ctc-to-in-hand-calculator' || parseLpaInHandSlug(cleanPath.replace(/^salary\//, '')) !== null) {
+      const slugPart = cleanPath.replace(/^salary\//, '');
+      const parsedLpa = parseLpaInHandSlug(slugPart) ?? 10;
+      const bd = calculateNewRegimeInHand(parsedLpa);
+      const lpaLabel = parseLpaInHandSlug(slugPart) !== null ? String(parsedLpa) : '10';
+      title = `${lpaLabel} LPA In-Hand Salary in India (2026) – Monthly Take-Home, Tax & PF Breakdown | TalentXcel`;
+      description = `Calculate ${lpaLabel} LPA in-hand salary per month under India FY 2026-27 New Tax Regime. Monthly take-home is ${formatInr(bd.netMonthlyInHand)} after EPF, PT & Income Tax.`;
+      canonical = cleanPath === 'salary/ctc-to-in-hand-calculator'
+        ? 'https://talentxcel.in/salary/ctc-to-in-hand-calculator'
+        : `https://talentxcel.in/salary/${lpaLabel}-lpa-in-hand-salary`;
+      h1 = `${lpaLabel} LPA In-Hand Salary in India (2026 Breakdown)`;
+      robotsDirective = 'index, follow';
+      bodyContent = `
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-5">
+          <p class="text-slate-300 text-sm">Under FY 2026-27 New Tax Regime (₹75,000 Standard Deduction &amp; 87A Rebate), a <strong class="text-white">${lpaLabel} LPA</strong> CTC yields <strong class="text-emerald-400">${formatInr(bd.netMonthlyInHand)}/month</strong> (${formatInr(bd.netAnnualInHand)}/year) in hand.</p>
+          <table class="w-full text-xs text-left border border-slate-800 rounded-xl overflow-hidden">
+            <thead class="bg-slate-950 text-slate-400 uppercase"><tr><th class="p-3">Component</th><th class="p-3">Monthly</th><th class="p-3">Annual</th></tr></thead>
+            <tbody class="divide-y divide-slate-800 text-slate-200">
+              <tr><td class="p-3">Basic Salary (50%)</td><td class="p-3">${formatInr(bd.basicAnnual / 12)}</td><td class="p-3">${formatInr(bd.basicAnnual)}</td></tr>
+              <tr><td class="p-3">HRA (40% of Basic)</td><td class="p-3">${formatInr(bd.hraAnnual / 12)}</td><td class="p-3">${formatInr(bd.hraAnnual)}</td></tr>
+              <tr><td class="p-3">Employee EPF</td><td class="p-3">-${formatInr(bd.employeePfAnnual / 12)}</td><td class="p-3">-${formatInr(bd.employeePfAnnual)}</td></tr>
+              <tr><td class="p-3">Professional Tax</td><td class="p-3">-${formatInr(bd.professionalTaxAnnual / 12)}</td><td class="p-3">-${formatInr(bd.professionalTaxAnnual)}</td></tr>
+              <tr><td class="p-3">Income Tax + 4% Cess</td><td class="p-3">-${formatInr((bd.incomeTaxAnnual + bd.cessAnnual) / 12)}</td><td class="p-3">-${formatInr(bd.incomeTaxAnnual + bd.cessAnnual)}</td></tr>
+              <tr class="bg-emerald-950/40 font-bold text-emerald-400"><td class="p-3">Net In-Hand Salary</td><td class="p-3">${formatInr(bd.netMonthlyInHand)}</td><td class="p-3">${formatInr(bd.netAnnualInHand)}</td></tr>
+            </tbody>
+          </table>
+          <div class="flex flex-wrap gap-2 pt-2">${POPULAR_CTC_LPA_TIERS.map(t => `<a href="https://talentxcel.in/salary/${t}-lpa-in-hand-salary" class="px-2.5 py-1 bg-slate-800 rounded text-xs text-slate-200 hover:text-blue-400">${t} LPA In-Hand</a>`).join('')}</div>
+        </section>
+      `;
+      jsonLdSchema = [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://talentxcel.in/' },
+            { '@type': 'ListItem', position: 2, name: 'Salary', item: 'https://talentxcel.in/salary' },
+            { '@type': 'ListItem', position: 3, name: `${lpaLabel} LPA In-Hand Salary`, item: canonical },
+          ],
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            { '@type': 'Question', name: `What is the monthly in-hand salary for ${lpaLabel} LPA in India (2026)?`, acceptedAnswer: { '@type': 'Answer', text: `Under the FY 2026-27 New Tax Regime, ${lpaLabel} LPA gives approximately ${formatInr(bd.netMonthlyInHand)} per month in hand.` } },
+            { '@type': 'Question', name: `How much income tax is deducted on ${lpaLabel} LPA?`, acceptedAnswer: { '@type': 'Answer', text: `Estimated annual income tax plus 4% cess is ${formatInr(bd.incomeTaxAnnual + bd.cessAnnual)}.` } },
+          ],
+        },
+      ];
     } else {
       const slug = cleanPath.replace(/^(career-insights\/salary\/|salary\/)/, '').replace('-salary', '');
       const partsSalary = slug.split('-in-');

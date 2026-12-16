@@ -811,19 +811,19 @@ export default function JobDetails() {
                 </Button>
                 <Button
                   onClick={() => {
-                    const jobUrl = `${getPublicJobUrl(job.seo_slug || slugOrId)}?utm_source=whatsapp&utm_medium=job_share`;
+                    const jobUrl = `${getPublicJobUrl(job.seo_slug || slugOrId)}?utm_source=whatsapp&utm_medium=viral_loop`;
                     const salaryTxt = (job.salary_min && job.salary_min > 0 && job.salary_currency)
                       ? (job.salary_currency.toUpperCase() === 'INR'
                         ? `₹${(job.salary_min / 100000).toFixed(1)}L - ₹${((job.salary_max || job.salary_min) / 100000).toFixed(1)}L PA`
                         : `${job.salary_currency.toUpperCase()} ${job.salary_min.toLocaleString()} - ${(job.salary_max || job.salary_min).toLocaleString()} PA`)
                       : 'Not disclosed';
                     const waMsg = `🚀 *Hiring: ${job.title}*\n🏢 *Company:* ${companyName}\n📍 *Location:* ${job.location || 'India'}\n💰 *Salary:* ${salaryTxt}\n\n👉 *Direct Apply in 1 Tap:* ${jobUrl}`;
-                    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(waMsg)}`, '_blank');
+                    window.open(`https://wa.me/?text=${encodeURIComponent(waMsg)}`, '_blank');
                   }}
                   className="bg-[#25D366] hover:bg-[#20ba59] text-white font-bold text-xs px-4 py-2.5 h-auto rounded-xl flex items-center gap-1.5 shadow-md shadow-emerald-600/20"
                 >
                   <MessageCircle className="w-3.5 h-3.5 fill-white" />
-                  Share on WhatsApp
+                  Share on WhatsApp with 2 Friends (Unlock Priority)
                 </Button>
                 <SocialShare
                   contentType="job"

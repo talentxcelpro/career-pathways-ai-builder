@@ -128,6 +128,11 @@ export const ProgrammaticJobsHub: React.FC = () => {
                 lvl.experienceKeywords.map((k) => `experience_level.ilike.%${k}%`).join(',')
             );
           }
+          if (lvl.maxExp <= 2) {
+            for (const excl of ['senior', 'sr.', 'lead', 'manager', 'director', 'vp', 'principal', 'head', 'chief']) {
+              query = query.not('title', 'ilike', `%${excl}%`);
+            }
+          }
         }
 
         if (resolved.mode === 'role-city') {

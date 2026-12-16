@@ -150,6 +150,9 @@ const JobDetailPage                   = lazy(() => import('@/components/products
 const JobSubdomainRedirect            = lazy(() => import('@/components/jobs/JobSubdomainRedirect'));
 const ProgrammaticJobsHub             = lazy(() => import('@/pages/seo/jobs/ProgrammaticJobsHub'));
 import { JobSlugOrRoleCityRoute, IndustryLevelOrRoleCityRoute } from '@/components/jobs/JobSlugOrRoleCityRoute';
+const CompanyRecruitmentHub             = lazy(() => import('./pages/companies/CompanyRecruitmentHub'));
+const CtcInHandCalculatorPage           = lazy(() => import('./pages/seo/CtcInHandCalculatorPage'));
+import { SalarySlugOrGuideRoute } from '@/components/salary/SalarySlugOrGuideRoute';
 const InternationalJobLandingPage     = lazy(() => import('@/components/products/jobmatch/InternationalJobLandingPage').then(m => ({ default: m.InternationalJobLandingPage })));
 const PayScaleProduct                 = lazy(() => import('@/components/products/PayScaleProduct').then(m => ({ default: m.PayScaleProduct })));
 const CampusOSProduct                 = lazy(() => import('@/components/products/CampusOSProduct').then(m => ({ default: m.CampusOSProduct })));
@@ -404,7 +407,7 @@ const App = () => {
             <ScrollRestoration />
             <GoogleAnalytics measurementId="G-CMYNTTNT56" />
             <OptimizedAuthProvider>
-                          <GoogleOneTapLogin autoSelect={true} />
+                          <GoogleOneTapLogin autoSelect={false} requireValueTrigger={true} />
               <VoicePlayerProvider>
               <NotificationProvider>
               <Suspense fallback={<PageFallbackSkeleton />}>
@@ -565,7 +568,9 @@ const App = () => {
                                       <Route path="/employers" element={<RedundantSuffixRedirect target="/" />} />
                                       <Route path="/recruiters" element={<Suspense fallback={<div className="min-h-screen bg-slate-950 flex items-center justify-center text-white">Loading Recruiter OS...</div>}><RecruiterLandingPage /></Suspense>} />
                                       <Route path="/companies" element={<Suspense fallback={null}><Companies /></Suspense>} />
-                                      <Route path="/company/:slug" element={<Suspense fallback={null}><CompanyPublicProfile /></Suspense>} />
+                                      <Route path="/company/:slug/careers-2026" element={<Suspense fallback={null}><CompanyRecruitmentHub /></Suspense>} />
+                <Route path="/company/:slug/careers" element={<Suspense fallback={null}><CompanyRecruitmentHub /></Suspense>} />
+                <Route path="/company/:slug" element={<Suspense fallback={null}><CompanyPublicProfile /></Suspense>} />
                 <Route path="/company/salesforce/jobs/data-engineer" element={<Navigate to="/career-insights" replace />} />
                 <Route path="/company/:company/jobs-in-:city" element={<Suspense fallback={null}><CompanyRoleJobsPage /></Suspense>} />
                 <Route path="/company/:company/salaries/:role" element={<Suspense fallback={null}><CompanyRoleJobsPage /></Suspense>} />
@@ -666,7 +671,8 @@ const App = () => {
                                       <Route path="/negotiation" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Negotiation Coach...</div>}><SalaryAnalyzer defaultTab="negotiation" /></Suspense>} />
                                       <Route path="/goals" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Salary Goals...</div>}><SalaryAnalyzer defaultTab="goals" /></Suspense>} />
                                       <Route path="/skills-gap" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Skills Gap...</div>}><SalaryAnalyzer defaultTab="skills-gap" /></Suspense>} />
-                                      <Route path="/salary/:role" element={<RouteErrorBoundary name="Salary Guide"><Suspense fallback={<div>Loading Salary Guide...</div>}><SalaryGuidePage /></Suspense></RouteErrorBoundary>} />
+                                      <Route path="/salary/ctc-to-in-hand-calculator" element={<RouteErrorBoundary name="CTC Calculator"><Suspense fallback={<div>Loading CTC Calculator...</div>}><CtcInHandCalculatorPage /></Suspense></RouteErrorBoundary>} />
+                <Route path="/salary/:role" element={<RouteErrorBoundary name="Salary Guide"><SalarySlugOrGuideRoute /></RouteErrorBoundary>} />
                                       <Route path="/salary/:role/:location" element={<RouteErrorBoundary name="Salary Guide"><Suspense fallback={<div>Loading Salary Guide...</div>}><SalaryGuidePage /></Suspense></RouteErrorBoundary>} />
                                       <Route path="/analyzer" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Salary Analyzer...</div>}><SalaryAnalyzer /></Suspense>} />
                                       <Route path="/tools/salary-analyzer" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Salary Analyzer...</div>}><SalaryAnalyzer /></Suspense>} />
@@ -744,7 +750,8 @@ const App = () => {
                 <Route path="/salary/goals" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Salary Goals...</div>}><SalaryAnalyzer defaultTab="goals" /></Suspense>} />
                 <Route path="/salary/skills-gap" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Skills Gap...</div>}><SalaryAnalyzer defaultTab="skills-gap" /></Suspense>} />
                 <Route path="/salary/jobs" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Matching Jobs...</div>}><SalaryAnalyzer defaultTab="jobs" /></Suspense>} />
-                <Route path="/salary/:role" element={<RouteErrorBoundary name="Salary Guide"><Suspense fallback={<div>Loading Salary Guide...</div>}><SalaryGuidePage /></Suspense></RouteErrorBoundary>} />
+                <Route path="/salary/ctc-to-in-hand-calculator" element={<RouteErrorBoundary name="CTC Calculator"><Suspense fallback={<div>Loading CTC Calculator...</div>}><CtcInHandCalculatorPage /></Suspense></RouteErrorBoundary>} />
+                <Route path="/salary/:role" element={<RouteErrorBoundary name="Salary Guide"><SalarySlugOrGuideRoute /></RouteErrorBoundary>} />
                 <Route path="/salary/:role/:location" element={<RouteErrorBoundary name="Salary Guide"><Suspense fallback={<div>Loading Salary Guide...</div>}><SalaryGuidePage /></Suspense></RouteErrorBoundary>} />
                 <Route path="/analyzer" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Salary Analyzer...</div>}><SalaryAnalyzer /></Suspense>} />
                 <Route path="/salaries" element={<Suspense fallback={<div className="p-6 text-sm text-muted-foreground">Loading Salary Analyzer...</div>}><SalaryAnalyzer /></Suspense>} />
@@ -1196,6 +1203,8 @@ const App = () => {
                 <Route path="/rankings" element={<Suspense fallback={null}><RankingsHub /></Suspense>} />
                 <Route path="/rankings/:categorySlug" element={<Suspense fallback={null}><LeaderboardPage /></Suspense>} />
                 <Route path="/rankings/:categorySlug/:scopeSlug" element={<Suspense fallback={null}><LeaderboardPage /></Suspense>} />
+                <Route path="/company/:slug/careers-2026" element={<Suspense fallback={null}><CompanyRecruitmentHub /></Suspense>} />
+                <Route path="/company/:slug/careers" element={<Suspense fallback={null}><CompanyRecruitmentHub /></Suspense>} />
                 <Route path="/company/:slug" element={<Suspense fallback={null}><CompanyPublicProfile /></Suspense>} />
                 <Route path="/company/salesforce/jobs/data-engineer" element={<Navigate to="/career-insights" replace />} />
                 <Route path="/ai-career-operating-system" element={<Navigate to="/career-insights" replace />} />

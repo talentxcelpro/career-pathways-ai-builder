@@ -215,27 +215,86 @@ Responsibilities:
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Left Column - Scores and Analysis */}
             <div className="lg:col-span-2 space-y-6">
-              {/* Overall Score */}
+              {/* Overall Score (Always Free) */}
               <ResumeScoreCard score={analysisResult.overallScore} />
-              
-              {/* Score Breakdown */}
-              <ScoreBreakdown 
-                atsScore={analysisResult.atsScore}
-                contentScore={analysisResult.contentScore}
-                sectionsScore={analysisResult.sectionsScore}
-                designScore={analysisResult.designScore}
-                issues={analysisResult.issues}
-              />
-              
-              {/* Job Tailoring */}
-              <JobTailoringSection
-                jobDescription={jobDescription}
-                setJobDescription={setJobDescription}
-                onAnalyze={handleJobAnalysis}
-                isAnalyzing={isAnalyzingJob}
-                onUseSample={handleUseSample}
-                tailoringData={tailoringData}
-              />
+
+              {/* Top 2 Summary Flags (Free) + Value-Gated Deep Breakdown & Tailoring */}
+              {!user ? (
+                <div className="space-y-4">
+                  {Array.isArray(analysisResult.issues) && analysisResult.issues.length > 0 && (
+                    <Card className="border-amber-200 bg-amber-50/60">
+                      <CardContent className="p-4 space-y-2">
+                        <div className="text-xs font-bold text-amber-900 uppercase tracking-wider">
+                          Top 2 Priority ATS Flags Found
+                        </div>
+                        <ul className="space-y-1 text-xs text-amber-800 list-disc pl-4">
+                          {analysisResult.issues.slice(0, 2).map((issue: any, idx: number) => (
+                            <li key={idx}>
+                              {typeof issue === 'string' ? issue : issue?.message || issue?.title || 'Keyword optimization opportunity detected'}
+                            </li>
+                          ))}
+                        </ul>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  <div className="relative rounded-2xl border border-primary/25 overflow-hidden bg-white">
+                    <div className="blur-[5px] pointer-events-none select-none opacity-60 p-4 space-y-4">
+                      <ScoreBreakdown
+                        atsScore={analysisResult.atsScore}
+                        contentScore={analysisResult.contentScore}
+                        sectionsScore={analysisResult.sectionsScore}
+                        designScore={analysisResult.designScore}
+                        issues={analysisResult.issues}
+                      />
+                      <JobTailoringSection
+                        jobDescription={jobDescription}
+                        setJobDescription={setJobDescription}
+                        onAnalyze={handleJobAnalysis}
+                        isAnalyzing={isAnalyzingJob}
+                        onUseSample={handleUseSample}
+                        tailoringData={tailoringData}
+                      />
+                    </div>
+                    <div className="absolute inset-0 bg-white/85 backdrop-blur-[2px] flex items-center justify-center p-5">
+                      <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-5 shadow-lg text-center space-y-3">
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">
+                          <Sparkles className="w-3.5 h-3.5" />
+                          ATS Unlock • {analysisResult.overallScore}/100 Score Ready
+                        </div>
+                        <h3 className="text-base font-bold text-slate-900">
+                          Unlock Your Missing Keywords Matrix, AI Bullet Rewrites &amp; 1-Click Matched Jobs
+                        </h3>
+                        <p className="text-xs text-slate-600">
+                          Continue in 1 click with Google or LinkedIn to view your full section-by-section fix plan.
+                        </p>
+                        <SocialLogin variant="default" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {/* Score Breakdown */}
+                  <ScoreBreakdown
+                    atsScore={analysisResult.atsScore}
+                    contentScore={analysisResult.contentScore}
+                    sectionsScore={analysisResult.sectionsScore}
+                    designScore={analysisResult.designScore}
+                    issues={analysisResult.issues}
+                  />
+
+                  {/* Job Tailoring */}
+                  <JobTailoringSection
+                    jobDescription={jobDescription}
+                    setJobDescription={setJobDescription}
+                    onAnalyze={handleJobAnalysis}
+                    isAnalyzing={isAnalyzingJob}
+                    onUseSample={handleUseSample}
+                    tailoringData={tailoringData}
+                  />
+                </>
+              )}
               
               {/* Action Buttons */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

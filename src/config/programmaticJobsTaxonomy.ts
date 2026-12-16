@@ -225,6 +225,18 @@ export const PROGRAMMATIC_TOP_CITIES = [
   { slug: 'pune', name: 'Pune', aliases: ['pune'] },
   { slug: 'chennai', name: 'Chennai', aliases: ['chennai'] },
   { slug: 'gurgaon', name: 'Gurgaon', aliases: ['gurgaon', 'gurugram'] },
+  { slug: 'belgaum', name: 'Belgaum', aliases: ['belgaum', 'belagavi'] },
+  { slug: 'trichy', name: 'Trichy', aliases: ['trichy', 'tiruchirappalli'] },
+  { slug: 'calicut', name: 'Calicut', aliases: ['calicut', 'kozhikode'] },
+  { slug: 'ranchi', name: 'Ranchi', aliases: ['ranchi'] },
+  { slug: 'salem', name: 'Salem', aliases: ['salem'] },
+  { slug: 'nashik', name: 'Nashik', aliases: ['nashik'] },
+  { slug: 'vadodara', name: 'Vadodara', aliases: ['vadodara', 'baroda'] },
+  { slug: 'coimbatore', name: 'Coimbatore', aliases: ['coimbatore'] },
+  { slug: 'nagpur', name: 'Nagpur', aliases: ['nagpur'] },
+  { slug: 'visakhapatnam', name: 'Visakhapatnam', aliases: ['visakhapatnam', 'vizag'] },
+  { slug: 'mangalore', name: 'Mangalore', aliases: ['mangalore', 'mangaluru'] },
+  { slug: 'india', name: 'India', aliases: ['india', 'remote'] },
 ];
 
 export function findProgrammaticIndustry(slug?: string): ProgrammaticIndustry | undefined {

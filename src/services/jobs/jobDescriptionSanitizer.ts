@@ -51,20 +51,20 @@ function purifyHtml(html: string, options: any): string {
  */
 export function cleanJobSnippet(rawContent?: string | null, maxLength: number = 140): string {
   if (!rawContent || typeof rawContent !== 'string') return '';
+  
+  const decodeEntities = (input: string) =>
+    input
+      .replace(/&amp;/gi, '&')
+      .replace(/&nbsp;|&#160;/gi, ' ')
+      .replace(/&#0*39;|&39;|&rsquo;|&lsquo;/gi, "'")
+      .replace(/&quot;|&rdquo;|&ldquo;/gi, '"')
+      .replace(/&mdash;|&ndash;/gi, '–')
+      .replace(/&hellip;/gi, '...')
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>');
 
-  const decodeEntities = (s: string) =>
-    s
-      .replace(/&amp;/g, '&')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&quot;/g, '"')
-      .replace(/&#0*39;|&apos;/g, "'")
-      .replace(/&nbsp;|&#160;/gi, ' ');
-
-  // Decode twice to handle double-escaped ATS feeds (e.g. &amp;lt;span...&amp;gt; and &amp;nbsp;)
   let text = decodeEntities(decodeEntities(rawContent))
-    .replace(/<[^>]*>/g, ' ') // Strip complete HTML tags
-    .replace(/<[^>]*$/g, ' ') // Strip trailing truncated/unclosed HTML tag
+    .replace(/<[^>]*>/g, ' ') // Strip all HTML tags
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // Convert markdown links [text](url) to text
     .replace(/[*_#`~>]/g, '') // Strip markdown formatting symbols
     .replace(/\s+/g, ' ') // Collapse multiple whitespace to single space
