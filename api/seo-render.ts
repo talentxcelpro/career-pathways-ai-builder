@@ -4,6 +4,13 @@ import { getPublicCompanyUrl, normalizeSlug } from '../src/lib/seo/canonicalUrls
 import { COMPANY_HUB_INDEX_THRESHOLD, matchesCompanyHubAlias } from '../src/lib/seo/companyHubAliases.js';
 import { resolveLegacyJobSlugDisposition, KEEP_200_JOB_NOINDEX_APP_SLUGS } from '../src/lib/seo/legacySlugDisposition.js';
 import { STATIC_JOB_SLUG_REDIRECTS } from '../src/lib/seo/staticJobSlugRedirects.js';
+import {
+  PROGRAMMATIC_INDUSTRIES,
+  PROGRAMMATIC_CAREER_LEVELS,
+  findProgrammaticIndustry,
+  findProgrammaticLevel,
+  parseRoleInCitySlug,
+} from '../src/config/programmaticJobsTaxonomy.js';
 
 const INTERNATIONAL_HUB_SLUGS: Record<string, { roleTitle: string; city: string; country: string; countryCode: string; flag: string; currency: string; metaTitle: string; metaDescription: string; canonicalUrl: string; visaNote: string }> = {
   'data-analyst-dubai-uae': {
@@ -743,7 +750,16 @@ interface HubLiveStats {
   sampleJobs: Array<{ id: string; title: string; company_name: string; location: string; seo_slug: string; employment_type?: string }>;
 }
 
-async function fetchHubLiveStats(opts: { roleSlug?: string; citySlug?: string; companySlug?: string }): Promise<HubLiveStats> {
+async function fetchHubLiveStats(opts: {
+  roleSlug?: string;
+  citySlug?: string;
+  companySlug?: string;
+  industryKeywords?: string[];
+  levelKeywords?: string[];
+  minExp?: number;
+  maxExp?: number;
+  employmentTypes?: string[];
+}): Promise<HubLiveStats> {
   try {
     const restUrl = getSupabaseRestUrl();
     if (!restUrl) return { totalCount: 0, topCompanies: [], topSkills: [], sampleJobs: [] };
@@ -764,6 +780,32 @@ async function fetchHubLiveStats(opts: { roleSlug?: string; citySlug?: string; c
         filters.push(`or=(location.ilike.*${encodeURIComponent(primaryCity)}*,location.ilike.*${encodeURIComponent(altCity)}*)`);
       } else {
         filters.push(`location=ilike.*${encodeURIComponent(primaryCity)}*`);
+      }
+    }
+    if (opts.industryKeywords && opts.industryKeywords.length > 0) {
+      const indOr = opts.industryKeywords
+        .slice(0, 6)
+        .flatMap((kw) => [`industry.ilike.*${encodeURIComponent(kw.trim())}*`, `title.ilike.*${encodeURIComponent(kw.trim())}*`]);
+      if (indOr.length > 0) {
+        filters.push(`or=(${indOr.join(',')})`);
+      }
+    }
+    if (opts.levelKeywords && opts.levelKeywords.length > 0) {
+      const lvlOr: string[] = [];
+      if (typeof opts.minExp === 'number' && typeof opts.maxExp === 'number') {
+        lvlOr.push(`and(min_experience.gte.${opts.minExp},min_experience.lte.${opts.maxExp})`);
+      }
+      for (const kw of opts.levelKeywords.slice(0, 5)) {
+        lvlOr.push(`experience_level.ilike.*${encodeURIComponent(kw.trim())}*`);
+        lvlOr.push(`title.ilike.*${encodeURIComponent(kw.trim())}*`);
+      }
+      if (opts.employmentTypes && opts.employmentTypes.length > 0) {
+        for (const emp of opts.employmentTypes) {
+          lvlOr.push(`employment_type.ilike.*${encodeURIComponent(emp)}*`);
+        }
+      }
+      if (lvlOr.length > 0) {
+        filters.push(`or=(${lvlOr.join(',')})`);
       }
     }
     const qs = filters.length ? `&${filters.join('&')}` : '';
@@ -797,7 +839,7 @@ async function fetchHubLiveStats(opts: { roleSlug?: string; citySlug?: string; c
     }
     const topCompanies = [...compCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => k);
     const topSkills = [...skillCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k]) => k);
-    const sampleJobs = rows.slice(0, 6).map(r => ({
+    const sampleJobs = rows.slice(0, 10).map(r => ({
       id: r.id,
       title: r.title,
       company_name: r.company_name || 'Verified Employer',
@@ -1246,15 +1288,15 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
 
   // 1. Root Homepage
   if (!cleanPath || cleanPath === '') {
-    title = 'TalentXcel – Verified Jobs, ATS Resume Builder & AI Hiring';
-    description = 'Apply to verified jobs in 1 click, build an ATS-ready resume, and get AI career guidance. TalentXcel connects talent and employers from profile to placement.';
+    title = 'TalentXcel – Verified Jobs Across All Industries & Career Levels';
+    description = 'From freshers to executives across IT, finance, healthcare, manufacturing & more—apply to verified jobs in 1 click and build an ATS-ready resume.';
     canonical = 'https://talentxcel.in';
     h1 = 'Your Career. Your Talent. Your Future.';
     bodyContent = `
       <section class="bg-slate-900 border border-slate-800 rounded-3xl p-8 md:p-12 space-y-6 text-center max-w-4xl mx-auto">
         <h1 id="tx-hero-title" class="text-3xl md:text-5xl font-black text-white tracking-tight leading-tight">Your Career. Your Talent. <span class="text-blue-500">Your Future.</span></h1>
         <p id="tx-hero-description" class="text-slate-300 text-sm md:text-base max-w-2xl mx-auto leading-relaxed">
-          Apply to 8,300+ verified jobs in one click, build an ATS-ready resume, and accelerate hiring on one intelligent career platform.
+          From first-time freshers to C-suite leaders across 25+ industries—apply to 8,300+ verified jobs in one click, build an ATS-ready resume, and hire faster.
         </p>
         <div class="flex flex-wrap items-center justify-center gap-4 pt-2">
           <a href="/jobs" class="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm rounded-xl shadow-lg transition">Find Verified Jobs</a>
@@ -2194,6 +2236,174 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
         };
       }
     }
+    // 5A-1: jobs/industry/:industrySlug
+    else if (parts.length === 3 && parts[1] === 'industry' && findProgrammaticIndustry(parts[2])) {
+      const ind = findProgrammaticIndustry(parts[2])!;
+      const hubStats = await fetchHubLiveStats({ industryKeywords: ind.keywords });
+      title = `${ind.name} Jobs (${hubStats.totalCount > 0 ? `${hubStats.totalCount} Live` : '2026 Hiring'}) | TalentXcel`;
+      description = `Explore ${hubStats.totalCount > 0 ? `${hubStats.totalCount}+ ` : ''}verified ${ind.name} jobs from freshers to executives. Avg pay ${ind.avgSalaryRange}. Apply in 1 click on TalentXcel.`;
+      canonical = `https://talentxcel.in/jobs/industry/${ind.slug}`;
+      h1 = `${ind.name} Jobs & Careers`;
+      robotsDirective = hubStats.totalCount > 0 ? 'index, follow' : 'noindex, follow';
+      const jobsHtml = hubStats.sampleJobs.length > 0
+        ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-4 border-t border-slate-800">${hubStats.sampleJobs.map(j => `<a href="/jobs/${escapeHtml(j.seo_slug)}" class="p-4 bg-slate-950 rounded-xl border border-slate-800 hover:border-blue-500 block"><div class="text-sm font-bold text-white">${escapeHtml(j.title)}</div><div class="text-xs text-slate-400 mt-1">${escapeHtml(j.company_name)} &middot; ${escapeHtml(j.location)}</div></a>`).join('')}</div>`
+        : `<div class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs text-slate-300">Explore active hiring across ${PROGRAMMATIC_INDUSTRIES.slice(0, 6).map(i => `<a href="/jobs/industry/${i.slug}" class="text-blue-400 hover:underline mr-3">${escapeHtml(i.name)}</a>`).join('')}</div>`;
+      bodyContent = `
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-xl font-bold text-white">${escapeHtml(ind.name)} Openings</h2>
+            <span class="px-3 py-1 bg-blue-500/10 border border-blue-500/30 text-blue-400 font-mono font-bold text-xs rounded-full">${hubStats.totalCount} Verified Openings</span>
+          </div>
+          <p class="text-slate-300 text-sm leading-relaxed">${escapeHtml(ind.summary)} Typical pay ranges ${escapeHtml(ind.avgSalaryRange)} across ${escapeHtml(ind.topCities.join(', '))}. ATS tip: ${escapeHtml(ind.atsTip)}</p>
+          <div class="flex flex-wrap gap-2">${PROGRAMMATIC_CAREER_LEVELS.map(l => `<a href="/jobs/${ind.slug}/${l.slug}" class="px-3 py-1 bg-slate-800 hover:bg-blue-600 text-slate-200 text-xs rounded-full">${escapeHtml(l.shortName)}</a>`).join('')}</div>
+          ${jobsHtml}
+        </section>
+      `;
+      jsonLdSchema = [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://talentxcel.in/' },
+            { '@type': 'ListItem', position: 2, name: 'Find Jobs', item: 'https://talentxcel.in/jobs' },
+            { '@type': 'ListItem', position: 3, name: ind.name, item: canonical },
+          ],
+        },
+        ...(hubStats.sampleJobs.length > 0 ? [{
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: h1,
+          numberOfItems: hubStats.sampleJobs.length,
+          itemListElement: hubStats.sampleJobs.map((j, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            url: `https://talentxcel.in/jobs/${j.seo_slug}`,
+            name: j.title,
+          })),
+        }] : []),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            { '@type': 'Question', name: `How many verified ${ind.name} jobs are open on TalentXcel?`, acceptedAnswer: { '@type': 'Answer', text: `TalentXcel currently lists ${hubStats.totalCount} active ${ind.name} openings.` } },
+            { '@type': 'Question', name: `What is the average salary in ${ind.name}?`, acceptedAnswer: { '@type': 'Answer', text: `Verified ${ind.name} roles typically pay ${ind.avgSalaryRange}.` } },
+            { '@type': 'Question', name: `Which cities hire most for ${ind.name}?`, acceptedAnswer: { '@type': 'Answer', text: `Top hiring hubs include ${ind.topCities.join(', ')}.` } },
+          ],
+        },
+      ];
+    }
+    // 5A-2: jobs/level/:levelSlug
+    else if (parts.length === 3 && parts[1] === 'level' && findProgrammaticLevel(parts[2])) {
+      const lvl = findProgrammaticLevel(parts[2])!;
+      const hubStats = await fetchHubLiveStats({ levelKeywords: lvl.experienceKeywords, minExp: lvl.minExp, maxExp: lvl.maxExp, employmentTypes: lvl.employmentTypes });
+      title = `${lvl.name} Jobs Across All Industries (2026) | TalentXcel`;
+      description = `Browse ${hubStats.totalCount > 0 ? `${hubStats.totalCount}+ ` : ''}verified ${lvl.name.toLowerCase()} jobs across IT, healthcare, finance, manufacturing & more. Apply in 1 click on TalentXcel.`;
+      canonical = `https://talentxcel.in/jobs/level/${lvl.slug}`;
+      h1 = `${lvl.name} Jobs`;
+      robotsDirective = hubStats.totalCount > 0 ? 'index, follow' : 'noindex, follow';
+      const jobsHtml = hubStats.sampleJobs.length > 0
+        ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-4 border-t border-slate-800">${hubStats.sampleJobs.map(j => `<a href="/jobs/${escapeHtml(j.seo_slug)}" class="p-4 bg-slate-950 rounded-xl border border-slate-800 hover:border-blue-500 block"><div class="text-sm font-bold text-white">${escapeHtml(j.title)}</div><div class="text-xs text-slate-400 mt-1">${escapeHtml(j.company_name)} &middot; ${escapeHtml(j.location)}</div></a>`).join('')}</div>`
+        : `<div class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs text-slate-300">Explore active industries: ${PROGRAMMATIC_INDUSTRIES.slice(0, 6).map(i => `<a href="/jobs/industry/${i.slug}" class="text-blue-400 hover:underline mr-3">${escapeHtml(i.name)}</a>`).join('')}</div>`;
+      bodyContent = `
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-xl font-bold text-white">${escapeHtml(lvl.name)} Opportunities</h2>
+            <span class="px-3 py-1 bg-blue-500/10 border border-blue-500/30 text-blue-400 font-mono font-bold text-xs rounded-full">${hubStats.totalCount} Verified Openings</span>
+          </div>
+          <p class="text-slate-300 text-sm leading-relaxed">${escapeHtml(lvl.summary)} ATS tip: ${escapeHtml(lvl.atsTip)}</p>
+          ${jobsHtml}
+        </section>
+      `;
+      jsonLdSchema = [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://talentxcel.in/' },
+            { '@type': 'ListItem', position: 2, name: 'Find Jobs', item: 'https://talentxcel.in/jobs' },
+            { '@type': 'ListItem', position: 3, name: lvl.name, item: canonical },
+          ],
+        },
+        ...(hubStats.sampleJobs.length > 0 ? [{
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: h1,
+          numberOfItems: hubStats.sampleJobs.length,
+          itemListElement: hubStats.sampleJobs.map((j, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            url: `https://talentxcel.in/jobs/${j.seo_slug}`,
+            name: j.title,
+          })),
+        }] : []),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            { '@type': 'Question', name: `How many verified ${lvl.name} jobs are open on TalentXcel?`, acceptedAnswer: { '@type': 'Answer', text: `TalentXcel currently features ${hubStats.totalCount} active ${lvl.name.toLowerCase()} roles across 25+ industries.` } },
+            { '@type': 'Question', name: `Which sectors hire ${lvl.name.toLowerCase()} candidates?`, acceptedAnswer: { '@type': 'Answer', text: `IT, Finance, Healthcare, Manufacturing, Retail, and Education actively hire ${lvl.name.toLowerCase()} talent.` } },
+            { '@type': 'Question', name: `How can ${lvl.shortName} candidates optimize their resume?`, acceptedAnswer: { '@type': 'Answer', text: lvl.atsTip } },
+          ],
+        },
+      ];
+    }
+    // 5A-3: jobs/:industrySlug/:levelSlug (Industry + Career Level Matrix)
+    else if (parts.length === 3 && findProgrammaticIndustry(parts[1]) && findProgrammaticLevel(parts[2])) {
+      const ind = findProgrammaticIndustry(parts[1])!;
+      const lvl = findProgrammaticLevel(parts[2])!;
+      const hubStats = await fetchHubLiveStats({ industryKeywords: ind.keywords, levelKeywords: lvl.experienceKeywords, minExp: lvl.minExp, maxExp: lvl.maxExp, employmentTypes: lvl.employmentTypes });
+      title = `${lvl.name} ${ind.name} Jobs (2026) | TalentXcel`;
+      description = `Apply to ${hubStats.totalCount > 0 ? `${hubStats.totalCount}+ ` : ''}verified ${lvl.name.toLowerCase()} jobs in ${ind.name}. Avg pay ${ind.avgSalaryRange}. 1-click apply on TalentXcel.`;
+      canonical = `https://talentxcel.in/jobs/${ind.slug}/${lvl.slug}`;
+      h1 = `${lvl.name} ${ind.name} Jobs`;
+      robotsDirective = hubStats.totalCount > 0 ? 'index, follow' : 'noindex, follow';
+      const jobsHtml = hubStats.sampleJobs.length > 0
+        ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-4 border-t border-slate-800">${hubStats.sampleJobs.map(j => `<a href="/jobs/${escapeHtml(j.seo_slug)}" class="p-4 bg-slate-950 rounded-xl border border-slate-800 hover:border-blue-500 block"><div class="text-sm font-bold text-white">${escapeHtml(j.title)}</div><div class="text-xs text-slate-400 mt-1">${escapeHtml(j.company_name)} &middot; ${escapeHtml(j.location)}</div></a>`).join('')}</div>`
+        : `<div class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs text-slate-300">Explore all <a href="/jobs/industry/${ind.slug}" class="text-blue-400 hover:underline">${escapeHtml(ind.name)} Jobs</a> or <a href="/jobs/level/${lvl.slug}" class="text-blue-400 hover:underline">${escapeHtml(lvl.name)} Jobs</a>.</div>`;
+      bodyContent = `
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:p-8 space-y-5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-xl font-bold text-white">${escapeHtml(h1)}</h2>
+            <span class="px-3 py-1 bg-blue-500/10 border border-blue-500/30 text-blue-400 font-mono font-bold text-xs rounded-full">${hubStats.totalCount} Verified Openings</span>
+          </div>
+          <p class="text-slate-300 text-sm leading-relaxed">${escapeHtml(ind.summary)} Typical pay ranges ${escapeHtml(ind.avgSalaryRange)}. ATS tip: ${escapeHtml(lvl.atsTip)}</p>
+          ${jobsHtml}
+        </section>
+      `;
+      jsonLdSchema = [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://talentxcel.in/' },
+            { '@type': 'ListItem', position: 2, name: 'Find Jobs', item: 'https://talentxcel.in/jobs' },
+            { '@type': 'ListItem', position: 3, name: ind.name, item: `https://talentxcel.in/jobs/industry/${ind.slug}` },
+            { '@type': 'ListItem', position: 4, name: lvl.name, item: canonical },
+          ],
+        },
+        ...(hubStats.sampleJobs.length > 0 ? [{
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: h1,
+          numberOfItems: hubStats.sampleJobs.length,
+          itemListElement: hubStats.sampleJobs.map((j, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            url: `https://talentxcel.in/jobs/${j.seo_slug}`,
+            name: j.title,
+          })),
+        }] : []),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            { '@type': 'Question', name: `How many verified ${ind.name} jobs for ${lvl.name} are open on TalentXcel?`, acceptedAnswer: { '@type': 'Answer', text: `TalentXcel currently lists ${hubStats.totalCount} active ${lvl.name.toLowerCase()} opportunities in ${ind.name}.` } },
+            { '@type': 'Question', name: `What is the average salary for ${ind.name}?`, acceptedAnswer: { '@type': 'Answer', text: `Typical packages range ${ind.avgSalaryRange} across top hubs like ${ind.topCities.slice(0, 3).join(', ')}.` } },
+            { '@type': 'Question', name: `How can I pass ATS screening for ${lvl.name} ${ind.name} roles?`, acceptedAnswer: { '@type': 'Answer', text: lvl.atsTip } },
+          ],
+        },
+      ];
+    }
     // 5B: 3 parts: jobs/:role/:city (Rule of 3 enforced, CollectionPage only, zero JobPosting)
     else if (parts.length === 3) {
       const roleSlug = parts[1].toLowerCase();
@@ -2209,12 +2419,39 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
       canonical = `https://talentxcel.in/jobs/${roleSlug}/${citySlug}`;
       h1 = `${roleName} Jobs in ${cityName}`;
       robotsDirective = hubStats.totalCount >= 3 ? 'index, follow' : 'noindex, follow';
-      jsonLdSchema = {
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        "name": `${roleName} Jobs in ${cityName}`,
-        "url": canonical
-      };
+      jsonLdSchema = [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://talentxcel.in/' },
+            { '@type': 'ListItem', position: 2, name: 'Find Jobs', item: 'https://talentxcel.in/jobs' },
+            { '@type': 'ListItem', position: 3, name: cityName, item: `https://talentxcel.in/locations/${citySlug}` },
+            { '@type': 'ListItem', position: 4, name: `${roleName} in ${cityName}`, item: canonical },
+          ],
+        },
+        ...(hubStats.sampleJobs.length > 0 ? [{
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: h1,
+          numberOfItems: hubStats.sampleJobs.length,
+          itemListElement: hubStats.sampleJobs.map((j, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            url: `https://talentxcel.in/jobs/${j.seo_slug}`,
+            name: j.title,
+          })),
+        }] : []),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            { '@type': 'Question', name: `How many ${roleName} jobs in ${cityName} are open right now?`, acceptedAnswer: { '@type': 'Answer', text: `TalentXcel currently lists ${hubStats.totalCount} verified ${roleName} openings in ${cityName}.` } },
+            { '@type': 'Question', name: `Can freshers apply for ${roleName} roles in ${cityName}?`, acceptedAnswer: { '@type': 'Answer', text: `Yes, employers in ${cityName} offer entry-level and trainee ${roleName} tracks alongside experienced roles.` } },
+            { '@type': 'Question', name: `How do I apply faster to ${roleName} jobs on TalentXcel?`, acceptedAnswer: { '@type': 'Answer', text: `Use TalentXcel 1-Click Apply with your verified Career Passport or ATS-checked resume.` } },
+          ],
+        },
+      ];
       const companiesHtml = hubStats.topCompanies.length > 0
         ? `<div class="text-xs text-slate-300"><strong class="text-white">Top Hiring Companies:</strong> ${hubStats.topCompanies.map(c => escapeHtml(c)).join(', ')}</div>`
         : '';
@@ -2241,27 +2478,19 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
         </section>
       `;
     }
-    // 5D: jobs/:role-in-:city (Pattern 1 - Rule of 3 enforced; only match if canonical role + city, otherwise fall through to single job lookup)
-    else if (
-      secondary.includes('-in-') &&
-      (() => {
-        const idx = secondary.indexOf('-in-');
-        const r = secondary.slice(0, idx).toLowerCase();
-        const c = secondary.slice(idx + 4).toLowerCase();
-        return CANONICAL_ROLES_SET.has(r) && CANONICAL_CITIES_SET.has(c);
-      })()
-    ) {
-      const idx = secondary.indexOf('-in-');
-      const roleSlug = secondary.slice(0, idx).toLowerCase();
-      const citySlug = secondary.slice(idx + 4).toLowerCase();
+    // 5D: jobs/:role-in-:city (All-Industries Role + City Programmatic Hub; excludes --at- / -<hex8> job detail slugs)
+    else if (parts.length === 2 && parseRoleInCitySlug(secondary)) {
+      const parsedRC = parseRoleInCitySlug(secondary)!;
+      const roleSlug = parsedRC.roleSlug;
+      const citySlug = parsedRC.citySlug;
       const roleName = formatTitle(roleSlug);
       const cityName = formatTitle(citySlug);
       const hubStats = await fetchHubLiveStats({ roleSlug, citySlug });
-      title = `${roleName} in ${cityName} (${hubStats.totalCount} Jobs) | TalentXcel`.slice(0, 60);
-      description = `Explore ${hubStats.totalCount} verified ${roleName} job vacancies in ${cityName}. Review hiring companies, top skills, and direct application on TalentXcel.`;
+      title = `${roleName} Jobs in ${cityName} (${hubStats.totalCount > 0 ? `${hubStats.totalCount} Live` : '2026'}) | TalentXcel`.slice(0, 68);
+      description = `Apply to ${hubStats.totalCount > 0 ? `${hubStats.totalCount}+ ` : ''}verified ${roleName} jobs in ${cityName}. Compare pay, check ATS resume fit, and apply in 1 click on TalentXcel.`;
       canonical = `https://talentxcel.in/jobs/${roleSlug}-in-${citySlug}`;
       h1 = `${roleName} Jobs in ${cityName}`;
-      robotsDirective = hubStats.totalCount >= 3 ? 'index, follow' : 'noindex, follow';
+      robotsDirective = hubStats.totalCount > 0 ? 'index, follow' : 'noindex, follow';
 
       const companiesHtml = hubStats.topCompanies.length > 0
         ? `<div class="text-xs text-slate-300"><strong class="text-white">Top Hiring Companies:</strong> ${hubStats.topCompanies.map(c => escapeHtml(c)).join(', ')}</div>`
@@ -2290,12 +2519,39 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
           </div>
         </section>
       `;
-      jsonLdSchema = {
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        "name": `${roleName} Jobs in ${cityName}`,
-        "url": canonical
-      };
+      jsonLdSchema = [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://talentxcel.in/' },
+            { '@type': 'ListItem', position: 2, name: 'Find Jobs', item: 'https://talentxcel.in/jobs' },
+            { '@type': 'ListItem', position: 3, name: cityName, item: `https://talentxcel.in/locations/${citySlug}` },
+            { '@type': 'ListItem', position: 4, name: `${roleName} in ${cityName}`, item: canonical },
+          ],
+        },
+        ...(hubStats.sampleJobs.length > 0 ? [{
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          name: h1,
+          numberOfItems: hubStats.sampleJobs.length,
+          itemListElement: hubStats.sampleJobs.map((j, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            url: `https://talentxcel.in/jobs/${j.seo_slug}`,
+            name: j.title,
+          })),
+        }] : []),
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            { '@type': 'Question', name: `How many ${roleName} jobs in ${cityName} are open right now?`, acceptedAnswer: { '@type': 'Answer', text: `TalentXcel currently lists ${hubStats.totalCount} verified ${roleName} openings in ${cityName}.` } },
+            { '@type': 'Question', name: `Can freshers apply for ${roleName} roles in ${cityName}?`, acceptedAnswer: { '@type': 'Answer', text: `Yes, employers in ${cityName} offer entry-level and trainee ${roleName} tracks alongside experienced roles.` } },
+            { '@type': 'Question', name: `How do I apply faster to ${roleName} jobs on TalentXcel?`, acceptedAnswer: { '@type': 'Answer', text: `Use TalentXcel 1-Click Apply with your verified Career Passport or ATS-checked resume.` } },
+          ],
+        },
+      ];
     }
     // 5E: Canonical role hub (e.g. /jobs/software-engineer)
     else if (CANONICAL_ROLES_SET.has(secondary)) {

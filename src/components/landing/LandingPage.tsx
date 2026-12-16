@@ -3,6 +3,7 @@ import { SEOHead } from '@/components/seo/SEOHead';
 import { DEFAULT_TITLE, DEFAULT_DESCRIPTION } from '@/config/seo';
 import { PLATFORM_METRICS } from '@/config/platformMetrics';
 import { AppleHeroSection } from './AppleHeroSection';
+import { IndustryLevelDiscoveryGrid } from './IndustryLevelDiscoveryGrid';
 import { FeaturesSection } from './FeaturesSection';
 import { SEOJobCategories } from '@/components/seo/SEOJobCategories';
 import { SEOLandingPageLinks } from '@/components/seo/SEOLandingPageLinks';
@@ -18,6 +19,7 @@ export const LandingPage = () => {
     <div className="min-h-screen w-full max-w-full overflow-x-hidden">
             <SEOHead title={DEFAULT_TITLE} description={DEFAULT_DESCRIPTION} canonical="https://talentxcel.in/" type="website" />
       <AppleHeroSection />
+      <IndustryLevelDiscoveryGrid />
       <FeaturesSection />
       <SEOJobCategories />
       <SEOLandingPageLinks />

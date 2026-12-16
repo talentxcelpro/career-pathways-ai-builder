@@ -13,6 +13,12 @@ import { INDIAN_INSTITUTIONS_CATALOG } from '../src/data/indianInstitutionsCatal
 import { SEED_PROGRAMS, SEED_SCHOLARSHIPS } from '../src/services/globalEducationService';
 import { CANONICAL_ROLES, CANONICAL_CITIES } from '../src/lib/seo/pseoTaxonomy';
 import { CAREER_TRANSITIONS_CATALOG } from '../src/data/careerPathwaysCatalog';
+import {
+  PROGRAMMATIC_INDUSTRIES,
+  PROGRAMMATIC_CAREER_LEVELS,
+  PROGRAMMATIC_TOP_ROLES,
+  PROGRAMMATIC_TOP_CITIES,
+} from '../src/config/programmaticJobsTaxonomy';
 
 const SUPABASE_URL = process.env.TX_SUPABASE_URL || 'https://dthlgsnakhoftinssokm.supabase.co';
 const SUPABASE_KEY = process.env.TX_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR0aGxnc25ha2hvZnRpbnNzb2ttIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTA4NTMyODksImV4cCI6MjA2NjQyOTI4OX0.PLs-kisnVaPMd6NvO-jL15Qwi0jpheplnCAuFnVYarc';
@@ -202,8 +208,9 @@ export async function generateProductionSitemaps() {
       const from = page * pageSize;
       const to = from + pageSize - 1;
       let { data: chunk, error } = await supabase
-        .from('jobs_live')
+        .from('jobs')
         .select(useFallbackCols ? selectColsFallback : selectColsWithContentUpdated)
+        .eq('is_active', true)
         .range(from, to);
 
       if (error && !useFallbackCols && (error.message?.includes('content_updated_at') || error.message?.includes('listing_verified'))) {
@@ -280,6 +287,50 @@ export async function generateProductionSitemaps() {
     throw e;
   }
   const activeJobEntries = deduplicate(activeJobEntriesList);
+
+  // 2B. Dynamic Programmatic Industry, Career-Level & Role+City Hubs (> 0 live jobs only)
+  const todayIso = new Date().toISOString().split('T')[0];
+  const industryEntriesList: SitemapEntry[] = [];
+  const matchesIndustry = (job: any, keywords: string[]) => {
+    const hay = `${job.title || ''} ${job.industry || ''} ${job.category || ''}`.toLowerCase();
+    return keywords.some((kw) => hay.includes(kw.trim().toLowerCase()));
+  };
+  const matchesLevel = (job: any, lvl: typeof PROGRAMMATIC_CAREER_LEVELS[number]) => {
+    const hay = `${job.title || ''} ${job.experience_level || ''} ${job.employment_type || ''}`.toLowerCase();
+    if (lvl.experienceKeywords.some((k) => hay.includes(k))) return true;
+    if (typeof job.min_experience === 'number' && job.min_experience >= lvl.minExp && job.min_experience <= lvl.maxExp) return true;
+    return false;
+  };
+  for (const ind of PROGRAMMATIC_INDUSTRIES) {
+    const indJobs = liveJobsForHubGate.filter((j) => matchesIndustry(j, ind.keywords));
+    if (indJobs.length > 0) {
+      industryEntriesList.push({ path: `/jobs/industry/${ind.slug}`, changefreq: 'daily', priority: '0.85', lastmod: todayIso });
+      for (const lvl of PROGRAMMATIC_CAREER_LEVELS) {
+        if (indJobs.some((j) => matchesLevel(j, lvl))) {
+          industryEntriesList.push({ path: `/jobs/${ind.slug}/${lvl.slug}`, changefreq: 'daily', priority: '0.8', lastmod: todayIso });
+        }
+      }
+    }
+  }
+  for (const lvl of PROGRAMMATIC_CAREER_LEVELS) {
+    if (liveJobsForHubGate.some((j) => matchesLevel(j, lvl))) {
+      industryEntriesList.push({ path: `/jobs/level/${lvl.slug}`, changefreq: 'daily', priority: '0.85', lastmod: todayIso });
+    }
+  }
+  for (const r of PROGRAMMATIC_TOP_ROLES) {
+    for (const c of PROGRAMMATIC_TOP_CITIES) {
+      const roleTerm = r.name.toLowerCase();
+      const hasMatch = liveJobsForHubGate.some((j) => {
+        const t = (j.title || '').toLowerCase();
+        const loc = (j.location || '').toLowerCase();
+        return t.includes(roleTerm) && c.aliases.some((a) => loc.includes(a));
+      });
+      if (hasMatch) {
+        industryEntriesList.push({ path: `/jobs/${r.slug}-in-${c.slug}`, changefreq: 'daily', priority: '0.8', lastmod: todayIso });
+      }
+    }
+  }
+  const industryEntries = deduplicate(industryEntriesList);
 
   // 3. Fetch Verified Indian Colleges (10,250 primary dossiers only, NO sub-tab facets)
   let allColleges: any[] = [];
@@ -584,21 +635,22 @@ export async function generateProductionSitemaps() {
   // Master segmented configuration array (All 10 Dedicated Production Domains + Supplemental Hubs)
   const sitemapConfig: { filename: string; entries: SitemapEntry[]; origin?: string }[] = [
     { filename: 'sitemap-base.xml', entries: baseEntries, origin: 'https://talentxcel.in' },
-    { filename: 'sitemap-jobs.xml', entries: activeJobEntries, origin: 'https://talentxcel.in' },
-    { filename: 'sitemap-learning.xml', entries: learningEntries, origin: 'https://talentxcel.in' },
-    { filename: 'sitemap-passport.xml', entries: passportEntries, origin: 'https://talentxcel.in' },
-    { filename: 'sitemap-government.xml', entries: governmentEntries, origin: 'https://talentxcel.in' },
-    { filename: 'sitemap-employers.xml', entries: employerEntries, origin: 'https://talentxcel.in' },
-    { filename: 'sitemap-colleges.xml', entries: collegeOverviewEntries, origin: 'https://talentxcel.in' },
-    { filename: 'sitemap-careers.xml', entries: careersEntries, origin: 'https://talentxcel.in' },
-    { filename: 'sitemap-salary.xml', entries: salaryEntries, origin: 'https://talentxcel.in' },
-    { filename: 'sitemap-resume.xml', entries: resumeEntries, origin: 'https://talentxcel.in' },
-    { filename: 'sitemap-career-paths.xml', entries: pathwayEntries, origin: 'https://talentxcel.in' },
+    { filename: 'sitemap-jobs.xml', entries: activeJobEntries, origin: 'https://jobs.talentxcel.in' },
+    { filename: 'sitemap-learning.xml', entries: learningEntries, origin: 'https://learning.talentxcel.in' },
+    { filename: 'sitemap-passport.xml', entries: passportEntries, origin: 'https://passport.talentxcel.in' },
+    { filename: 'sitemap-government.xml', entries: governmentEntries, origin: 'https://government.talentxcel.in' },
+    { filename: 'sitemap-employers.xml', entries: employerEntries, origin: 'https://employers.talentxcel.in' },
+    { filename: 'sitemap-colleges.xml', entries: collegeOverviewEntries, origin: 'https://colleges.talentxcel.in' },
+    { filename: 'sitemap-careers.xml', entries: careersEntries, origin: 'https://careers.talentxcel.in' },
+    { filename: 'sitemap-salary.xml', entries: salaryEntries, origin: 'https://salary.talentxcel.in' },
+    { filename: 'sitemap-resume.xml', entries: resumeEntries, origin: 'https://resume.talentxcel.in' },
+    { filename: 'sitemap-career-paths.xml', entries: pathwayEntries, origin: 'https://careers.talentxcel.in' },
     { filename: 'sitemap-posts.xml', entries: postEntries, origin: 'https://talentxcel.in' },
     { filename: 'sitemap-blog.xml', entries: blogEntries, origin: 'https://talentxcel.in' },
     { filename: 'sitemap-news.xml', entries: newsEntries, origin: 'https://talentxcel.in' },
     { filename: 'sitemap-companies.xml', entries: companyEntries, origin: 'https://talentxcel.in' },
     { filename: 'sitemap-locations.xml', entries: locationEntries, origin: 'https://talentxcel.in' },
+    { filename: 'sitemap-industries.xml', entries: industryEntries, origin: 'https://talentxcel.in' },
     ...(comboEntries.length > 0 ? [{ filename: 'sitemap-combos.xml', entries: comboEntries, origin: 'https://talentxcel.in' }] : []),
     { filename: 'sitemap-services.xml', entries: serviceEntries, origin: 'https://talentxcel.in' },
     { filename: 'sitemap-rankings.xml', entries: rankingsEntries, origin: 'https://talentxcel.in' },

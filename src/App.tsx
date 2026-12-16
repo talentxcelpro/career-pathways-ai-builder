@@ -148,6 +148,8 @@ const ResumeStudioProduct             = lazy(() => import('@/components/products
 const JobMatchProduct                 = lazy(() => import('@/components/products/JobMatchProduct').then(m => ({ default: m.JobMatchProduct })));
 const JobDetailPage                   = lazy(() => import('@/components/products/jobmatch/JobDetailPage').then(m => ({ default: m.JobDetailPage })));
 const JobSubdomainRedirect            = lazy(() => import('@/components/jobs/JobSubdomainRedirect'));
+const ProgrammaticJobsHub             = lazy(() => import('@/pages/seo/jobs/ProgrammaticJobsHub'));
+import { JobSlugOrRoleCityRoute, IndustryLevelOrRoleCityRoute } from '@/components/jobs/JobSlugOrRoleCityRoute';
 const InternationalJobLandingPage     = lazy(() => import('@/components/products/jobmatch/InternationalJobLandingPage').then(m => ({ default: m.InternationalJobLandingPage })));
 const PayScaleProduct                 = lazy(() => import('@/components/products/PayScaleProduct').then(m => ({ default: m.PayScaleProduct })));
 const CampusOSProduct                 = lazy(() => import('@/components/products/CampusOSProduct').then(m => ({ default: m.CampusOSProduct })));
@@ -1100,12 +1102,26 @@ const App = () => {
                   </RouteErrorBoundary>
                 } />
 
-                {/* Specific Job Detail Routes - UUID and slug patterns */}
+                {/* Programmatic Industry & Career-Level Job Hubs */}
+                <Route path="/jobs/industry/:industrySlug" element={
+                  <RouteErrorBoundary name="Industry Jobs Hub">
+                    <Suspense fallback={<div>Loading...</div>}>
+                      <ProgrammaticJobsHub />
+                    </Suspense>
+                  </RouteErrorBoundary>
+                } />
+                <Route path="/jobs/level/:levelSlug" element={
+                  <RouteErrorBoundary name="Career Level Jobs Hub">
+                    <Suspense fallback={<div>Loading...</div>}>
+                      <ProgrammaticJobsHub />
+                    </Suspense>
+                  </RouteErrorBoundary>
+                } />
+
+                {/* Specific Job Detail Routes & Role-in-City Programmatic Hubs */}
                 <Route path="/jobs/:slugOrId" element={
                   <RouteErrorBoundary name="Job Details">
-                    <Suspense fallback={<div>Loading...</div>}>
-                      <JobDetails />
-                    </Suspense>
+                    <JobSlugOrRoleCityRoute />
                   </RouteErrorBoundary>
                 } />
                 
@@ -1154,7 +1170,7 @@ const App = () => {
 
                 {/* Jobs Sitemap Routes - Role, City, Subtopic Combinations */}
                 <Route path="/jobs/:role/:city/:subtopic" element={<Suspense fallback={<div>Loading...</div>}><JobsByRoleCity /></Suspense>} />
-                <Route path="/jobs/:role/:city" element={<Suspense fallback={<div>Loading...</div>}><JobsByRoleCity /></Suspense>} />
+                <Route path="/jobs/:role/:city" element={<IndustryLevelOrRoleCityRoute />} />
                 <Route path="/jobs/:role/:industry/:city" element={<Suspense fallback={<div>Loading...</div>}><JobsByRoleIndustryCity /></Suspense>} />
                 <Route path="/jobs/:role/:skill/:city/:experienceLevel" element={<Suspense fallback={<div>Loading...</div>}><JobsByRoleSkillCityLevel /></Suspense>} />
                 <Route path="/jobs/:role/:salaryRange/:city" element={<Suspense fallback={<div>Loading...</div>}><JobsByRoleSalaryCity /></Suspense>} />

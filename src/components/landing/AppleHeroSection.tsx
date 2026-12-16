@@ -51,7 +51,7 @@ export const AppleHeroSection = () => {
             </h1>
 
             <p id="tx-hero-description" className="text-xs sm:text-base text-slate-600 dark:text-slate-300 leading-snug sm:leading-relaxed max-w-xl">
-              Apply to 8,300+ verified jobs in one click, build an ATS-ready resume, and accelerate hiring on one intelligent career platform.
+              From first-time freshers to C-suite leaders across 25+ industries—apply to 8,300+ verified jobs in one click, build an ATS-ready resume, and hire faster.
             </p>
 
             {/* Primary Dual-Intent CTAs */}
