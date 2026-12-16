@@ -13,10 +13,10 @@ export const SECONDARY_ORIGINS = ['https://talentxcel.net', 'https://www.talentx
 
 export const SITE_NAME = 'TalentXcel';
 
-export const DEFAULT_TITLE = 'TalentXcel | Global Professional Talent Network, Jobs & Career Passport';
+export const DEFAULT_TITLE = 'TalentXcel – Verified Jobs, ATS Resume Builder & AI Hiring';
 
 export const DEFAULT_DESCRIPTION =
-  'TalentXcel brings together professional profiles, job listings, career resources, resume tools, and hiring services.';
+  'Apply to verified jobs in 1 click, build an ATS-ready resume, and get AI career guidance. TalentXcel connects talent and employers from profile to placement.';
 
 export const DEFAULT_OG_IMAGE = `${PRODUCTION_ORIGIN}/assets/og/talentxcel-og-default.png`;
 

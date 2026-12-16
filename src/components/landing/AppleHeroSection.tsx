@@ -27,12 +27,12 @@ export const AppleHeroSection = () => {
         {/* Top Eyebrow / Tagline Row - Compact on Mobile */}
         <div className="flex items-center justify-between gap-2 mb-4 sm:mb-6 pb-2.5 border-b border-border/60">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-muted border border-border text-foreground text-[11px] sm:text-xs font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
-            <span className="truncate">TalentXcel SI — Career &amp; Hiring Intelligence</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+            <span className="truncate">8,300+ Verified Live Jobs &bull; 1-Click Apply</span>
           </div>
           
           <div className="hidden sm:block text-xs font-medium text-muted-foreground">
-            Your skills. Global opportunities.
+            Jobs &bull; ATS Resume &bull; AI Hiring
           </div>
         </div>
 
@@ -43,16 +43,44 @@ export const AppleHeroSection = () => {
           
           {/* Left Column: Headline, Subtitle, Highlights */}
           <div className="lg:col-span-6 text-left space-y-3 sm:space-y-4">
-            <h1 className="text-xl sm:text-2xl lg:text-[26px] font-semibold tracking-tight text-foreground leading-tight lg:whitespace-nowrap">
-              Get Discovered. Get Matched.{' '}
+            <h1 id="tx-hero-title" className="text-2xl sm:text-3xl lg:text-[34px] font-bold tracking-tight text-foreground leading-tight">
+              Your Career. Your Talent.{' '}
               <span className="text-primary">
-                Get Hired Worldwide.
+                Your Future.
               </span>
             </h1>
 
-            <p className="text-xs sm:text-base text-slate-600 dark:text-slate-300 leading-snug sm:leading-relaxed max-w-xl">
-              Powered by <strong className="font-semibold text-slate-900 dark:text-white">TalentXcel SI</strong> — context-aware career and talent intelligence from profile to placement. Select your goal below to get started instantly.
+            <p id="tx-hero-description" className="text-xs sm:text-base text-slate-600 dark:text-slate-300 leading-snug sm:leading-relaxed max-w-xl">
+              Apply to 8,300+ verified jobs in one click, build an ATS-ready resume, and accelerate hiring on one intelligent career platform.
             </p>
+
+            {/* Primary Dual-Intent CTAs */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                to="/jobs"
+                onClick={() => handleIntentClick('job', '/jobs')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-all active:scale-[0.98]"
+              >
+                <Briefcase className="w-4 h-4" />
+                <span>Find Verified Jobs</span>
+              </Link>
+              <Link
+                to="/recruiters"
+                onClick={() => handleIntentClick('hire', '/recruiters')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 text-sm font-bold transition-all active:scale-[0.98]"
+              >
+                <Building2 className="w-4 h-4" />
+                <span>Hire Talent</span>
+              </Link>
+            </div>
+
+            {/* Subtle Tech Identity Badge */}
+            <div className="pt-0.5">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted/80 border border-border/70 text-[11px] font-medium text-muted-foreground">
+                <Sparkles className="w-3 h-3 text-primary shrink-0" />
+                <span>Powered by TalentXcel SI — Context-Aware Career &amp; Talent Intelligence</span>
+              </span>
+            </div>
 
             {/* 3 Trust/Feature Badges (Desktop & Tablet) */}
             <div className="hidden sm:flex flex-wrap items-center gap-4 sm:gap-6 pt-1">

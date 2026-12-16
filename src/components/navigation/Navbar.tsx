@@ -111,15 +111,16 @@ export const Navbar = () => {
     }
   };
 
-  // Social-First Primary Navigation Items
+  // Social-First Primary Navigation Items (Aligned to 6 Core Google Sitelinks)
   const socialNavItems = [
-    { to: "/network",      label: "Network",      icon: Users },
-    { to: "/jobs",         label: "Jobs",         icon: Briefcase },
-    { to: "/talent",       label: "Talent",       icon: Sparkles },
-    { to: "/reels",        label: "Reels",        icon: PlayCircle },
-    { to: "/communities",  label: "Communities",  icon: Globe },
-    { to: "/messages",     label: "Messages",     icon: MessageSquare },
-    { to: "/dashboard?view=role", label: "Recruiter OS", icon: Building2 },
+    { to: "/jobs",            label: "Find Jobs",            icon: Briefcase },
+    { to: "/resume",          label: "AI Resume Builder",    icon: BookOpen },
+    { to: "/ai-career-coach", label: "AI Career Coach",      icon: Compass },
+    { to: "/recruiters",      label: "Hire Talent",          icon: Building2 },
+    { to: "/career-insights", label: "Career Insights",      icon: Award },
+    { to: "/network",         label: "Professional Network", icon: Users },
+    { to: "/communities",     label: "Communities",          icon: Globe },
+    { to: "/messages",        label: "Messages",             icon: MessageSquare },
   ];
 
   // Three-Intent Organized Explore Menu
@@ -495,7 +496,7 @@ export const Navbar = () => {
                     </Link>
                   </>
                 ) : (
-                  socialNavItems.slice(0, 5).map(item => {
+                  socialNavItems.slice(0, 6).map(item => {
                     const Icon = item.icon;
                     const isActive = isCurrentPath(item.to);
                     return (
@@ -520,7 +521,7 @@ export const Navbar = () => {
                 className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 shadow-md shadow-blue-500/30 transition-all border border-blue-400/30"
               >
                 <Sparkles className="h-3.5 w-3.5 text-blue-200" />
-                <span>{isJobsUniverse ? 'Post a Job (Hire) →' : 'Hire Talent (Recruiter OS) →'}</span>
+                <span>{isJobsUniverse ? 'Post a Job' : 'Hire Talent'}</span>
               </Link>
               
               <Button 

@@ -41,27 +41,27 @@ export const Footer = () => {
             <ul className="space-y-2">
               <li>
                 <Link to="/jobs" className="text-background/70 hover:text-background transition-colors text-sm">
-                  Search Verified Jobs
+                  Find Jobs
                 </Link>
               </li>
               <li>
                 <Link to="/resume" className="text-background/70 hover:text-background transition-colors text-sm">
-                  SI Resume Builder
+                  AI Resume Builder
                 </Link>
               </li>
               <li>
-                <Link to="/colleges" className="text-background/70 hover:text-background transition-colors text-sm">
-                  Indian Colleges &amp; Universities
+                <Link to="/ai-career-coach" className="text-background/70 hover:text-background transition-colors text-sm">
+                  AI Career Coach
                 </Link>
               </li>
               <li>
-                <Link to="/learning" className="text-background/70 hover:text-background transition-colors text-sm">
-                  Career Learning Hub
+                <Link to="/recruiters" className="text-background/70 hover:text-background transition-colors text-sm">
+                  Hire Talent
                 </Link>
               </li>
               <li>
-                <Link to="/passport" className="text-background/70 hover:text-background transition-colors text-sm">
-                  Career Passport
+                <Link to="/career-insights" className="text-background/70 hover:text-background transition-colors text-sm">
+                  Career Insights
                 </Link>
               </li>
               <li>

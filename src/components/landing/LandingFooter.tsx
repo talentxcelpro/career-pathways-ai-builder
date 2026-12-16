@@ -5,18 +5,18 @@ import { SubdomainMeshFooter } from '@/components/navigation/SubdomainMeshFooter
 
 export const LandingFooter: React.FC = () => {
   const platformLinks = [
-    { name: 'Search Verified Jobs', href: '/jobs' },
+    { name: 'Find Jobs', href: '/jobs' },
+    { name: 'AI Resume Builder', href: '/resume' },
+    { name: 'AI Career Coach', href: '/ai-career-coach' },
+    { name: 'Hire Talent', href: '/recruiters' },
+    { name: 'Career Insights', href: '/career-insights' },
+    { name: 'Professional Network', href: '/network' },
     { name: 'Free ATS Resume Checker', href: '/resume/ats-check' },
-    { name: 'AI Resume Builder', href: '/resume/build' },
-    { name: 'Professional Network & Directory', href: '/network' },
-    { name: 'Career Passport & TalentScore', href: '/passport' },
     { name: 'Salary Intelligence & Curves', href: '/salary' },
-    { name: 'Career Pathways & Roadmaps', href: '/career-map' },
+    { name: 'Career Passport & TalentScore', href: '/passport' },
     { name: 'Top Companies & Employers', href: '/companies' },
     { name: 'Colleges & Institutions', href: '/colleges' },
     { name: 'Government & PSU Jobs', href: '/government-jobs' },
-    { name: 'Recruiter OS for Employers', href: '/recruiters' },
-    { name: 'Career Reels', href: '/reels' },
   ];
 
   const companyLinks = [
