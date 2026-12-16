@@ -111,14 +111,15 @@ export const Navbar = () => {
     }
   };
 
-  // Social-First Primary Navigation Items (Aligned to 6 Core Google Sitelinks)
+  // Social-First Primary Navigation Items
   const socialNavItems = [
     { to: "/jobs",            label: "Find Jobs",            icon: Briefcase },
     { to: "/resume",          label: "AI Resume Builder",    icon: BookOpen },
     { to: "/ai-career-coach", label: "AI Career Coach",      icon: Compass },
-    { to: "/recruiters",      label: "Hire Talent",          icon: Building2 },
-    { to: "/career-insights", label: "Career Insights",      icon: Award },
     { to: "/network",         label: "Professional Network", icon: Users },
+    { to: "/passport",        label: "Career Passport",      icon: User },
+    { to: "/career-insights", label: "Career Insights",      icon: Award },
+    { to: "/recruiters",      label: "Hire Talent",          icon: Building2 },
     { to: "/communities",     label: "Communities",          icon: Globe },
     { to: "/messages",        label: "Messages",             icon: MessageSquare },
   ];
@@ -129,7 +130,7 @@ export const Navbar = () => {
       label: "Find a Job",
       color: "text-blue-400",
       items: [
-        { to: "/jobs",             label: "Browse Jobs",          desc: "Millions of live opportunities",       icon: Briefcase },
+        { to: "/jobs",             label: "Browse Jobs",          desc: "Verified openings across industries", icon: Briefcase },
         { to: "/government-jobs",  label: "Government Jobs",      desc: "PSU, UPSC & state roles",             icon: Award },
         { to: "/resume/ats-check", label: "ATS Resume Check",     desc: "SI-powered resume score",             icon: BookOpen },
         { to: "/jobs/applied",     label: "My Applications",      desc: "Track your active applications",      icon: Layers },
@@ -142,9 +143,11 @@ export const Navbar = () => {
         { to: "/passport",   label: "Career Passport",    desc: "Universal profile & TalentScore", icon: User },
         { to: "/career-map", label: "Career Map",         desc: "Skill progression trajectories",  icon: Compass },
         { to: "/learning",   label: "Learning & Skills",  desc: "High-income credentials",         icon: Zap },
-        { to: "/rankings",   label: "Salary & Rankings",  desc: "Compensation benchmarks",         icon: Award },
+        { to: "/salary/ctc-to-in-hand-calculator", label: "CTC In-Hand Calculator", desc: "FY 2026-27 take-home tax tool", icon: Award },
         { to: "/colleges",   label: "10,250+ Colleges",   desc: "NIRF rankings & placement stats", icon: Globe },
         { to: "/companies",  label: "Companies",          desc: "Explore verified employer pages", icon: Building2 },
+        { to: "/communities", label: "Communities",       desc: "Industry groups & discussions",   icon: Users },
+        { to: "/reels",      label: "Career Reels",       desc: "Short career & hiring videos",    icon: PlayCircle },
       ],
     },
     {
@@ -223,11 +226,11 @@ export const Navbar = () => {
       "bg-[#0b0f19] text-white shadow-md border-b border-slate-800/80 sticky top-0 z-50",
       isNetworkPage && "hidden md:block"
     )}>
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-14">
+      <div className="max-w-[1440px] mx-auto px-2 sm:px-4">
+        <div className="flex justify-between items-center h-14 gap-2">
           
           {/* Executive Brand Identity */}
-          <div className="flex items-center shrink-0 mr-1.5 sm:mr-6 gap-1.5 sm:gap-2">
+          <div className="flex items-center shrink-0 mr-1 sm:mr-2 gap-1.5 sm:gap-2">
             <Link to={isJobsUniverse ? "/jobs" : "/"} className="flex items-center shrink-0 gap-2">
               <TalentXcelLogo iconSize={24} textSize="text-sm sm:text-base md:text-lg" theme="dark" />
               {productBadge && (
@@ -240,16 +243,17 @@ export const Navbar = () => {
 
           {user ? (
             <>
-              {/* Social-First Navigation Bar */}
-              <div className="hidden md:flex items-center gap-0.5 min-w-0 shrink overflow-hidden">
-                {socialNavItems.map((item) => {
+              {/* Social-First Navigation Bar + Always-Visible Explore Modules */}
+              <div className="hidden md:flex items-center gap-0.5 min-w-0 shrink">
+                <div className="flex items-center gap-0.5 min-w-0 overflow-x-auto no-scrollbar">
+                {socialNavItems.slice(0, 6).map((item) => {
                   const isActive = isCurrentPath(item.to);
                   const Icon = item.icon;
                   return (
                     <Link
                       key={item.label}
                       to={item.to}
-                      className={`flex items-center gap-1 px-2 xl:px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap shrink-0
+                      className={`flex items-center gap-1 px-1.5 xl:px-2 py-1.5 rounded-xl text-[11px] xl:text-xs font-semibold transition-all whitespace-nowrap shrink-0
                         ${isActive 
                           ? 'bg-blue-600 text-white shadow-sm font-bold' 
                           : 'text-slate-300 hover:text-white hover:bg-white/10'
@@ -260,11 +264,12 @@ export const Navbar = () => {
                     </Link>
                   );
                 })}
+                </div>
 
-                {/* Three-Intent Explore Dropdown */}
+                {/* Three-Intent Explore Dropdown (Always Visible, Never Clipped) */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className="flex items-center gap-1 px-2 xl:px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-white/10 transition-all whitespace-nowrap shrink-0">
+                    <button className="flex items-center gap-1 px-2 xl:px-2.5 py-1.5 rounded-xl text-[11px] xl:text-xs font-semibold text-slate-200 hover:text-white bg-white/5 hover:bg-white/15 border border-slate-700/70 transition-all whitespace-nowrap shrink-0 ml-1">
                       <span>Explore</span>
                       <ChevronDown className="h-3 w-3 shrink-0" />
                     </button>
@@ -302,8 +307,8 @@ export const Navbar = () => {
               </div>
 
               {/* Top Right: Universal Search + Workspace Mode + Notifications + User Avatar */}
-              <div className="flex items-center space-x-2 shrink-0">
-                <div className="hidden xl:block">
+              <div className="flex items-center space-x-1.5 shrink-0">
+                <div className="hidden lg:block">
                   <UniversalSearch />
                 </div>
                 
@@ -496,34 +501,68 @@ export const Navbar = () => {
                     </Link>
                   </>
                 ) : (
-                  socialNavItems.slice(0, 6).map(item => {
-                    const Icon = item.icon;
-                    const isActive = isCurrentPath(item.to);
-                    return (
-                      <Link
-                        key={item.label}
-                        to={item.to}
-                        className={`flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap
-                          ${isActive ? 'bg-blue-600 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-white/10'}`}
-                      >
-                        <Icon className="h-3.5 w-3.5 text-slate-400" />
-                        <span>{item.label}</span>
-                      </Link>
-                    );
-                  })
+                  <>
+                    {socialNavItems.slice(0, 6).map(item => {
+                      const Icon = item.icon;
+                      const isActive = isCurrentPath(item.to);
+                      return (
+                        <Link
+                          key={item.label}
+                          to={item.to}
+                          className={`flex items-center gap-1 px-1.5 xl:px-2 py-1.5 rounded-xl text-[11px] xl:text-xs font-semibold transition-all whitespace-nowrap
+                            ${isActive ? 'bg-blue-600 text-white font-bold' : 'text-slate-300 hover:text-white hover:bg-white/10'}`}
+                        >
+                          <Icon className="h-3.5 w-3.5 text-slate-400" />
+                          <span>{item.label}</span>
+                        </Link>
+                      );
+                    })}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button className="flex items-center gap-1 px-2 py-1.5 rounded-xl text-[11px] xl:text-xs font-semibold text-slate-200 hover:text-white bg-white/5 hover:bg-white/15 border border-slate-700/70 transition-all whitespace-nowrap shrink-0 ml-1">
+                          <span>Explore</span>
+                          <ChevronDown className="h-3 w-3 shrink-0" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent className="w-[600px] bg-slate-900 border-slate-800 text-white p-3 shadow-2xl" align="start">
+                        <div className="grid grid-cols-3 gap-4">
+                          {intentGroups.map((group) => (
+                            <div key={group.label}>
+                              <p className={`text-[10px] font-black uppercase tracking-widest mb-2 ${group.color}`}>
+                                {group.label}
+                              </p>
+                              <div className="space-y-0.5">
+                                {group.items.map((item) => {
+                                  const ItemIcon = item.icon;
+                                  return (
+                                    <DropdownMenuItem
+                                      key={item.label}
+                                      onClick={() => navigate(item.to)}
+                                      className="flex items-start gap-2 p-1.5 rounded-lg hover:bg-slate-800 focus:bg-slate-800 cursor-pointer"
+                                    >
+                                      <ItemIcon className="h-3.5 w-3.5 text-slate-400 mt-0.5 shrink-0" />
+                                      <div>
+                                        <p className="text-xs font-semibold text-slate-200 leading-tight">{item.label}</p>
+                                        <p className="text-[10px] text-slate-500 leading-tight">{item.desc}</p>
+                                      </div>
+                                    </DropdownMenuItem>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </>
                 )}
               </div>
 
               
-              {/* Clear Recruiter Entry Door */}
-              <Link
-                to="/recruiters"
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 shadow-md shadow-blue-500/30 transition-all border border-blue-400/30"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-blue-200" />
-                <span>{isJobsUniverse ? 'Post a Job' : 'Hire Talent'}</span>
-              </Link>
-              
+              <div className="hidden xl:block">
+                <UniversalSearch />
+              </div>
+
               <Button 
                 onClick={() => navigate('/auth/login')}
                 variant="ghost" 
@@ -541,6 +580,15 @@ export const Navbar = () => {
                 <span className="hidden sm:inline">Join Network</span>
                 <span className="sm:hidden">Join</span>
               </Button>
+
+              {/* Clear Recruiter Entry Door (Last) */}
+              <Link
+                to="/recruiters"
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 shadow-md shadow-blue-500/30 transition-all border border-blue-400/30 whitespace-nowrap shrink-0"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-blue-200" />
+                <span>{isJobsUniverse ? 'Post a Job' : 'Hire Talent'}</span>
+              </Link>
             </div>
           )}
 

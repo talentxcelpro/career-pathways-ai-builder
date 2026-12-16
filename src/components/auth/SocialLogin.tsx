@@ -190,6 +190,8 @@ export const SocialLogin: React.FC<SocialLoginProps> = ({
           context: 'signin',
           auto_select: false,
           itp_support: true,
+          use_fedcm_for_prompt: true,
+          use_fedcm_for_button: true,
         });
 
         gsiButtonRef.current.innerHTML = '';
