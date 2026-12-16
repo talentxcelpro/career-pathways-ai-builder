@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ import { ResumePreview } from '@/components/resume/checker/ResumePreview';
 import { toast } from 'sonner';
 import { Upload, FileCheck, ArrowLeft, Sparkles, Share2 } from 'lucide-react';
 import { SocialLogin } from '@/components/auth/SocialLogin';
+import { ViralGrowthShareCard } from '@/components/growth/ViralGrowthShareCard';
 
 interface ResumeAnalysisResult {
   overallScore: number;
@@ -186,6 +188,11 @@ Responsibilities:
   if (analysisResult) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+        <Helmet>
+          <title>Free ATS Resume Checker &amp; Score Analyzer (2026) | TalentXcel</title>
+          <meta name="description" content="Check your resume ATS score free in seconds. Get instant keyword matching, section feedback, and 1-click job matches on TalentXcel." />
+          <link rel="canonical" href="https://talentxcel.in/tools/ats-checker" />
+        </Helmet>
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="mb-8">
@@ -258,6 +265,12 @@ Responsibilities:
                 </Button>
               </div>
 
+              <ViralGrowthShareCard
+                userId={user?.id}
+                atsScore={analysisResult.overallScore}
+                context="ats"
+              />
+
               {!user && (
                 <Card className="border-primary/20 bg-white/95 shadow-sm">
                   <CardContent className="p-5">
@@ -288,6 +301,11 @@ Responsibilities:
   // Upload view
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+      <Helmet>
+        <title>Free ATS Resume Checker &amp; Score Analyzer (2026) | TalentXcel</title>
+        <meta name="description" content="Check your resume ATS score free in seconds. Get instant keyword matching, section feedback, and 1-click job matches on TalentXcel." />
+        <link rel="canonical" href="https://talentxcel.in/tools/ats-checker" />
+      </Helmet>
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">

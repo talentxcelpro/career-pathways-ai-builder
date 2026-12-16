@@ -444,7 +444,7 @@ export default function AboutTalentXcelAI() {
 
       {/* ── Footer ───────────────────────────────────────── */}
       <footer className="py-8 border-t border-slate-800 text-center text-xs text-slate-500">
-        <p>© 2026 TalentXcel Services Private Limited. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} TalentXcel Services Private Limited. All rights reserved.</p>
         <p className="mt-2 space-x-3">
           <span className="text-slate-400">Official Website:</span> <a href="https://talentxcel.in" className="text-blue-400 hover:underline">talentxcel.in</a>
           <span className="text-slate-700">·</span>

@@ -1211,16 +1211,13 @@ const App = () => {
                 <Route path="/benchmarks/tier-2-city-jobs-index-2026" element={<Suspense fallback={<div className="p-8 text-center text-sm text-muted-foreground">Loading Tier-2 Jobs Index...</div>}><Tier2CityJobsIndex2026 /></Suspense>} />
                 <Route path="/benchmarks" element={<Navigate to="/benchmarks/india-tech-salary-report-2026" replace />} />
                                 
-                                {navItems.map((item: NavItem) => {
-                                  console.log('🔍 Registering route:', item.to, 'Title:', item.title);
-                                  return (
+                                {navItems.map((item: NavItem) => (
                                     <Route 
                                       key={item.to} 
                                       path={item.to} 
                                       element={item.page}
                                     />
-                                  );
-                                })}
+                                ))}
 
                                  {/* First-class Public Profile route (e.g. /profile/first-middle-last or /profile/first-last) */}
                                  {/* Vanity Career Passport & Viral Peer Endorsements (High-Converting PLG Engine) */}

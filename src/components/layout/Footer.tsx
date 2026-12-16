@@ -31,7 +31,7 @@ export const Footer = () => {
               India's AI career platform for jobs, resumes, colleges, learning, career passports and professional networking.
             </p>
             <p className="text-background/50 text-xs">
-              © 2026 TalentXcel Services Pvt Ltd. All rights reserved.
+              © {new Date().getFullYear()} TalentXcel Services Pvt Ltd. All rights reserved.
             </p>
           </div>
 
@@ -211,7 +211,7 @@ export const Footer = () => {
             Ecosystem: <a href="https://chatrchat.in" target="_blank" rel="noopener noreferrer" className="hover:underline text-background/70 font-semibold">ChatrChat for Business</a> • <a href="https://talentxcel.co.in" target="_blank" rel="noopener noreferrer" className="hover:underline text-background/70">TalentXcel Corporate</a> • <a href="https://chatr.chat" target="_blank" rel="noopener noreferrer" className="hover:underline text-background/70">Chatr Messenger</a>
           </p>
           <p className="text-background/40 text-xs">
-            © 2026 TalentXcel Services Pvt Ltd. All rights reserved.
+            © {new Date().getFullYear()} TalentXcel Services Pvt Ltd. All rights reserved.
           </p>
         </div>
       </div>

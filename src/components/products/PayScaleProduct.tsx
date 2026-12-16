@@ -71,7 +71,7 @@ export const PayScaleProduct: React.FC = () => {
           name="description" 
           content="India's leading Salary Intelligence platform. Smart CTC to in-hand calculator, Old vs New Tax Regime optimization (FY 2025-26 & 2026-27), role benchmarks, and enterprise compensation bands." 
         />
-        <link rel="canonical" href="https://talentxcel.in/salary" />
+        <link rel="canonical" href="https://salary.talentxcel.in/" />
       </Helmet>
 
       {/* Dedicated Header for PayScale Universe (Zero double navbar) */}
@@ -141,25 +141,25 @@ export const PayScaleProduct: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-400">
             <div>
-              © 2026 TalentXcel Technologies India Pvt Ltd. All salary benchmarks and tax computations are illustrative and statutory compliant.
+              © {new Date().getFullYear()} TalentXcel Technologies India Pvt Ltd. All salary benchmarks and tax computations are illustrative and statutory compliant.
             </div>
             <div className="flex items-center gap-3">
               <a 
-                href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://jobs.localhost:8080' : 'https://talentxcel.in/jobs'} 
+                href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://jobs.localhost:8080' : 'https://jobs.talentxcel.in'} 
                 className="hover:text-slate-700 transition-colors"
               >
                 Jobs Portal
               </a>
               <span>•</span>
               <a 
-                href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://careers.localhost:8080' : 'https://talentxcel.in/career-map'} 
+                href={typeof window !== 'undefined' && window.location.hostname.includes('localhost') ? 'http://careers.localhost:8080' : 'https://careers.talentxcel.in'} 
                 className="hover:text-slate-700 transition-colors"
               >
                 Career Pathfinder
               </a>
               <span>•</span>
               <a 
-                href="https://talentxcel.in/learning" 
+                href="https://learning.talentxcel.in" 
                 className="hover:text-slate-700 transition-colors"
               >
                 SkillPods LMS

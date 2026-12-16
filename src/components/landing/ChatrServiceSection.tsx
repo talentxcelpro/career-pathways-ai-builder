@@ -131,7 +131,7 @@ export const ChatrServiceSection: React.FC = () => {
         {/* Footer Compliance */}
         <div className="text-center pt-8 border-t border-border/30">
           <p className="text-xs text-muted-foreground mb-1">
-            © 2026 TalentXcel Services Pvt Ltd
+            © {new Date().getFullYear()} TalentXcel Services Pvt Ltd
           </p>
           <p className="text-xs text-muted-foreground/70">
             CHATR (chatr.chat / chatrchat.in) is an official brand and communication service operated by TalentXcel Services Pvt Ltd.

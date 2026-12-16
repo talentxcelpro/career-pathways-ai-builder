@@ -156,7 +156,10 @@ export const DEPLOYMENT_UNITS = {
   },
 };
 
-export function resolveCanaryCanonical(cleanPath: string, _targetUniverse: string): string {
+export function resolveCanaryCanonical(cleanPath: string, targetUniverse: string): string {
+  if (targetUniverse === 'SALARY') {
+    return `https://salary.talentxcel.in${cleanPath ? '/' + cleanPath : ''}`;
+  }
   return `https://talentxcel.in${cleanPath ? '/' + cleanPath : ''}`;
 }
 
@@ -174,8 +177,8 @@ export function resolveSeoMeta(
         };
       case 'salary-role':
         return {
-          title: `${entityName} Salary in ${extra.city || 'India'} (2026) — Freshers & Senior Pay | TalentXcel`,
-          description: `Check 2026 ${entityName} salary range in ${extra.city || 'India'} for freshers, mid-level & senior roles. Compare top-paying companies and apply to open roles on TalentXcel.`
+          title: `${entityName} Salary Guide in ${extra.city || 'India'} (2026 Benchmark) | TalentXcel`,
+          description: `Explore verified compensation benchmarks, salary curves, and market ranges for ${entityName} in ${extra.city || 'India'} on TalentXcel Salary Intelligence.`
         };
       case 'college':
         return {
@@ -184,8 +187,8 @@ export function resolveSeoMeta(
         };
       case 'job':
         return {
-          title: `${extra.title} at ${extra.company} (${extra.location}) — Apply Now | TalentXcel`,
-          description: `Apply now for ${extra.title} at ${extra.company} in ${extra.location}. Direct 1-click apply, verified role details & instant alerts on TalentXcel.`
+          title: `${extra.title} at ${extra.company} (${extra.location}) | TalentXcel`,
+          description: `Apply for ${extra.title} at ${extra.company} in ${extra.location}. Verified employment terms and fast direct application on TalentXcel.`
         };
       case 'location':
         return {
@@ -647,7 +650,7 @@ function notFoundResponse(cleanPath: string, isDebug: boolean = false, isProfile
             <nav class="hidden md:flex gap-6 text-sm font-medium text-slate-300">
               <a href="https://talentxcel.in/jobs" class="hover:text-white">Jobs</a>
               <a href="https://talentxcel.in/colleges" class="hover:text-white">Colleges</a>
-              <a href="https://talentxcel.in/salary" class="hover:text-white">Salaries</a>
+              <a href="https://salary.talentxcel.in/salary" class="hover:text-white">Salaries</a>
               <a href="https://talentxcel.in/resume" class="hover:text-white">Resume</a>
               <a href="https://talentxcel.in/directory" class="hover:text-white">Directory</a>
             </nav>
@@ -666,7 +669,7 @@ function notFoundResponse(cleanPath: string, isDebug: boolean = false, isProfile
           <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
             <a href="https://talentxcel.in/jobs" class="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm rounded-xl shadow-lg transition">Explore Active Jobs &rarr;</a>
             <a href="https://talentxcel.in/colleges" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm rounded-xl border border-slate-700 transition">Browse Colleges</a>
-            <a href="https://talentxcel.in/salary" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm rounded-xl border border-slate-700 transition">Salary Intelligence</a>
+            <a href="https://salary.talentxcel.in/salary" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm rounded-xl border border-slate-700 transition">Salary Intelligence</a>
           </div>
         </main>
       </div>
@@ -939,7 +942,8 @@ export default async function handler(req: Request) {
   const aliasRedirects: Record<string, string> = {
     'talentscore': 'https://talentxcel.in/talent-score',
     'ats-check': 'https://talentxcel.in/resume/ats-check',
-    'employer': 'https://talentxcel.in/employers',
+    'employers': 'https://employers.talentxcel.in/',
+    'employer': 'https://employers.talentxcel.in/',
   };
   if (aliasRedirects[cleanPath]) {
     return new Response(null, {
@@ -2018,7 +2022,7 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
   }
   // 4. Jobs Root Hub
   else if (cleanPath === 'jobs' || (prefix === 'jobs' && !secondary)) {
-    title = 'Verified Jobs in India (2,276 Openings) | TalentXcel';
+    title = 'Verified Jobs in India & Worldwide (6,800+ Live Openings) | TalentXcel';
     description = 'Browse technology and engineering job listings on TalentXcel. Review verified employer requirements, technology stacks, and direct application options.';
     canonical = 'https://talentxcel.in/jobs';
     h1 = 'Explore Technology & Engineering Jobs';
@@ -2514,13 +2518,10 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
         title = 'BHEL Haridwar Careers: Cloud & Tech Jobs | TalentXcel';
       } else {
         const compactCompany = company.replace(/ Limited| Pvt Ltd| Ltd/gi, '').trim();
-        const yearTitle = `${jobTitle} at ${compactCompany} (${cityLoc}, 2026) | TalentXcel`;
         const baseTitle = `${jobTitle} at ${compactCompany} (${cityLoc}) | TalentXcel`;
         const suffix = ' | TalentXcel';
         const fullNoLoc = `${jobTitle} at ${compactCompany}${suffix}`;
-        if (yearTitle.length <= 60) {
-          title = yearTitle;
-        } else if (baseTitle.length <= 60) {
+        if (baseTitle.length <= 60) {
           title = baseTitle;
         } else if (fullNoLoc.length <= 60) {
           title = fullNoLoc;
@@ -2531,7 +2532,7 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
           title = `${cleanBody || rawBody.trim()}${suffix}`;
         }
       }
-      description = `Apply now for ${jobTitle} at ${company} (${loc})${salaryDisplay ? ' — ' + salaryDisplay : ''}. View role requirements, skills & 1-click direct application on TalentXcel (2026).`;
+      description = `Apply for ${jobTitle} at ${company} in ${loc}.${salaryDisplay ? ' Annual CTC: ' + salaryDisplay + '.' : ''} Verified vacancy with direct application on TalentXcel.`;
       canonical = `https://talentxcel.in/jobs/${job.seo_slug || job.id}`;
       h1 = `${jobTitle} — ${company}`;
 
@@ -2943,19 +2944,34 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
       "url": canonical
     };
   }
-  // 11b. High-CTR Employer / Hire Landing Pages
-  else if (cleanPath === 'hire' || cleanPath === 'recruiters') {
-    title = 'Hire Pre-Screened Tech & Fresher Talent in 48 Hours | TalentXcel';
-    description = 'Post verified jobs, screen candidates with TalentScore, and hire pre-vetted engineers, analysts, and campus talent fast with TalentXcel Recruiter OS.';
-    canonical = `https://talentxcel.in/${cleanPath}`;
-    h1 = 'Hire Pre-Screened Indian Tech & Fresher Talent Fast';
-    bodyContent = `<section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4"><h2 class="text-xl font-bold text-white">${escapeHtml(h1)}</h2><p class="text-slate-300 text-sm leading-relaxed">${escapeHtml(description)}</p><div class="flex flex-wrap gap-3 pt-2"><a href="https://talentxcel.in/recruiters" class="px-5 py-2.5 bg-blue-600 text-white font-bold text-sm rounded-xl">Post a Job Now</a><a href="https://talentxcel.in/services/talent-management" class="px-5 py-2.5 bg-slate-800 text-slate-200 font-bold text-sm rounded-xl border border-slate-700">Enterprise Hiring</a></div></section>`;
-  }
   // 12. Core Static Pages & Known Hubs
   else if (CORE_STATIC_ROUTES.has(cleanPath)) {
-    const h1Title = formatTitle(cleanPath || 'TalentXcel Platform');
-    title = `${h1Title} | TalentXcel`;
-    description = `Explore ${h1Title} on TalentXcel — The Global Professional Talent Network.`;
+    const CORE_STATIC_SEO_OVERRIDES: Record<string, { title: string; description: string; h1: string }> = {
+      'tools/ats-checker': {
+        title: 'Free ATS Resume Checker & Score Analyzer (2026) | TalentXcel',
+        description: 'Check your resume ATS score free in seconds. Get instant keyword matching, section feedback, and 1-click job matches on TalentXcel.',
+        h1: 'Free ATS Resume Checker & Score Analyzer',
+      },
+      'tools/resume-checker': {
+        title: 'Free ATS Resume Checker & Score Analyzer (2026) | TalentXcel',
+        description: 'Check your resume ATS score free in seconds. Get instant keyword matching, section feedback, and 1-click job matches on TalentXcel.',
+        h1: 'Free ATS Resume Checker & Score Analyzer',
+      },
+      'tools/resume-check': {
+        title: 'Free ATS Resume Checker & Score Analyzer (2026) | TalentXcel',
+        description: 'Check your resume ATS score free in seconds. Get instant keyword matching, section feedback, and 1-click job matches on TalentXcel.',
+        h1: 'Free ATS Resume Checker & Score Analyzer',
+      },
+      'career-insights': {
+        title: 'Career Insights, Salaries & Hiring Trends (2026) | TalentXcel',
+        description: 'Explore verified Indian & global salary benchmarks, high-growth career roadmaps, and real-time hiring trends on TalentXcel.',
+        h1: 'Career Insights & Salary Benchmarks',
+      },
+    };
+    const override = CORE_STATIC_SEO_OVERRIDES[cleanPath];
+    const h1Title = override?.h1 || formatTitle(cleanPath || 'TalentXcel Platform');
+    title = override?.title || `${h1Title} | TalentXcel`;
+    description = override?.description || `Explore ${h1Title} on TalentXcel — The Global Professional Talent Network.`;
     canonical = `https://talentxcel.in/${cleanPath}`;
     h1 = h1Title;
     bodyContent = `<section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3"><h2 class="text-xl font-bold text-white">${escapeHtml(h1Title)}</h2><p class="text-slate-300 text-sm leading-relaxed">${escapeHtml(description)}</p></section>`;
@@ -2970,7 +2986,7 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
       <div class="max-w-6xl mx-auto space-y-6 text-xs text-slate-400">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
           <div>
-            <div class="text-sm font-bold text-white uppercase tracking-wider">TalentXcel Specialized Career &amp; Employment Ecosystem</div>
+            <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Explore TalentXcel</div>
             <p class="text-slate-400 text-xs mt-0.5">Explore jobs, salary guides, ATS resume tools, higher education profiles, and career resources.</p>
           </div>
           <span class="text-blue-400 bg-blue-950/80 border border-blue-800/60 px-2.5 py-1 rounded text-[11px] font-mono">TalentXcel</span>
@@ -2986,11 +3002,11 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
             </ul>
           </div>
           <div>
-            <a href="https://talentxcel.in/salary" class="font-bold text-white hover:text-blue-400 block mb-2">Salary Intelligence &rarr;</a>
+            <a href="https://salary.talentxcel.in/salary" class="font-bold text-white hover:text-blue-400 block mb-2">Salary Intelligence &rarr;</a>
             <ul class="space-y-1">
-              <li><a href="https://talentxcel.in/salary" class="hover:text-slate-200">Salary Benchmarks</a></li>
-              <li><a href="https://talentxcel.in/salary/software-engineer" class="hover:text-slate-200">Software Engineer Pay</a></li>
-              <li><a href="https://talentxcel.in/tools/salary-analyzer" class="hover:text-slate-200">Salary Benchmark Tool</a></li>
+              <li><a href="https://salary.talentxcel.in/salary" class="hover:text-slate-200">Salary Benchmarks</a></li>
+              <li><a href="https://salary.talentxcel.in/salary/software-engineer" class="hover:text-slate-200">Software Engineer Pay</a></li>
+              <li><a href="https://salary.talentxcel.in/tools/salary-analyzer" class="hover:text-slate-200">Salary Benchmark Tool</a></li>
             </ul>
           </div>
           <div>
@@ -3077,7 +3093,7 @@ async function generateDynamicSeoHtml(cleanPath: string): Promise<SeoRenderResul
             <nav class="hidden md:flex gap-6 text-sm font-medium text-slate-300">
               <a href="https://talentxcel.in/jobs" class="hover:text-white">Jobs</a>
               <a href="https://talentxcel.in/colleges" class="hover:text-white">Colleges</a>
-              <a href="https://talentxcel.in/salary" class="hover:text-white">Salaries</a>
+              <a href="https://salary.talentxcel.in/salary" class="hover:text-white">Salaries</a>
               <a href="https://talentxcel.in/resume" class="hover:text-white">Resume</a>
               <a href="https://talentxcel.in/directory" class="hover:text-white">Directory</a>
             </nav>

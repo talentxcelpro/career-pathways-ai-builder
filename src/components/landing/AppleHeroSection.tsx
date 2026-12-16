@@ -98,7 +98,7 @@ export const AppleHeroSection = () => {
                 alt="TalentXcel Global Career Platform"
                 className="w-full h-[165px] sm:h-auto object-cover object-top sm:object-center select-none transition-transform duration-500 group-hover:scale-[1.01]"
                 loading="eager"
-                fetchPriority="high"
+                {...({ fetchpriority: 'high' } as React.ImgHTMLAttributes<HTMLImageElement>)}
                 decoding="async"
                 width={506}
                 height={338}

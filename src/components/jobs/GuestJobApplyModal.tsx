@@ -31,6 +31,7 @@ import {
 import { GrowthFunnelTracker } from '@/lib/analytics/growthFunnelTracker';
 import { PostApplyNetworkPromptCard } from '@/components/network/PostApplyNetworkPromptCard';
 import { SocialLogin } from '@/components/auth/SocialLogin';
+import { ViralGrowthShareCard } from '@/components/growth/ViralGrowthShareCard';
 
 interface GuestJobApplyModalProps {
   open?: boolean;
@@ -692,7 +693,14 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
               </div>
             )}
 
-            {/* Viral WhatsApp Job Share Loop */}
+            {/* Viral WhatsApp Job Share + Referral Boost Loop */}
+            <ViralGrowthShareCard
+              userId={user?.id}
+              atsScore={submittedResult.atsFeedback?.score}
+              context="post_apply"
+              dark={true}
+            />
+
             <div className="w-full min-w-0 bg-emerald-950/60 border border-emerald-500/30 rounded-xl p-3.5 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="text-xs font-bold text-emerald-300">
