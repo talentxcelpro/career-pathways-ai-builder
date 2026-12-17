@@ -35,14 +35,16 @@
         });
         gtag('config', 'G-CMYNTTNT56');
 
-        // Load GA & GTM scripts asynchronously after page load
+        // Inject GA4 immediately (async) so initial page_view always precedes custom events
+        var script = document.createElement('script');
+        script.id = 'ga-script-G-CMYNTTNT56';
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=G-CMYNTTNT56';
+        script.async = true;
+        document.head.appendChild(script);
+
+        // Load GTM asynchronously after page load
         window.addEventListener('load', function() {
           window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-          var script = document.createElement('script');
-          script.src = 'https://www.googletagmanager.com/gtag/js?id=G-CMYNTTNT56';
-          script.async = true;
-          document.head.appendChild(script);
-
           var gtmScript = document.createElement('script');
           gtmScript.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-59G8LCPM';
           gtmScript.async = true;

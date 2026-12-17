@@ -15,7 +15,10 @@ export const GoogleAnalytics: React.FC<GoogleAnalyticsProps> = ({
   measurementId = 'G-CMYNTTNT56'
 }) => {
   const location = useLocation();
-  const lastTrackedPathRef = useRef<string>('');
+  // index.html already fires the initial page_view via gtag('config', ...)
+  const lastTrackedPathRef = useRef<string>(
+    typeof window !== 'undefined' ? window.location.pathname + window.location.search : ''
+  );
 
   useEffect(() => {
     if (!measurementId || measurementId === 'G-XXXXXXXXXX' || !isProductionAnalyticsHost()) {
@@ -30,10 +33,9 @@ export const GoogleAnalytics: React.FC<GoogleAnalyticsProps> = ({
       };
     }
 
-    // Defer loading gtag.js until first user interaction or 4.5s after mount to protect LCP/TBT
+    // Check if script already exists to avoid duplicate script injection loops
     const scriptId = `ga-script-${measurementId}`;
-    const loadGtag = () => {
-      if (document.getElementById(scriptId)) return;
+    if (!document.getElementById(scriptId)) {
       const script = document.createElement('script');
       script.id = scriptId;
       script.async = true;
@@ -45,20 +47,7 @@ export const GoogleAnalytics: React.FC<GoogleAnalyticsProps> = ({
       window.gtag('config', measurementId, {
         send_page_view: false
       });
-    };
-
-    const events = ['pointerdown', 'keydown', 'scroll'];
-    const onFirstInteraction = () => {
-      events.forEach((ev) => window.removeEventListener(ev, onFirstInteraction));
-      loadGtag();
-    };
-    events.forEach((ev) => window.addEventListener(ev, onFirstInteraction, { passive: true, once: true }));
-    const timer = window.setTimeout(onFirstInteraction, 4500);
-
-    return () => {
-      window.clearTimeout(timer);
-      events.forEach((ev) => window.removeEventListener(ev, onFirstInteraction));
-    };
+    }
   }, [measurementId]);
 
   // Track page views on route changes with strict deduplication to prevent event storms / loops

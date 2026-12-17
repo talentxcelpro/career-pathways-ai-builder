@@ -72,20 +72,28 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
   const [existingResumeUrl, setExistingResumeUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedResult, setSubmittedResult] = useState<any>(null);
+  const openedJobIdRef = React.useRef<string | null>(null);
 
   const companyName = job?.companies?.name || job?.company_name || 'Hiring Organization';
 
-  // Instrumentation: track guest apply opened
+  // Instrumentation: track guest apply opened (strictly once per modal open)
   useEffect(() => {
-    if (isModalOpen) {
+    if (!isModalOpen) {
+      openedJobIdRef.current = null;
+      return;
+    }
+
+    if (openedJobIdRef.current !== job.id) {
+      openedJobIdRef.current = job.id;
       GrowthFunnelTracker.track('guest_apply_opened', {
         job_id: job.id,
         job_title: job.title,
         job_category: job.category,
         location: job.location,
       });
+    }
 
-      if (user) {
+    if (user) {
         setEmail(user.email || '');
         supabase
           .from('profiles')
@@ -101,9 +109,8 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
               if ((data as any).resume_url) setExistingResumeUrl((data as any).resume_url);
             }
           });
-      }
     }
-  }, [isModalOpen, user, job]);
+  }, [isModalOpen, user, job.id]);
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
@@ -383,6 +390,13 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
         candidate_id: data.candidateId,
         already_applied: data.alreadyApplied,
       });
+      if (!user) {
+        GrowthFunnelTracker.track('guest_apply_submitted', {
+          job_id: job.id,
+          candidate_id: data.candidateId,
+          already_applied: data.alreadyApplied,
+        });
+      }
 
       if (data.atsFeedback) {
         GrowthFunnelTracker.track('ats_score_generated', {
