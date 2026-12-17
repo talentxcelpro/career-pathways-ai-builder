@@ -1051,25 +1051,30 @@ export default async function handler(req: Request) {
         });
       }
 
-      // 1b. Check explicit 410 / 301 disposition for unmatched legacy slugs
+      // 1b. Check explicit 410 / 301 disposition ONLY if the slug is not an active live job
       const legacyDisposition = resolveLegacyJobSlugDisposition(slugOrId);
-      if (legacyDisposition?.type === '410') {
-        return new Response('410 Gone', {
-          status: 410,
-          headers: {
-            'Content-Type': 'text/plain; charset=utf-8',
-            'Cache-Control': 'public, max-age=86400, s-maxage=86400',
-          },
-        });
-      }
-      if (legacyDisposition?.type === '301') {
-        return new Response(null, {
-          status: 301,
-          headers: {
-            'Location': legacyDisposition.location,
-            'Cache-Control': 'public, max-age=86400, s-maxage=86400',
-          },
-        });
+      if (legacyDisposition) {
+        const activeJobCheck = await lookupJobInSupabase(slugOrId);
+        if (!activeJobCheck || !isJobLive(activeJobCheck)) {
+          if (legacyDisposition.type === '410') {
+            return new Response('410 Gone', {
+              status: 410,
+              headers: {
+                'Content-Type': 'text/plain; charset=utf-8',
+                'Cache-Control': 'public, max-age=86400, s-maxage=86400',
+              },
+            });
+          }
+          if (legacyDisposition.type === '301') {
+            return new Response(null, {
+              status: 301,
+              headers: {
+                'Location': legacyDisposition.location,
+                'Cache-Control': 'public, max-age=86400, s-maxage=86400',
+              },
+            });
+          }
+        }
       }
 
       // 2. Resolve UUID -> seo_slug in a single 301 hop (including from jobs.talentxcel.in)
