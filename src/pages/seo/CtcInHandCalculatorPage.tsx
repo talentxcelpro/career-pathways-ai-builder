@@ -20,6 +20,15 @@ export const CtcInHandCalculatorPage: React.FC = () => {
   const { user } = useAuth();
   const initialLpa = parseLpaInHandSlug(role) ?? 10;
   const [lpaInput, setLpaInput] = useState<string>(String(initialLpa));
+  const oneTapTriggeredRef = React.useRef(false);
+
+  const triggerValueOneTap = (trigger: string) => {
+    if (user || oneTapTriggeredRef.current || typeof window === 'undefined') return;
+    oneTapTriggeredRef.current = true;
+    window.dispatchEvent(new CustomEvent('txc:trigger-one-tap', {
+      detail: { trigger, lpa: activeLpa },
+    }));
+  };
 
   const activeLpa = useMemo(() => {
     const parsed = parseFloat(lpaInput);
@@ -90,7 +99,10 @@ export const CtcInHandCalculatorPage: React.FC = () => {
               max={200}
               step={0.5}
               value={lpaInput}
-              onChange={(e) => setLpaInput(e.target.value)}
+              onChange={(e) => {
+                setLpaInput(e.target.value);
+                triggerValueOneTap('ctc_calculator_adjusted');
+              }}
               className="w-28 h-9"
             />
           </div>

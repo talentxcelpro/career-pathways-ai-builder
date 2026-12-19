@@ -50,7 +50,7 @@ jobs:
           TALENTXCEL_SERVICE_ROLE_KEY: ${{ secrets.TALENTXCEL_SERVICE_ROLE_KEY || secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.SUPABASE_SERVICE_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || secrets.TALENTXCEL_SERVICE_ROLE_KEY || secrets.SUPABASE_SERVICE_KEY }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-        run: npx tsx scripts/generate-sitemap.ts
+        run: npx tsx scripts/generate-sitemap.ts && npx tsx scripts/generate-aggregator-feed.ts
 
       - name: Execute Full Production SEO CI Gate
         env:
@@ -65,4 +65,4 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore(ats-ingestion): automated 6h multi-ats ingestion and sitemap sync [skip ci]"
-          file_pattern: "public/sitemap*.xml"
+          file_pattern: "public/sitemap*.xml public/feeds/feed-jobs-aggregator.xml"
