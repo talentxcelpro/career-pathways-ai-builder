@@ -758,13 +758,18 @@ export default function JobDetails() {
                   const max = (job.salary_max && job.salary_max >= min) ? job.salary_max : min;
 
                   if (curr === 'INR') {
+                    const freqRaw = String((job as any).salary_frequency || (job as any).salary_unit || '').toLowerCase();
+                    const isMonthly =
+                      freqRaw.includes('month') || (!freqRaw.includes('year') && !freqRaw.includes('annum') && min < 150000);
                     return (
                       <div className="mt-3 text-emerald-700 font-bold text-base md:text-lg flex items-center gap-1.5">
                         <IndianRupee className="w-4 h-4" />
                         <span>
-                          {min >= 100000 
-                            ? `${(min / 100000).toFixed(1)}L - ${(max / 100000).toFixed(1)}L per annum` 
-                            : `₹${min.toLocaleString('en-IN')} - ₹${max.toLocaleString('en-IN')} / year`}
+                          {isMonthly
+                            ? `${min.toLocaleString('en-IN')} - ${max.toLocaleString('en-IN')} / month`
+                            : min >= 100000
+                              ? `${(min / 100000).toFixed(1)}L - ${(max / 100000).toFixed(1)}L per annum`
+                              : `${min.toLocaleString('en-IN')} - ${max.toLocaleString('en-IN')} / year`}
                         </span>
                       </div>
                     );
