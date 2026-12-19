@@ -407,6 +407,11 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
 
       toast.success(data.message || 'Application submitted successfully! 🎉', { id: 'guest-apply' });
       setSubmittedResult(data);
+      if (!user && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('txc:trigger-one-tap', {
+          detail: { trigger: 'guest_apply_submitted', jobId: job.id },
+        }));
+      }
       onSuccess?.();
     } catch (err: any) {
       console.error('Submission error:', err);
@@ -718,34 +723,6 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
               dark={true}
             />
 
-            <div className="w-full min-w-0 bg-emerald-950/60 border border-emerald-500/30 rounded-xl p-3.5 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <div className="text-xs font-bold text-emerald-300">
-                  Help a Friend or Batchmate Get Hired
-                </div>
-                <p className="text-[11px] text-slate-300 mt-0.5">
-                  Share this {companyName} opening in your WhatsApp or college group.
-                </p>
-              </div>
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(
-                  `Verified opening: ${job.title} at ${companyName}${job.location ? ` (${job.location})` : ''}. Apply free in 1 click on TalentXcel: https://talentxcel.in/jobs/${job.seo_slug || job.id}?utm_source=whatsapp&utm_medium=post_apply_share`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => {
-                  GrowthFunnelTracker.track('share', {
-                    channel: 'whatsapp_post_apply',
-                    job_id: job.id,
-                  });
-                }}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap transition-colors"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                Share on WhatsApp
-              </a>
-            </div>
-
             {/* Instant ATS Diagnostic Score Card */}
             {submittedResult.atsFeedback && (
               <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-4 text-left space-y-2.5">
@@ -781,24 +758,26 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
               </div>
             )}
 
-            {/* Post-Apply Career Perspective Network Seeding Card */}
-            <PostApplyNetworkPromptCard
-              job={{
-                id: job.id,
-                title: job.title,
-                category: job.category,
-                location: job.location,
-                skills_required: job.skills_required
-              }}
-              onPublished={(postId) => {
-                handleOpenChange(false);
-                window.location.href = `/network?highlight_post=${postId}&industry=${encodeURIComponent(job.category || 'tech')}`;
-              }}
-              onSkip={() => {
-                handleOpenChange(false);
-                window.location.href = `/network?industry=${encodeURIComponent(job.category || 'tech')}`;
-              }}
-            />
+            {/* Post-Apply Career Perspective Network Seeding Card (authenticated users only to keep guest signup focused) */}
+            {user && (
+              <PostApplyNetworkPromptCard
+                job={{
+                  id: job.id,
+                  title: job.title,
+                  category: job.category,
+                  location: job.location,
+                  skills_required: job.skills_required
+                }}
+                onPublished={(postId) => {
+                  handleOpenChange(false);
+                  window.location.href = `/network?highlight_post=${postId}&industry=${encodeURIComponent(job.category || 'tech')}`;
+                }}
+                onSkip={() => {
+                  handleOpenChange(false);
+                  window.location.href = `/network?industry=${encodeURIComponent(job.category || 'tech')}`;
+                }}
+              />
+            )}
 
             {/* Retention Loop: Related Jobs */}
             {submittedResult.relatedJobs && submittedResult.relatedJobs.length > 0 && (

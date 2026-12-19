@@ -12,13 +12,15 @@ import { attributeStoredReferral } from '@/utils/referralTracker';
 interface SocialLoginProps {
   variant?: 'default' | 'prominent';
   showText?: boolean;
+  redirectTo?: string;
 }
 
 const isDev = import.meta.env?.DEV ?? false;
 
 export const SocialLogin: React.FC<SocialLoginProps> = ({
   variant = 'default',
-  showText = true
+  showText = true,
+  redirectTo,
 }) => {
   const [loading, setLoading] = useState(false);
   const [gsiReady, setGsiReady] = useState(false);
@@ -73,7 +75,12 @@ export const SocialLogin: React.FC<SocialLoginProps> = ({
         }
       }
 
-      const targetUrl = resolvePostAuthDestination({
+      const safeRedirect = redirectTo && isValidInternalPath(redirectTo) ? redirectTo : null;
+      if (safeRedirect) {
+        recordUserIntent(null, safeRedirect);
+      }
+
+      const targetUrl = safeRedirect || resolvePostAuthDestination({
         searchParams: new URLSearchParams(window.location.search),
         userMetadata: data.user.user_metadata,
       });
@@ -85,7 +92,7 @@ export const SocialLogin: React.FC<SocialLoginProps> = ({
       loadingRef.current = false;
       setLoading(false);
     }
-  }, []);
+  }, [redirectTo]);
 
   const handleFallbackClick = useCallback(async () => {
     if (loadingRef.current) return;
@@ -136,7 +143,8 @@ export const SocialLogin: React.FC<SocialLoginProps> = ({
     const searchParams = new URLSearchParams(window.location.search);
     const returnToParam = searchParams.get('returnTo') || searchParams.get('redirect') || searchParams.get('returnUrl');
     const currentPath = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    const effectiveReturn = returnToParam || (!currentPath.startsWith('/auth') && currentPath !== '/' ? currentPath : null);
+    const safeRedirect = redirectTo && isValidInternalPath(redirectTo) ? redirectTo : null;
+    const effectiveReturn = safeRedirect || returnToParam || (!currentPath.startsWith('/auth') && currentPath !== '/' ? currentPath : null);
 
     if (effectiveReturn && isValidInternalPath(effectiveReturn)) {
       recordUserIntent(null, effectiveReturn);
@@ -166,7 +174,7 @@ export const SocialLogin: React.FC<SocialLoginProps> = ({
       loadingRef.current = false;
       setLoading(false);
     }
-  }, []);
+  }, [redirectTo]);
 
   // Initialize Google Identity Services and render the real (transparent) Google
   // button on top of the existing TalentXcel-styled button so the click goes

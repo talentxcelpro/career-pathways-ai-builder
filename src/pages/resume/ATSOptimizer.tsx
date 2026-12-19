@@ -362,6 +362,11 @@ export const ATSOptimizer: React.FC = () => {
       conversionTelemetry.track('signup_cta_view', { score: dynamicScore });
       GrowthFunnelTracker.track('tool_usage', { tool_name: 'ats_scanner', stage: 'scan_completed', score: dynamicScore });
       GrowthEventTracker.getInstance().trackEvent('TOOL_COMPLETED', 'ATS_SCANNER', `ref_${dynamicScore}`);
+      if (!user && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('txc:trigger-one-tap', {
+          detail: { trigger: 'ats_score_generated', score: dynamicScore, role: targetRole },
+        }));
+      }
       toast.success(`Audit Complete! ATS Compatibility Score: ${dynamicScore}/100`, { id: 'ats-scan' });
     }, 1200);
   };
@@ -461,6 +466,11 @@ export const ATSOptimizer: React.FC = () => {
       } catch {}
 
       setIsScanning(false);
+      if (!user && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('txc:trigger-one-tap', {
+          detail: { trigger: 'ats_job_match_generated', score: computedScore, role: targetRole },
+        }));
+      }
       toast.success(`Job Match Analyzed: ${computedScore}% fit!`, { id: 'match-scan' });
     }, 1400);
   };

@@ -295,6 +295,11 @@ export default function PublicAtsCheck() {
     setFoundKeywords(matched);
     setMissingKeywords(missing);
     setHasScanned(true);
+    if (!user && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('txc:trigger-one-tap', {
+        detail: { trigger: 'ats_score_generated', targetRole: role },
+      }));
+    }
 
     // Generate session fingerprint for conversion attribution
     const fingerprint = 'tx_anon_' + Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
@@ -397,7 +402,7 @@ export default function PublicAtsCheck() {
           redirectTo: redirectTarget,
           queryParams: {
             access_type: 'offline',
-            prompt: 'consent'
+            prompt: 'select_account'
           }
         }
       });
