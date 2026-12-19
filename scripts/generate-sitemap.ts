@@ -257,12 +257,23 @@ export async function generateProductionSitemaps() {
         seenFingerprints.add(fp);
 
         liveJobsForHubGate.push(j);
+        const locLower = (j.location || '').toLowerCase();
+        const isIndiaJob =
+          /india|bengaluru|bangalore|mumbai|delhi|hyderabad|pune|chennai|noida|gurgaon|gurugram|kolkata|ahmedabad|jaipur|lucknow|chandigarh|kochi|indore|bhopal|nagpur|varanasi|trichy|salem|calicut|patiala|belgaum|coimbatore|surat|vadodara|jamshedpur|raipur|nashik|mangalore|thrissur|ranchi|patna|guwahati|visakhapatnam/.test(
+            locLower
+          ) || /-india(-|$)/.test(slug.toLowerCase());
         activeJobEntriesList.push({
           path: `/jobs/${slug}`,
-          changefreq: 'daily',
-          priority: '0.95',
+          changefreq: isIndiaJob ? 'daily' : 'weekly',
+          priority: isIndiaJob ? '1.0' : '0.6',
           lastmod: (j.content_updated_at || j.posted_at || j.created_at || '').split('T')[0] || undefined
         });
+      });
+      // Prioritize India jobs FIRST (then newest lastmod) so Googlebot spends crawl budget on winning inventory first
+      activeJobEntriesList.sort((a, b) => {
+        const pDiff = Number(b.priority || '0') - Number(a.priority || '0');
+        if (pDiff !== 0) return pDiff;
+        return (b.lastmod || '').localeCompare(a.lastmod || '');
       });
     }
 
