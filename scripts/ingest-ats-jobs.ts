@@ -1155,8 +1155,12 @@ export function getSupabaseAdminClient() {
   }
 
   const finalUrl = supabaseUrl || 'https://dthlgsnakhoftinssokm.supabase.co';
-  const finalKey = serviceKey || process.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR0aGxnc25ha2hvZnRpbnNzb2ttIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTA4NTMyODksImV4cCI6MjA2NjQyOTI4OX0.PLs-kisnVaPMd6NvO-jL15Qwi0jpheplnCAuFnVYarc';
-  return createClient(finalUrl, finalKey);
+  if (!serviceKey) {
+    throw new Error(
+      'Missing SUPABASE_SERVICE_ROLE_KEY / TALENTXCEL_SERVICE_ROLE_KEY. Refusing to fall back to anon key because RLS blocks inserts into public.jobs and updates to public.external_ats_sources.'
+    );
+  }
+  return createClient(finalUrl, serviceKey);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
