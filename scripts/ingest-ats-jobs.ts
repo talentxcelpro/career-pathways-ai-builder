@@ -1139,8 +1139,14 @@ export async function runAtsIngestionBatch(
 
 export function getSupabaseAdminClient() {
   const envPath = resolve(process.cwd(), '.env.local');
-  let serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.TALENTXCEL_SERVICE_ROLE_KEY;
-  let supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.TX_SUPABASE_URL;
+  let serviceKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.TALENTXCEL_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SERVICE_KEY;
+  let supabaseUrl =
+    process.env.VITE_SUPABASE_URL ||
+    process.env.TX_SUPABASE_URL ||
+    process.env.SUPABASE_URL;
 
   if (existsSync(envPath)) {
     const lines = readFileSync(envPath, 'utf-8').split('\n');
