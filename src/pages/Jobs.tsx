@@ -597,13 +597,17 @@ const Jobs = () => {
                 <button
                   type="button"
                   onClick={() => {
+                    if (currentUser) {
+                      toast.success('Instant matching job alerts are active for your account!');
+                      return;
+                    }
                     window.dispatchEvent(new CustomEvent('txc:trigger-one-tap', { detail: { trigger: 'jobs_portal_alert_strip' } }));
                     toast.success('Sign in in 1 click to get instant matching job alerts!');
                   }}
                   className="inline-flex items-center gap-1 rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 text-white px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer"
                 >
                   <Bell className="h-3 w-3" />
-                  1-Click Job Alerts
+                  {currentUser ? 'Job Alerts Active' : '1-Click Job Alerts'}
                 </button>
               </div>
               
