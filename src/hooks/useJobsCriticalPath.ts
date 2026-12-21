@@ -431,6 +431,54 @@ export const useJobsCriticalPath = (filters: JobFilters, sortBy: string = 'poste
           !job.company_name?.toLowerCase().includes('acme')
         );
 
+        // On unfiltered default /jobs load, prepend real fresh India direct-apply jobs with disclosed salaries
+        const isDefaultFeed =
+          !isSearchActive &&
+          !hasSecondary &&
+          !isRemoteEffective &&
+          !(filters.employment_type && filters.employment_type.length > 0) &&
+          !(filters.experience_level && filters.experience_level.length > 0) &&
+          !(filters.salary_min > 0) &&
+          !(filters.skills && filters.skills.length > 0);
+
+        if (isDefaultFeed) {
+          try {
+            const [{ data: indiaDirect }, { data: indiaFresh }] = await Promise.all([
+              supabase
+                .from('jobs')
+                .select('id, seo_slug, title, company_name, location, location_city, location_state, employment_type, is_remote, work_mode, salary_min, salary_max, salary_currency, salary_frequency, salary_unit, posted_at, created_at, expires_at, is_featured, external_url, skills_required, benefits, views_count, applications_count, experience_level, industry, description')
+                .eq('is_active', true)
+                .ilike('location', '%India%')
+                .gt('salary_min', 0)
+                .is('external_url', null)
+                .order('created_at', { ascending: false })
+                .limit(12),
+              supabase
+                .from('jobs')
+                .select('id, seo_slug, title, company_name, location, location_city, location_state, employment_type, is_remote, work_mode, salary_min, salary_max, salary_currency, salary_frequency, salary_unit, posted_at, created_at, expires_at, is_featured, external_url, skills_required, benefits, views_count, applications_count, experience_level, industry, description')
+                .eq('is_active', true)
+                .or('location.ilike.%India%,location.ilike.%Bangalore%,location.ilike.%Bengaluru%,location.ilike.%Hyderabad%,location.ilike.%Chennai%,location.ilike.%Mumbai%,location.ilike.%Pune%,location.ilike.%Noida%')
+                .order('created_at', { ascending: false })
+                .limit(12),
+            ]);
+
+            const seenIds = new Set<string>();
+            const prioritized: any[] = [];
+            for (const row of [...(indiaDirect || []), ...(indiaFresh || []), ...filteredData]) {
+              if (!row?.id || seenIds.has(row.id)) continue;
+              if (row.seo_slug === 'senior-devops-architect-acme-corp-bengaluru') continue;
+              if (row.company_name?.toLowerCase().includes('acme')) continue;
+              seenIds.add(row.id);
+              prioritized.push(row);
+            }
+            if (prioritized.length > 0) {
+              filteredData = prioritized;
+            }
+          } catch (prioErr) {
+            console.warn('India priority feed fetch warning:', prioErr);
+          }
+        }
+
         if (hasSecondary) {
           filteredData = applySecondaryFilters(filteredData);
         }
@@ -440,7 +488,7 @@ export const useJobsCriticalPath = (filters: JobFilters, sortBy: string = 'poste
           const resolvedLogo = getCompanyLogo(compName, job.companies?.logo_url || job.organization_logo_url);
           return {
             ...job,
-            is_featured: job.is_featured || (!isSearchActive && index < 6),
+            is_featured: isDefaultFeed ? index < 6 : (job.is_featured || (!isSearchActive && index < 6)),
             companies: {
               name: compName,
               logo_url: resolvedLogo,

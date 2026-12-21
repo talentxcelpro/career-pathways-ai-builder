@@ -98,6 +98,8 @@ const Jobs = () => {
   });
 
   const [sortBy, setSortBy] = useState('posted_at');
+  const [directApplyOnly, setDirectApplyOnly] = useState(false);
+  const [salaryDisclosedOnly, setSalaryDisclosedOnly] = useState(false);
   const [savedJobs, setSavedJobs] = useState<string[]>([]);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [viewMode, setViewMode] = useState<'card' | 'swipe' | 'list'>(() => {
@@ -162,13 +164,13 @@ const Jobs = () => {
 
   // Google Compliant Listing Schema — WebSite & CollectionPage (No individual JobPosting on listing page)
   const isJobsSubdomain = typeof window !== 'undefined' && window.location.hostname.includes('jobs.');
-  const canonicalUrl = isJobsSubdomain ? 'https://talentxcel.in/jobs' : 'https://talentxcel.in/jobs';
+  const canonicalUrl = isJobsSubdomain ? 'https://jobs.talentxcel.in/' : 'https://talentxcel.in/jobs';
 
   const jobsSchema = useMemo(() => {
     if (!allJobs || allJobs.length === 0) return null;
 
-    const domainOrigin = isJobsSubdomain ? 'https://talentxcel.in/jobs' : 'https://talentxcel.in';
-    const pageUrl = isJobsSubdomain ? 'https://talentxcel.in/jobs' : 'https://talentxcel.in/jobs';
+    const domainOrigin = isJobsSubdomain ? 'https://jobs.talentxcel.in' : 'https://talentxcel.in';
+    const pageUrl = isJobsSubdomain ? 'https://jobs.talentxcel.in/' : 'https://talentxcel.in/jobs';
 
     return {
       "@context": "https://schema.org/",
@@ -232,11 +234,28 @@ const Jobs = () => {
     setSavedJobs(savedJobsData);
   }, [savedJobsData]);
 
-  // Sort and categorize jobs
+  // Sort and categorize jobs — true job portal ranking:
+  // default puts India + disclosed salary + directApply + newest FIRST
   const { featuredJobs, regularJobs, sortedJobs } = useMemo(() => {
     if (!allJobs) return { featuredJobs: [], regularJobs: [], sortedJobs: [] };
-    
-    const sorted = [...allJobs].sort((a, b) => {
+
+    const indiaRe =
+      /india|bangalore|bengaluru|mumbai|delhi|hyderabad|pune|chennai|noida|gurgaon|gurugram|kolkata|ahmedabad|jaipur|lucknow|chandigarh|kochi|indore|bhopal|nagpur|madurai|thiruvananthapuram|coimbatore|surat|vadodara|mangalore|trichy|salem/i;
+
+    const scoreJob = (j: any) => {
+      const isIndia = indiaRe.test(`${j.location || ''} ${j.location_city || ''} ${j.seo_slug || ''}`) ? 1 : 0;
+      const hasSalary = j.salary_min && j.salary_min > 0 ? 1 : 0;
+      const isDirect = !j.external_url ? 1 : 0;
+      return isIndia * 4 + hasSalary * 2 + isDirect;
+    };
+
+    const sorted = [...allJobs]
+      .filter((j) => {
+        if (directApplyOnly && j.external_url) return false;
+        if (salaryDisclosedOnly && !(j.salary_min && j.salary_min > 0)) return false;
+        return true;
+      })
+      .sort((a, b) => {
       switch (sortBy) {
         case 'salary_max':
           return (b.salary_max || 0) - (a.salary_max || 0);
@@ -244,17 +263,23 @@ const Jobs = () => {
           return (b.views_count || 0) - (a.views_count || 0);
         case 'applications_count':
           return (a.applications_count || 0) - (b.applications_count || 0);
-        default:
+        default: {
+          const sDiff = scoreJob(b) - scoreJob(a);
+          if (sDiff !== 0) return sDiff;
           return new Date(b.posted_at || b.created_at).getTime() - new Date(a.posted_at || a.created_at).getTime();
+        }
       }
     });
 
+    const featured = sorted.filter((job) => job.is_featured).slice(0, 6);
+    const featuredIds = new Set(featured.map((j) => j.id));
+
     return {
-      featuredJobs: sorted.filter(job => job.is_featured),
-      regularJobs: sorted.filter(job => !job.is_featured),
-      sortedJobs: sorted
+      featuredJobs: featured,
+      regularJobs: sorted.filter((job) => !featuredIds.has(job.id)),
+      sortedJobs: sorted,
     };
-  }, [allJobs, sortBy]);
+  }, [allJobs, sortBy, directApplyOnly, salaryDisclosedOnly]);
 
   // Handle job actions
   const handleSaveJob = async (jobId: string) => {
@@ -503,10 +528,14 @@ const Jobs = () => {
 
         {/* Main Content Area */}
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2.5 sm:pt-3 pb-8">
-          <div className="flex gap-6">
+          <div className="flex gap-4">
             
-            {/* Left Sidebar - Job Filters (Direct non-blocking card, 0 duplicate headers) */}
-            <aside className="w-72 flex-shrink-0 hidden lg:block" aria-label="Job Filters">
+            {/* Left Sidebar - Compact Job Filters */}
+            <aside
+              className="flex-shrink-0 hidden lg:block"
+              style={{ width: 228, minWidth: 228 }}
+              aria-label="Job Filters"
+            >
               <ComprehensiveJobFilters
                 filters={filters}
                 onFiltersChange={updateFilters}
@@ -525,6 +554,58 @@ const Jobs = () => {
 
             {/* Right Main Content */}
             <div className="flex-1 min-w-0">
+              {/* Portal Quick-Filter Strip: Differentiates TalentXcel as an active Direct-Apply Portal */}
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-border/60 bg-white/80 dark:bg-card/80 backdrop-blur-md px-3 py-2 shadow-2xs">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setDirectApplyOnly((v) => !v)}
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer border ${
+                      directApplyOnly
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                        : 'bg-emerald-50/70 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+                    }`}
+                  >
+                    <Zap className="h-3 w-3" />
+                    Direct Apply Only
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSalaryDisclosedOnly((v) => !v)}
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all cursor-pointer border ${
+                      salaryDisclosedOnly
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                        : 'bg-blue-50/70 text-blue-700 border-blue-200 hover:bg-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800'
+                    }`}
+                  >
+                    <Coins className="h-3 w-3" />
+                    Salary Disclosed
+                  </button>
+                  {(directApplyOnly || salaryDisclosedOnly) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDirectApplyOnly(false);
+                        setSalaryDisclosedOnly(false);
+                      }}
+                      className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 px-1.5 cursor-pointer"
+                    >
+                      Reset
+                    </button>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    window.dispatchEvent(new CustomEvent('txc:trigger-one-tap', { detail: { trigger: 'jobs_portal_alert_strip' } }));
+                    toast.success('Sign in in 1 click to get instant matching job alerts!');
+                  }}
+                  className="inline-flex items-center gap-1 rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 text-white px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer"
+                >
+                  <Bell className="h-3 w-3" />
+                  1-Click Job Alerts
+                </button>
+              </div>
               
               {/* Compact Value Proposition Banner */}
               <div className="mb-3 bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/20 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2.5 text-xs">

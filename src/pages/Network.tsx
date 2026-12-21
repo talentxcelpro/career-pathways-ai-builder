@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -233,31 +234,41 @@ const Network: React.FC = () => {
                       <Menu className="h-5 w-5" />
                     </button>
                   </SheetTrigger>
-                  <SheetContent side="left" className="p-3 w-[85%] max-w-xs overflow-y-auto z-[100]">
-                    <SheetHeader className="mb-2 text-left">
-                      <SheetTitle className="text-xs font-extrabold flex items-center justify-between uppercase tracking-wider text-slate-800 dark:text-slate-100">
-                        <div className="flex items-center gap-1.5">
-                          <Layers className="h-3.5 w-3.5 text-blue-600" />
-                          <span>Network Navigation</span>
-                        </div>
-                        <Badge variant="outline" className="text-[10px] bg-blue-50 text-blue-600 border-blue-200">
-                          9 Hubs
-                        </Badge>
-                      </SheetTitle>
-                    </SheetHeader>
-                    <NetworkSidebarNav 
-                      activeTab={activeTab} 
-                      onTabChange={(tab) => {
-                        handleTabChange(tab);
-                        setMobileDrawerOpen(false);
-                      }} 
-                      onNavigate={() => setMobileDrawerOpen(false)}
-                      connectionCount={connectionCount} 
-                      articleCount={articleCount}
-                      pendingRequestsCount={pendingRequestsCount}
-                    />
-                  </SheetContent>
                 </Sheet>
+                {mobileDrawerOpen &&
+                  typeof document !== 'undefined' &&
+                  createPortal(
+                    <div
+                      className="fixed inset-0 z-[9999] flex items-center justify-start p-4"
+                      style={{
+                        backgroundColor: 'rgba(15, 23, 42, 0.28)',
+                        backdropFilter: 'blur(6px)',
+                        WebkitBackdropFilter: 'blur(6px)',
+                      }}
+                      onClick={() => setMobileDrawerOpen(false)}
+                    >
+                      <div
+                        className="relative max-h-[calc(100vh-32px)] overflow-visible animate-in slide-in-from-left-4 duration-200"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <NetworkSidebarNav
+                          activeTab={activeTab}
+                          onTabChange={(tab) => {
+                            handleTabChange(tab);
+                            setMobileDrawerOpen(false);
+                          }}
+                          onNavigate={() => setMobileDrawerOpen(false)}
+                          onCloseDrawer={() => setMobileDrawerOpen(false)}
+                          connectionCount={connectionCount}
+                          articleCount={articleCount}
+                          pendingRequestsCount={pendingRequestsCount}
+                          defaultCollapsed={false}
+                          collapsible={true}
+                        />
+                      </div>
+                    </div>,
+                    document.body
+                  )}
                 <div className="flex items-center gap-1.5">
                   <TalentXcelLogo iconSize={20} textSize="text-sm font-extrabold" theme="light" />
                 </div>
