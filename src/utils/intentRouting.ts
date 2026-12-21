@@ -106,14 +106,14 @@ export interface ResolveDestinationOptions {
  * 4. Subdomain context
  * 5. Role-based fallback:
  *    - Employer / Recruiter -> /dashboard?view=role
- *    - Candidate -> /career-dashboard (value cockpit, NOT empty /network)
+ *    - Candidate -> /network
  */
 export const resolvePostAuthDestination = (options?: ResolveDestinationOptions): string => {
   const searchParams = options?.searchParams || (typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null);
   
   // 1. Direct query param redirect / returnUrl / returnTo (for central SSO)
   const queryRedirect = searchParams?.get('redirect') || searchParams?.get('returnUrl') || searchParams?.get('returnTo');
-  if (isValidInternalPath(queryRedirect) && queryRedirect !== '/network') {
+  if (isValidInternalPath(queryRedirect)) {
     clearStoredUserIntent();
     return decodeURIComponent(queryRedirect!);
   }
@@ -145,7 +145,7 @@ export const resolvePostAuthDestination = (options?: ResolveDestinationOptions):
 
   // 3. Stored intent from pre-auth interaction (e.g. resume scanner)
   const stored = getStoredUserIntent();
-  if (isValidInternalPath(stored.returnUrl) && stored.returnUrl !== '/network') {
+  if (isValidInternalPath(stored.returnUrl)) {
     clearStoredUserIntent();
     return stored.returnUrl!;
   }
@@ -163,7 +163,7 @@ export const resolvePostAuthDestination = (options?: ResolveDestinationOptions):
   // 4. Subdomain check from localStorage
   try {
     const subdomainRedirect = localStorage.getItem('subdomain_redirect');
-    if (isValidInternalPath(subdomainRedirect) && subdomainRedirect !== '/network') {
+    if (isValidInternalPath(subdomainRedirect)) {
       localStorage.removeItem('subdomain_redirect');
       return subdomainRedirect!;
     }
@@ -190,10 +190,10 @@ export const resolvePostAuthDestination = (options?: ResolveDestinationOptions):
       if (universe === 'EMPLOYERS') {
         return '/dashboard?view=role';
       }
-      return UNIVERSE_ROOT_PATHS[universe] || '/career-dashboard';
+      return UNIVERSE_ROOT_PATHS[universe] || '/network';
     }
   }
 
   // 7. Default destination for candidate accounts on CORE domain:
-  return '/career-dashboard';
+  return '/network';
 };
