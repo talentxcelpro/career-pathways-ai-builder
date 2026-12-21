@@ -83,6 +83,14 @@ function loadGoogleServiceAccount(): { email: string; privateKey: string } {
       return { email: parsed.client_email, privateKey: parsed.private_key };
     }
   }
+  if (process.env.GOOGLE_SERVICE_ACCOUNT_JSON) {
+    try {
+      const parsed = JSON.parse(process.env.GOOGLE_SERVICE_ACCOUNT_JSON);
+      if (parsed.client_email && parsed.private_key) {
+        return { email: parsed.client_email, privateKey: parsed.private_key };
+      }
+    } catch {}
+  }
   const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
   const privateKey = process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY;
   if (!email || !privateKey) {
