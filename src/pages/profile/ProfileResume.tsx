@@ -107,7 +107,7 @@ const ProfileResume = () => {
       title="Resume Management" 
       description="Create, edit, upload and manage your professional resumes"
     >
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Quick Actions */}
         <div className="flex flex-wrap gap-4">
           <Link 
@@ -128,12 +128,12 @@ const ProfileResume = () => {
 
         {/* Upload Form */}
         {showUploadForm && (
-          <Card className="border-0 shadow-lg">
-            <CardHeader>
-              <CardTitle>Upload Resume</CardTitle>
-              <CardDescription>Upload an existing resume file</CardDescription>
+          <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+            <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
+              <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Upload Resume</CardTitle>
+              <CardDescription className="text-xs text-muted-foreground mt-0.5">Upload an existing resume file</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="p-3.5 sm:p-5 pt-0 space-y-4">
               <div>
                 <label className="text-sm font-medium mb-2 block">Resume Title</label>
                 <Input
@@ -183,13 +183,13 @@ const ProfileResume = () => {
         )}
 
         {/* Resume Analytics */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
-            <CardTitle>Resume Performance</CardTitle>
-            <CardDescription>Track how your resumes are performing</CardDescription>
+        <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+          <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Resume Performance</CardTitle>
+            <CardDescription className="text-xs text-muted-foreground mt-0.5">Track how your resumes are performing</CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <CardContent className="p-3.5 sm:p-5 pt-0">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
               <div className="text-center p-4 bg-blue-50 rounded-lg">
                 <div className="text-2xl font-bold text-blue-600">0</div>
                 <div className="text-sm text-gray-600">Profile Views</div>
@@ -211,16 +211,16 @@ const ProfileResume = () => {
         </Card>
 
         {/* Resume List */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
-            <CardTitle>Your Resumes</CardTitle>
-            <CardDescription>Manage and organize your professional resumes</CardDescription>
+        <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+          <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Your Resumes</CardTitle>
+            <CardDescription className="text-xs text-muted-foreground mt-0.5">Manage and organize your professional resumes</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-3.5 sm:p-5 pt-0">
             <div className="space-y-4">
               {resumes.length > 0 ? resumes.map((resume, index) => (
                 <div key={resume.id}>
-                  <div className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-4 border rounded-xl hover:bg-gray-50 transition-colors">
                     <div className="flex items-center space-x-4">
                       <div className="h-12 w-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded flex items-center justify-center">
                         <FileText className="h-6 w-6 text-white" />
@@ -285,12 +285,12 @@ const ProfileResume = () => {
         </Card>
 
         {/* Resume Tips */}
-        <Card className="border-0 shadow-lg">
-          <CardHeader>
-            <CardTitle>Resume Optimization Tips</CardTitle>
-            <CardDescription>Improve your resume's effectiveness</CardDescription>
+        <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+          <CardHeader className="p-3.5 sm:p-5 pb-2.5 sm:pb-3">
+            <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Resume Optimization Tips</CardTitle>
+            <CardDescription className="text-xs text-muted-foreground mt-0.5">Improve your resume's effectiveness</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-3.5 sm:p-5 pt-0">
             <div className="space-y-4">
               <div className="flex items-start space-x-3">
                 <div className="h-6 w-6 bg-green-100 rounded-full flex items-center justify-center mt-1">

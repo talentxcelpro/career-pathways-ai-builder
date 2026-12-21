@@ -269,12 +269,23 @@ const UserProfile: React.FC<UserProfileProps> = ({
         </div>
 
         {/* Profile Header */}
-        <Card className="mb-6">
-          <CardContent className="p-6">
+        <Card className="mb-6 overflow-hidden">
+          <div className="relative w-full h-36 sm:h-44 bg-gradient-to-r from-[#0d1b2a] via-[#1b263b] to-[#0d1b2a] overflow-hidden">
+            {(profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url) ? (
+              <img
+                src={profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url}
+                alt="Cover banner"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-600/30 via-teal-700/20 to-slate-950" />
+            )}
+          </div>
+          <CardContent className="px-6 pb-6 pt-0">
             <div className="flex flex-col md:flex-row items-start space-y-6 md:space-y-0 md:space-x-6">
-              <div className="relative">
-                <Avatar className="w-24 h-24">
-                  <AvatarImage src={profile.profile_picture_url} />
+              <div className="relative -mt-12 z-10">
+                <Avatar className="w-24 h-24 border-4 border-white dark:border-card shadow-lg">
+                  <AvatarImage src={profile.profile_picture_url} className="object-cover" />
                   <AvatarFallback className="text-xl">
                     {generateInitials(profile)}
                   </AvatarFallback>

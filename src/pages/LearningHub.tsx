@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { SEOHead } from '@/components/seo/SEOHead';
 import { useNavigate, Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -99,8 +100,8 @@ export default function LearningHub() {
     title: profile?.headline || profile?.title || 'Career Enthusiast',
     location: profile?.location || 'India',
     skills: ['Operations Strategy', 'Data Analytics', 'Project Execution'],
-    avatarUrl: profile?.profile_picture_url || user?.user_metadata?.avatar_url || '/assets/avatar-placeholder.png',
-    coverUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80'
+    avatarUrl: profile?.profile_picture_url || (profile as any)?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || '/assets/avatar-placeholder.png',
+    coverUrl: profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url || ''
   });
 
   useEffect(() => {
@@ -121,7 +122,7 @@ export default function LearningHub() {
             location: location,
             skills: ['Operations Strategy', 'Data Analytics', 'Project Execution'],
             avatarUrl: avatar,
-            coverUrl: profile?.cover_image_url || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80'
+            coverUrl: profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url || ''
           });
         }
       } catch (err) {
@@ -174,6 +175,8 @@ export default function LearningHub() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950 pb-20 text-slate-900 dark:text-slate-100">
+      <SEOHead title="Learning Hub — Courses, Certifications & Career Tracks | TalentXcel" description="Explore verified technical courses, certifications, and guided career pathways on TalentXcel Learning." canonical="https://talentxcel.in/learning" />
+      <h1 className="sr-only">TalentXcel Learning Hub — Courses, Certifications &amp; Career Tracks</h1>
       
       {/* 1. SUB-HEADER PILL NAVIGATION BAR */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-2">
@@ -218,11 +221,16 @@ export default function LearningHub() {
         <div className="lg:col-span-3 space-y-6">
           
           <Card className="rounded-3xl border-slate-200/80 dark:border-border bg-white dark:bg-card shadow-sm overflow-hidden text-center">
-            <div 
-              className="h-24 bg-cover bg-center relative"
-              style={{ backgroundImage: `url(${userInfo.coverUrl})` }}
-            >
-              <div className="absolute inset-0 bg-slate-900/30"></div>
+            <div className="h-24 relative bg-gradient-to-r from-[#0d1b2a] via-[#1b263b] to-[#0d1b2a] overflow-hidden">
+              {(userInfo.coverUrl || profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url) ? (
+                <img
+                  src={userInfo.coverUrl || profile?.cover_image_url || (profile as any)?.banner_url || (profile as any)?.banner_picture_url}
+                  alt="Cover banner"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-cyan-600/30 via-teal-700/20 to-slate-950" />
+              )}
             </div>
             
             <CardContent className="px-5 pb-6 pt-0 relative space-y-4">

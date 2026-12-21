@@ -148,10 +148,13 @@ export const TalentSparkJobCard: React.FC<TalentSparkJobCardProps> = ({
     }
 
     if (min && max) {
+      const freqRaw = String((job as any)?.salary_frequency || (job as any)?.salary_unit || '').toLowerCase();
+      const isMonthly = freqRaw.includes('month') || (!freqRaw.includes('year') && !freqRaw.includes('annum') && max < 150000);
+      const suffix = isMonthly ? ' / mo' : ' / yr';
       if (max < 100000) {
-        return `₹${Math.round(min / 1000)}k - ₹${Math.round(max / 1000)}k`;
+        return `₹${Math.round(min / 1000)}k - ₹${Math.round(max / 1000)}k${suffix}`;
       }
-      return `₹${(min / 100000).toFixed(1)}L - ₹${(max / 100000).toFixed(1)}L`;
+      return `₹${(min / 100000).toFixed(1)}L - ₹${(max / 100000).toFixed(1)}L${suffix}`;
     }
     const val = min || max || 0;
     if (val < 100000) return `₹${Math.round(val / 1000)}k+`;
@@ -692,15 +695,15 @@ export const TalentSparkJobCard: React.FC<TalentSparkJobCardProps> = ({
             </div>
           </div>
 
-          {/* AI Match Score & Hot Indicator */}
+          {/* AI Match Score & Direct Apply Indicator */}
           <div className="text-right shrink-0 flex flex-col items-end gap-1">
-            {job.applications_count < 5 && (
-              <Badge className="bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 text-[10px] px-1.5 py-0 font-medium">
-                🔥 Hot
+            {!(job as any)?.external_url && (
+              <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-[10px] px-1.5 py-0 font-semibold">
+                Direct Apply
               </Badge>
             )}
             <div className="bg-primary/5 border border-primary/15 rounded-lg px-2.5 py-1.5 text-center min-w-[72px]">
-              <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Match</div>
+              <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Fit</div>
               <div className="text-xs sm:text-sm font-bold text-primary">{aiMatchScore}%</div>
               <Progress value={aiMatchScore} className="h-1 mt-1" />
             </div>
@@ -721,16 +724,29 @@ export const TalentSparkJobCard: React.FC<TalentSparkJobCardProps> = ({
               </span>
             </div>
           </div>
-          
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex items-center gap-1.5 text-muted-foreground truncate">
-              <Eye className="h-3.5 w-3.5 text-purple-500 shrink-0" />
-              <span className="truncate">{job.views_count || 0} views</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-muted-foreground truncate">
-              <TrendingUp className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-              <span className="truncate">{job.applications_count || 0} applicants</span>
-            </div>
+
+          <div className="space-y-1.5 min-w-0 flex flex-col justify-center">
+            {(job.views_count || 0) > 0 && (
+              <div className="flex items-center gap-1.5 text-muted-foreground truncate">
+                <Eye className="h-3.5 w-3.5 text-purple-500 shrink-0" />
+                <span className="truncate">
+                  {job.views_count} {job.views_count === 1 ? 'view' : 'views'}
+                </span>
+              </div>
+            )}
+            {(job.applications_count || 0) > 0 ? (
+              <div className="flex items-center gap-1.5 text-muted-foreground truncate">
+                <TrendingUp className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+                <span className="truncate">
+                  {job.applications_count} {job.applications_count === 1 ? 'applicant' : 'applicants'}
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium truncate">
+                <TrendingUp className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Be an early applicant</span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -752,19 +768,20 @@ export const TalentSparkJobCard: React.FC<TalentSparkJobCardProps> = ({
           </div>
         )}
 
-        {/* Benefits Preview */}
-        <div className="bg-muted/40 dark:bg-muted/20 border border-border/30 rounded-lg px-3 py-2 mb-3">
-          <div className="text-[10px] font-bold text-muted-foreground mb-1 uppercase tracking-wider">Benefits Include</div>
-          <div className="text-xs text-foreground/85 flex items-center gap-1.5 flex-wrap">
-            <span>🏥 Health Insurance</span>
-            <span className="text-muted-foreground/40">•</span>
-            <span>💰 Performance Bonus</span>
-            <span className="text-muted-foreground/40">•</span>
-            <span>🏠 Remote Option</span>
-            <span className="text-muted-foreground/40">•</span>
-            <span>📚 Learning Budget</span>
+        {/* Benefits Preview — show ONLY real DB benefits if present */}
+        {Array.isArray(job.benefits) && job.benefits.length > 0 && (
+          <div className="bg-muted/40 dark:bg-muted/20 border border-border/30 rounded-lg px-3 py-2 mb-3">
+            <div className="text-[10px] font-bold text-muted-foreground mb-1 uppercase tracking-wider">Benefits</div>
+            <div className="text-xs text-foreground/85 flex items-center gap-1.5 flex-wrap">
+              {job.benefits.slice(0, 4).map((b: string, idx: number) => (
+                <React.Fragment key={b}>
+                  {idx > 0 && <span className="text-muted-foreground/40">•</span>}
+                  <span>{b}</span>
+                </React.Fragment>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Action Buttons: Responsive, Never Cut Off */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-border/20 mt-auto w-full min-w-0">

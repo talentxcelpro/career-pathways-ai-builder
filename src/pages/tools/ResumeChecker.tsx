@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -11,7 +12,9 @@ import { ScoreBreakdown } from '@/components/resume/checker/ScoreBreakdown';
 import { JobTailoringSection } from '@/components/resume/checker/JobTailoringSection';
 import { ResumePreview } from '@/components/resume/checker/ResumePreview';
 import { toast } from 'sonner';
-import { Upload, FileCheck, ArrowLeft, Sparkles } from 'lucide-react';
+import { Upload, FileCheck, ArrowLeft, Sparkles, Share2 } from 'lucide-react';
+import { SocialLogin } from '@/components/auth/SocialLogin';
+import { ViralGrowthShareCard } from '@/components/growth/ViralGrowthShareCard';
 
 interface ResumeAnalysisResult {
   overallScore: number;
@@ -185,6 +188,11 @@ Responsibilities:
   if (analysisResult) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+        <Helmet>
+          <title>Free ATS Resume Checker &amp; Score Analyzer (2026) | TalentXcel</title>
+          <meta name="description" content="Check your resume ATS score free in seconds. Get instant keyword matching, section feedback, and 1-click job matches on TalentXcel." />
+          <link rel="canonical" href="https://talentxcel.in/tools/ats-checker" />
+        </Helmet>
         <div className="max-w-7xl mx-auto">
           {/* Header */}
           <div className="mb-8">
@@ -207,39 +215,136 @@ Responsibilities:
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Left Column - Scores and Analysis */}
             <div className="lg:col-span-2 space-y-6">
-              {/* Overall Score */}
+              {/* Overall Score (Always Free) */}
               <ResumeScoreCard score={analysisResult.overallScore} />
-              
-              {/* Score Breakdown */}
-              <ScoreBreakdown 
-                atsScore={analysisResult.atsScore}
-                contentScore={analysisResult.contentScore}
-                sectionsScore={analysisResult.sectionsScore}
-                designScore={analysisResult.designScore}
-                issues={analysisResult.issues}
-              />
-              
-              {/* Job Tailoring */}
-              <JobTailoringSection
-                jobDescription={jobDescription}
-                setJobDescription={setJobDescription}
-                onAnalyze={handleJobAnalysis}
-                isAnalyzing={isAnalyzingJob}
-                onUseSample={handleUseSample}
-                tailoringData={tailoringData}
-              />
+
+              {/* Top 2 Summary Flags (Free) + Value-Gated Deep Breakdown & Tailoring */}
+              {!user ? (
+                <div className="space-y-4">
+                  {Array.isArray(analysisResult.issues) && analysisResult.issues.length > 0 && (
+                    <Card className="border-amber-200 bg-amber-50/60">
+                      <CardContent className="p-4 space-y-2">
+                        <div className="text-xs font-bold text-amber-900 uppercase tracking-wider">
+                          Top 2 Priority ATS Flags Found
+                        </div>
+                        <ul className="space-y-1 text-xs text-amber-800 list-disc pl-4">
+                          {analysisResult.issues.slice(0, 2).map((issue: any, idx: number) => (
+                            <li key={idx}>
+                              {typeof issue === 'string' ? issue : issue?.message || issue?.title || 'Keyword optimization opportunity detected'}
+                            </li>
+                          ))}
+                        </ul>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  <div className="relative rounded-2xl border border-primary/25 overflow-hidden bg-white">
+                    <div className="blur-[5px] pointer-events-none select-none opacity-60 p-4 space-y-4">
+                      <ScoreBreakdown
+                        atsScore={analysisResult.atsScore}
+                        contentScore={analysisResult.contentScore}
+                        sectionsScore={analysisResult.sectionsScore}
+                        designScore={analysisResult.designScore}
+                        issues={analysisResult.issues}
+                      />
+                      <JobTailoringSection
+                        jobDescription={jobDescription}
+                        setJobDescription={setJobDescription}
+                        onAnalyze={handleJobAnalysis}
+                        isAnalyzing={isAnalyzingJob}
+                        onUseSample={handleUseSample}
+                        tailoringData={tailoringData}
+                      />
+                    </div>
+                    <div className="absolute inset-0 bg-white/85 backdrop-blur-[2px] flex items-center justify-center p-5">
+                      <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl p-5 shadow-lg text-center space-y-3">
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-bold">
+                          <Sparkles className="w-3.5 h-3.5" />
+                          ATS Unlock • {analysisResult.overallScore}/100 Score Ready
+                        </div>
+                        <h3 className="text-base font-bold text-slate-900">
+                          Unlock Your Missing Keywords Matrix, AI Bullet Rewrites &amp; 1-Click Matched Jobs
+                        </h3>
+                        <p className="text-xs text-slate-600">
+                          Continue in 1 click with Google or LinkedIn to view your full section-by-section fix plan.
+                        </p>
+                        <SocialLogin variant="default" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {/* Score Breakdown */}
+                  <ScoreBreakdown
+                    atsScore={analysisResult.atsScore}
+                    contentScore={analysisResult.contentScore}
+                    sectionsScore={analysisResult.sectionsScore}
+                    designScore={analysisResult.designScore}
+                    issues={analysisResult.issues}
+                  />
+
+                  {/* Job Tailoring */}
+                  <JobTailoringSection
+                    jobDescription={jobDescription}
+                    setJobDescription={setJobDescription}
+                    onAnalyze={handleJobAnalysis}
+                    isAnalyzing={isAnalyzingJob}
+                    onUseSample={handleUseSample}
+                    tailoringData={tailoringData}
+                  />
+                </>
+              )}
               
               {/* Action Buttons */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Button onClick={handleBuildResume} className="w-full">
                   <Sparkles className="h-4 w-4 mr-2" />
                   Build with TalentXcel
+                </Button>
+                <Button
+                  variant="outline"
+                  asChild
+                  className="w-full border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                >
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      `I just scored ${analysisResult.overallScore}/100 on the free TalentXcel ATS Resume Checker! Check your score free: https://talentxcel.in/tools/ats-checker?utm_source=whatsapp&utm_medium=ats_share`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Share2 className="h-4 w-4 mr-2" />
+                    Share on WhatsApp
+                  </a>
                 </Button>
                 <Button variant="outline" onClick={() => window.location.reload()} className="w-full">
                   <Upload className="h-4 w-4 mr-2" />
                   Check Another Resume
                 </Button>
               </div>
+
+              <ViralGrowthShareCard
+                userId={user?.id}
+                atsScore={analysisResult.overallScore}
+                context="ats"
+              />
+
+              {!user && (
+                <Card className="border-primary/20 bg-white/95 shadow-sm">
+                  <CardContent className="p-5">
+                    <div className="mb-3">
+                      <h3 className="text-sm font-bold text-gray-900">
+                        Save Your ATS Score ({analysisResult.overallScore}/100) & Unlock 1-Click Job Matches
+                      </h3>
+                      <p className="text-xs text-gray-600 mt-0.5">
+                        Sign in free with Google or LinkedIn to save this report and auto-match with verified jobs.
+                      </p>
+                    </div>
+                    <SocialLogin variant="default" />
+                  </CardContent>
+                </Card>
+              )}
             </div>
 
             {/* Right Column - Resume Preview */}
@@ -255,6 +360,11 @@ Responsibilities:
   // Upload view
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+      <Helmet>
+        <title>Free ATS Resume Checker &amp; Score Analyzer (2026) | TalentXcel</title>
+        <meta name="description" content="Check your resume ATS score free in seconds. Get instant keyword matching, section feedback, and 1-click job matches on TalentXcel." />
+        <link rel="canonical" href="https://talentxcel.in/tools/ats-checker" />
+      </Helmet>
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">
@@ -376,6 +486,22 @@ Responsibilities:
             <p className="text-gray-600 text-sm">Get your detailed report in under 30 seconds</p>
           </div>
         </div>
+
+        {!user && (
+          <Card className="mt-10 max-w-2xl mx-auto border-primary/20 bg-white/95 shadow-sm">
+            <CardContent className="p-5">
+              <div className="mb-3 text-center">
+                <h3 className="text-sm font-bold text-gray-900">
+                  1-Click Sign In to Save ATS Reports & Get Instant Job Alerts
+                </h3>
+                <p className="text-xs text-gray-600 mt-0.5">
+                  Free forever — continue with Google or LinkedIn in one click.
+                </p>
+              </div>
+              <SocialLogin variant="default" />
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );

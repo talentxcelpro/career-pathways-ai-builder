@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SEOHead } from '@/components/seo/SEOHead';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -100,6 +101,11 @@ const ResumeTemplates = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background">
+      <SEOHead
+        title="ATS-Friendly Resume Templates (Free Download) | TalentXcel"
+        description="Browse recruiter-tested, ATS-friendly resume templates across engineering, executive, creative, and corporate roles on TalentXcel."
+        canonical="https://talentxcel.in/resume/templates"
+      />
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="text-center mb-6 space-y-2">

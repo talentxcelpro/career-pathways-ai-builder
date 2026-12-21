@@ -3,7 +3,7 @@ import { ExecutiveMessenger } from '@/components/network/ExecutiveMessenger';
 
 export const Messages: React.FC = () => {
   return (
-    <div className="w-full min-h-[calc(100vh-70px)] bg-slate-50 dark:bg-background p-2 sm:p-4">
+    <div className="w-full h-[calc(100vh-68px)] overflow-hidden flex flex-col bg-slate-50 dark:bg-background p-2 sm:p-3">
       <ExecutiveMessenger />
     </div>
   );

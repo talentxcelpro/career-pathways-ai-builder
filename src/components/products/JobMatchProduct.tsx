@@ -495,7 +495,7 @@ export const JobMatchProduct: React.FC = () => {
       }
 
       // 2. Fetch ALL authentic active vacancies directly from Supabase via parallel range batches
-      const FIELDS = 'id, title, company_name, location, location_city, location_state, employment_type, is_remote, work_mode, salary_min, salary_max, salary_currency, applicant_location_requirements, description, department, industry, subindustry, is_fresher_eligible, is_internship, is_paid_internship, is_apprenticeship, is_graduate_trainee, is_part_time, external_url, skills_required, application_deadline, expires_at, created_at, job_summary, min_experience, max_experience, is_featured, views_count, applications_count, experience_level';
+      const FIELDS = 'id, seo_slug, title, company_name, location, location_city, location_state, employment_type, is_remote, work_mode, salary_min, salary_max, salary_currency, salary_frequency, salary_unit, applicant_location_requirements, description, department, industry, subindustry, is_fresher_eligible, is_internship, is_paid_internship, is_apprenticeship, is_graduate_trainee, is_part_time, external_url, skills_required, benefits, application_deadline, expires_at, posted_at, created_at, job_summary, min_experience, max_experience, is_featured, views_count, applications_count, experience_level';
       const totalActive = (count && count > 0) ? count : 2500;
       const batchCount = Math.ceil(totalActive / 1000);
       const batchPromises = [];
@@ -819,7 +819,24 @@ export const JobMatchProduct: React.FC = () => {
   }, [filteredJobs, sortBy]);
 
   const featuredJobs = useMemo(() => {
-    return sortedJobs.filter(j => j.is_featured);
+    const indiaRe =
+      /india|bangalore|bengaluru|mumbai|delhi|hyderabad|pune|chennai|noida|gurgaon|gurugram|kolkata|ahmedabad|jaipur|lucknow|chandigarh|kochi|indore|bhopal|nagpur|madurai|thiruvananthapuram|coimbatore|surat|vadodara|mangalore|trichy|salem/i;
+    const candidates = sortedJobs.filter((j) => j.is_featured);
+    const pool = candidates.length >= 4 ? candidates : sortedJobs;
+    return [...pool].sort((a, b) => {
+      const aIndia = indiaRe.test(`${a.location || ''} ${a.seo_slug || ''}`) ? 1 : 0;
+      const bIndia = indiaRe.test(`${b.location || ''} ${b.seo_slug || ''}`) ? 1 : 0;
+      if (aIndia !== bIndia) return bIndia - aIndia;
+      const aSal = a.salary_min && a.salary_min > 0 ? 1 : 0;
+      const bSal = b.salary_min && b.salary_min > 0 ? 1 : 0;
+      if (aSal !== bSal) return bSal - aSal;
+      const aDirect = !(a as any).external_url ? 1 : 0;
+      const bDirect = !(b as any).external_url ? 1 : 0;
+      if (aDirect !== bDirect) return bDirect - aDirect;
+      const aTime = new Date(a.posted_at || a.created_at || 0).getTime();
+      const bTime = new Date(b.posted_at || b.created_at || 0).getTime();
+      return bTime - aTime;
+    });
   }, [sortedJobs]);
 
   const totalPages = Math.ceil(sortedJobs.length / pageSize) || 1;

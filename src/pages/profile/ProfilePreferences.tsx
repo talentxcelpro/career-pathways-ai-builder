@@ -70,7 +70,7 @@ const ProfilePreferences = () => {
         </TabsList>
         
         <TabsContent value="job-preferences" className="mt-6">
-          <div className="space-y-6">
+          <div className="space-y-4">
             {/* Import/Export Section */}
             <JobPreferencesUpload />
 
@@ -125,7 +125,7 @@ const ProfilePreferences = () => {
         </TabsContent>
         
         <TabsContent value="smart-feed" className="mt-6">
-          <div className="space-y-6">
+          <div className="space-y-4">
             {smartFeedLoading ? (
               <div className="text-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>

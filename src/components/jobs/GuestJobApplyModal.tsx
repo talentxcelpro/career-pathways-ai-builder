@@ -26,9 +26,12 @@ import {
   Compass,
   MapPin,
   Linkedin,
+  Share2,
 } from 'lucide-react';
 import { GrowthFunnelTracker } from '@/lib/analytics/growthFunnelTracker';
 import { PostApplyNetworkPromptCard } from '@/components/network/PostApplyNetworkPromptCard';
+import { SocialLogin } from '@/components/auth/SocialLogin';
+import { ViralGrowthShareCard } from '@/components/growth/ViralGrowthShareCard';
 
 interface GuestJobApplyModalProps {
   open?: boolean;
@@ -42,6 +45,7 @@ interface GuestJobApplyModalProps {
     category?: string;
     location?: string;
     companies?: { name: string } | null;
+    seo_slug?: string;
     external_url?: string;
     apply_url?: string;
   };
@@ -68,20 +72,28 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
   const [existingResumeUrl, setExistingResumeUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedResult, setSubmittedResult] = useState<any>(null);
+  const openedJobIdRef = React.useRef<string | null>(null);
 
   const companyName = job?.companies?.name || job?.company_name || 'Hiring Organization';
 
-  // Instrumentation: track guest apply opened
+  // Instrumentation: track guest apply opened (strictly once per modal open)
   useEffect(() => {
-    if (isModalOpen) {
+    if (!isModalOpen) {
+      openedJobIdRef.current = null;
+      return;
+    }
+
+    if (openedJobIdRef.current !== job.id) {
+      openedJobIdRef.current = job.id;
       GrowthFunnelTracker.track('guest_apply_opened', {
         job_id: job.id,
         job_title: job.title,
         job_category: job.category,
         location: job.location,
       });
+    }
 
-      if (user) {
+    if (user) {
         setEmail(user.email || '');
         supabase
           .from('profiles')
@@ -97,9 +109,8 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
               if ((data as any).resume_url) setExistingResumeUrl((data as any).resume_url);
             }
           });
-      }
     }
-  }, [isModalOpen, user, job]);
+  }, [isModalOpen, user, job.id]);
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
@@ -379,6 +390,13 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
         candidate_id: data.candidateId,
         already_applied: data.alreadyApplied,
       });
+      if (!user) {
+        GrowthFunnelTracker.track('guest_apply_submitted', {
+          job_id: job.id,
+          candidate_id: data.candidateId,
+          already_applied: data.alreadyApplied,
+        });
+      }
 
       if (data.atsFeedback) {
         GrowthFunnelTracker.track('ats_score_generated', {
@@ -404,7 +422,7 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
 
   return (
     <Dialog open={isModalOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-xl max-h-[92vh] overflow-y-auto bg-slate-950 border border-slate-800 text-white p-6 md:p-8">
+      <DialogContent className="w-[calc(100vw-1rem)] sm:w-full sm:max-w-xl max-h-[92vh] overflow-y-auto overflow-x-hidden bg-slate-950 border border-slate-800 text-white p-4 sm:p-6 md:p-8">
         {isExternalRedirect ? (
           <div className="space-y-5 py-2">
             <DialogHeader className="space-y-2">
@@ -659,7 +677,7 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
           </>
         ) : (
           /* Retention Loop & Value-Added State */
-          <div className="space-y-5 py-2 text-center">
+          <div className="space-y-4 sm:space-y-5 py-2 text-center w-full min-w-0">
             <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 mx-auto flex items-center justify-center text-emerald-400 shadow-xl shadow-emerald-500/10">
               <CheckCircle2 className="w-7 h-7" />
             </div>
@@ -671,6 +689,61 @@ export const GuestJobApplyModal: React.FC<GuestJobApplyModalProps> = ({
               <p className="text-xs md:text-sm text-slate-300 max-w-md mx-auto">
                 {submittedResult.message}
               </p>
+            </div>
+
+            {!user && (
+              <div className="w-full min-w-0 bg-white text-slate-900 rounded-xl p-3.5 sm:p-4 text-left shadow-sm border border-slate-200 space-y-2.5">
+                <div>
+                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold mb-1">
+                    Career Passport Draft Auto-Created
+                  </div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    Activate Your Career Passport &amp; Get WhatsApp Alerts for Similar {job.location ? `${job.location} / ` : ''}{companyName} Jobs
+                  </h3>
+                  <p className="text-xs text-slate-600 mt-0.5">
+                    Draft pre-filled for <strong>{fullName || email}</strong>{currentLocation ? ` (${currentLocation})` : ''}. Sign in in 1 click to track live status and receive instant recruiter alerts.
+                  </p>
+                </div>
+                <div className="w-full max-w-[400px] mx-auto">
+                  <SocialLogin variant="default" redirectTo="/jobs/applications" />
+                </div>
+              </div>
+            )}
+
+            {/* Viral WhatsApp Job Share + Referral Boost Loop */}
+            <ViralGrowthShareCard
+              userId={user?.id}
+              atsScore={submittedResult.atsFeedback?.score}
+              context="post_apply"
+              dark={true}
+            />
+
+            <div className="w-full min-w-0 bg-emerald-950/60 border border-emerald-500/30 rounded-xl p-3.5 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-bold text-emerald-300">
+                  Help a Friend or Batchmate Get Hired
+                </div>
+                <p className="text-[11px] text-slate-300 mt-0.5">
+                  Share this {companyName} opening in your WhatsApp or college group.
+                </p>
+              </div>
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `Verified opening: ${job.title} at ${companyName}${job.location ? ` (${job.location})` : ''}. Apply free in 1 click on TalentXcel: https://talentxcel.in/jobs/${job.seo_slug || job.id}?utm_source=whatsapp&utm_medium=post_apply_share`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  GrowthFunnelTracker.track('share', {
+                    channel: 'whatsapp_post_apply',
+                    job_id: job.id,
+                  });
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold whitespace-nowrap transition-colors"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                Share on WhatsApp
+              </a>
             </div>
 
             {/* Instant ATS Diagnostic Score Card */}

@@ -984,7 +984,7 @@ export default function PublicAtsCheck() {
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-6 mt-12 text-center text-xs text-slate-500">
         <div className="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© 2026 TalentXcel. All rights reserved. Zero-Cost Verified Job Ecosystem.</p>
+          <p>© {new Date().getFullYear()} TalentXcel. All rights reserved. Zero-Cost Verified Job Ecosystem.</p>
           <div className="flex items-center gap-4">
             <a href="/jobs" className="hover:text-blue-600">Browse Jobs</a>
             <a href="/telegram" className="hover:text-blue-600">Telegram Alerts</a>

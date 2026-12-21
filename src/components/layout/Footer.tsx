@@ -31,7 +31,7 @@ export const Footer = () => {
               India's AI career platform for jobs, resumes, colleges, learning, career passports and professional networking.
             </p>
             <p className="text-background/50 text-xs">
-              © 2026 TalentXcel Services Pvt Ltd. All rights reserved.
+              © {new Date().getFullYear()} TalentXcel Services Pvt Ltd. All rights reserved.
             </p>
           </div>
 
@@ -41,27 +41,27 @@ export const Footer = () => {
             <ul className="space-y-2">
               <li>
                 <Link to="/jobs" className="text-background/70 hover:text-background transition-colors text-sm">
-                  Search Verified Jobs
+                  Find Jobs
                 </Link>
               </li>
               <li>
                 <Link to="/resume" className="text-background/70 hover:text-background transition-colors text-sm">
-                  SI Resume Builder
+                  AI Resume Builder
                 </Link>
               </li>
               <li>
-                <Link to="/colleges" className="text-background/70 hover:text-background transition-colors text-sm">
-                  Indian Colleges &amp; Universities
+                <Link to="/ai-career-coach" className="text-background/70 hover:text-background transition-colors text-sm">
+                  AI Career Coach
                 </Link>
               </li>
               <li>
-                <Link to="/learning" className="text-background/70 hover:text-background transition-colors text-sm">
-                  Career Learning Hub
+                <Link to="/recruiters" className="text-background/70 hover:text-background transition-colors text-sm">
+                  Hire Talent
                 </Link>
               </li>
               <li>
-                <Link to="/passport" className="text-background/70 hover:text-background transition-colors text-sm">
-                  Career Passport
+                <Link to="/career-insights" className="text-background/70 hover:text-background transition-colors text-sm">
+                  Career Insights
                 </Link>
               </li>
               <li>
@@ -211,7 +211,7 @@ export const Footer = () => {
             Ecosystem: <a href="https://chatrchat.in" target="_blank" rel="noopener noreferrer" className="hover:underline text-background/70 font-semibold">ChatrChat for Business</a> • <a href="https://talentxcel.co.in" target="_blank" rel="noopener noreferrer" className="hover:underline text-background/70">TalentXcel Corporate</a> • <a href="https://chatr.chat" target="_blank" rel="noopener noreferrer" className="hover:underline text-background/70">Chatr Messenger</a>
           </p>
           <p className="text-background/40 text-xs">
-            © 2026 TalentXcel Services Pvt Ltd. All rights reserved.
+            © {new Date().getFullYear()} TalentXcel Services Pvt Ltd. All rights reserved.
           </p>
         </div>
       </div>

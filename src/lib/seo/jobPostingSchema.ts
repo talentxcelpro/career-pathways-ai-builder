@@ -79,7 +79,7 @@ export function buildJobPostingSchema(job: RawJobData): Record<string, any> | nu
       '@type': 'Organization',
       name: companyName,
       sameAs: job.companies?.website || 'https://talentxcel.in',
-      logo: job.companies?.logo_url || 'https://talentxcel.in/talentxcel-official-logo.png',
+      logo: job.companies?.logo_url || 'https://talentxcel.in/icon-512.png',
     },
     url: canonicalUrl,
     ...(isDirectApply && { directApply: true }),

@@ -158,7 +158,7 @@ export const UniversalSearch: React.FC<UniversalSearchProps> = ({
         <button
           onClick={() => setOpen(true)}
           aria-label="Universal Search"
-          className="relative inline-flex items-center justify-between gap-1.5 px-2.5 py-1.5 text-xs font-medium transition-all bg-white/5 backdrop-blur-md border border-white/10 rounded-xl w-[112px] 2xl:w-[190px] text-slate-300 hover:bg-white/10 hover:border-white/20 group shrink-0"
+          className="relative inline-flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs font-medium transition-all bg-white/5 backdrop-blur-md border border-white/10 rounded-xl w-auto min-w-[128px] 2xl:w-[180px] text-slate-300 hover:bg-white/10 hover:border-white/20 group shrink-0"
         >
           <span className="flex items-center min-w-0">
             <Search className="mr-1.5 h-3.5 w-3.5 transition-transform group-hover:scale-110 shrink-0" />

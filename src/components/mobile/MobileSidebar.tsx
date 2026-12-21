@@ -36,7 +36,7 @@ export const MobileSidebar: React.FC<MobileSidebarProps> = ({ isOpen, onClose })
 
   // Get profile data — only fetch fields the MobileSidebar actually renders
   const { data: profile } = useQuery({
-    queryKey: ['profile', user?.id],
+    queryKey: ['profile', 'nav', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
       

@@ -18,7 +18,7 @@ import { SkillsSection } from '@/components/profile/edit/SkillsSection';
 import { ResumeUploadSection } from '@/components/profile/edit/ResumeUploadSection';
 import { BasicInformationSection } from '@/components/profile/edit/BasicInformationSection';
 import { ProfessionalDetailsSection } from '@/components/profile/edit/ProfessionalDetailsSection';
-import { EducationCertificationsSection, EducationItem, CertificationItem } from '@/components/profile/edit/EducationCertificationsSection';
+import { EducationCertificationsSection, EducationItem, CertificationItem, AwardItem, LanguageItem } from '@/components/profile/edit/EducationCertificationsSection';
 import { useAuth } from '@/contexts/AuthContext';
 import { SessionStatusIndicator } from '@/components/auth/SessionStatusIndicator';
 
@@ -26,6 +26,7 @@ type WorkExperience = {
   id: string;
   company: string;
   position: string;
+  employmentType?: string;
   startDate: string;
   endDate: string;
   isCurrent: boolean;
@@ -95,7 +96,11 @@ const ProfileEdit = () => {
     allow_profile_sharing: true,
     custom_profile_url: '',
     resume_url: '',
-    work_experiences: [] as WorkExperience[]
+    work_experiences: [] as WorkExperience[],
+    education_history: [] as EducationItem[],
+    certifications: [] as CertificationItem[],
+    awards: [] as AwardItem[],
+    languages: [] as LanguageItem[]
   });
 
   const handleFieldChange = (field: string, value: string | number | boolean | unknown[] | Record<string, string>) => {
@@ -137,12 +142,17 @@ const ProfileEdit = () => {
           id: exp.id || Date.now().toString(),
           company: exp.company || '',
           position: exp.position || '',
+          employmentType: exp.employmentType || exp.employment_type || 'Full-Time',
           startDate: exp.startDate || '',
           endDate: (exp.isCurrent || exp.is_current) ? '' : (exp.endDate || ''),
           isCurrent: Boolean(exp.isCurrent ?? exp.is_current ?? false),
           description: exp.description || '',
           location: exp.location || ''
-        }))
+        })),
+        education_history: Array.isArray((profile as any).education_history) ? (profile as any).education_history : [],
+        certifications: Array.isArray((profile as any).preferences?.certifications) ? (profile as any).preferences.certifications : [],
+        awards: Array.isArray((profile as any).preferences?.awards) ? (profile as any).preferences.awards : [],
+        languages: Array.isArray((profile as any).preferences?.languages) ? (profile as any).preferences.languages : []
       });
 
       // Auto-heal missing or corrupted avatar from storage if user uploaded one previously
@@ -177,10 +187,11 @@ const ProfileEdit = () => {
       const activeUser = await resolveAuthenticatedUser();
 
       // Normalize work experiences
-      const normalizedWorkExperiences = (data.work_experiences || []).map(exp => ({
+      const normalizedWorkExperiences = (data.work_experiences || []).slice(0, 12).map(exp => ({
         id: exp.id || Date.now().toString(),
         company: exp.company || '',
         position: exp.position || '',
+        employmentType: exp.employmentType || 'Full-Time',
         startDate: exp.startDate || '',
         endDate: exp.isCurrent ? '' : (exp.endDate || ''),
         isCurrent: Boolean(exp.isCurrent),
@@ -254,6 +265,14 @@ const ProfileEdit = () => {
         profile_picture_url: cleanPictureUrl,
         profile_photo_url: cleanPictureUrl,
         resume_url: data.resume_url?.trim() || null,
+        work_experiences: normalizedWorkExperiences,
+        education_history: Array.isArray(data.education_history) ? data.education_history : [],
+        preferences: {
+          ...((profile?.preferences && typeof profile.preferences === 'object' && !Array.isArray(profile.preferences)) ? (profile.preferences as Record<string, any>) : {}),
+          certifications: Array.isArray(data.certifications) ? data.certifications : [],
+          awards: Array.isArray(data.awards) ? data.awards : [],
+          languages: Array.isArray(data.languages) ? data.languages : [],
+        },
       };
 
       if (data.email && data.email.trim()) {
@@ -437,23 +456,7 @@ const ProfileEdit = () => {
       description="Update your professional information and preferences"
     >
       <div className="space-y-4">
-        {/* Profile Picture */}
-        <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
-          <CardHeader className="p-4 sm:p-5 pb-3">
-            <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Profile Picture</CardTitle>
-            <CardDescription className="text-xs text-muted-foreground mt-0.5">Upload a professional photo for your verified identity</CardDescription>
-          </CardHeader>
-          <CardContent className="p-4 sm:p-5 pt-0">
-            <ProfilePictureUpload
-              currentImageUrl={formData.profile_picture_url}
-              userName={formData.full_name}
-              userId={currentUser?.id || ''}
-              onImageChange={(url) => setFormData(prev => ({ ...prev, profile_picture_url: url }))}
-            />
-          </CardContent>
-        </Card>
-
-        {/* Basic Information */}
+        {/* Basic Information + Profile Picture */}
         <BasicInformationSection
           formData={{
             full_name: formData.full_name,
@@ -465,31 +468,40 @@ const ProfileEdit = () => {
             website: formData.website,
           }}
           onFieldChange={handleFieldChange}
-        />
-
-        {/* Resume Upload */}
-        <ResumeUploadSection
-          resumeUrl={formData.resume_url}
-          onResumeUpload={handleResumeUpload}
-          uploading={uploading}
+          photoSlot={
+            <ProfilePictureUpload
+              currentImageUrl={formData.profile_picture_url}
+              userName={formData.full_name}
+              userId={currentUser?.id || ''}
+              onImageChange={(url) => setFormData(prev => ({ ...prev, profile_picture_url: url }))}
+            />
+          }
         />
 
         {/* Professional Summary */}
         <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
-          <CardHeader className="p-4 sm:p-5 pb-3">
-            <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Professional Summary</CardTitle>
-            <CardDescription className="text-xs text-muted-foreground mt-0.5">Tell potential employers about yourself</CardDescription>
+          <CardHeader className="p-4 pb-2 flex flex-row items-center justify-between gap-2 space-y-0">
+            <div>
+              <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Professional Summary</CardTitle>
+              <CardDescription className="text-xs text-muted-foreground">Tell potential employers about yourself</CardDescription>
+            </div>
+            <span className="text-[11px] text-muted-foreground font-mono shrink-0">
+              {formData.about.length}/2600 characters
+            </span>
           </CardHeader>
-          <CardContent className="p-4 sm:p-5 pt-0">
+          <CardContent className="p-4 pt-0">
             <Textarea
+              rows={2}
+              maxLength={2600}
               value={formData.about}
-              onChange={(e) => setFormData(prev => ({ ...prev, about: e.target.value }))}
-              placeholder="Write a compelling summary of your professional background..."
-              className="min-h-[100px] text-xs sm:text-sm rounded-lg border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 focus-visible:bg-white dark:focus-visible:bg-slate-900 focus-visible:ring-1 focus-visible:ring-blue-500 shadow-xs"
+              onChange={(e) => {
+                setFormData(prev => ({ ...prev, about: e.target.value }));
+                e.currentTarget.style.height = 'auto';
+                e.currentTarget.style.height = `${Math.max(64, e.currentTarget.scrollHeight)}px`;
+              }}
+              placeholder="Write a compelling summary of your professional background, key achievements, and career goals..."
+              className="min-h-[64px] py-2 resize-none overflow-hidden text-xs sm:text-sm rounded-lg border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 focus-visible:bg-white dark:focus-visible:bg-slate-900 focus-visible:ring-1 focus-visible:ring-blue-500 shadow-xs leading-snug"
             />
-            <p className="text-[11px] text-muted-foreground mt-1.5 text-right font-mono">
-              {formData.about.length}/500 characters
-            </p>
           </CardContent>
         </Card>
 
@@ -510,10 +522,29 @@ const ProfileEdit = () => {
           onFieldChange={handleFieldChange}
         />
 
+        {/* Education (12th to PhD), Certifications, Awards & Languages */}
+        <EducationCertificationsSection
+          education={formData.education_history}
+          certifications={formData.certifications}
+          awards={formData.awards}
+          languages={formData.languages}
+          onEducationChange={(education_history) => setFormData(prev => ({ ...prev, education_history }))}
+          onCertificationsChange={(certifications) => setFormData(prev => ({ ...prev, certifications }))}
+          onAwardsChange={(awards) => setFormData(prev => ({ ...prev, awards }))}
+          onLanguagesChange={(languages) => setFormData(prev => ({ ...prev, languages }))}
+        />
+
         {/* Social Links */}
         <SocialLinksManager
           socialLinks={formData.social_links}
           onSocialLinksChange={(links) => setFormData(prev => ({ ...prev, social_links: links }))}
+        />
+
+        {/* Resume Upload (Last Section) */}
+        <ResumeUploadSection
+          resumeUrl={formData.resume_url}
+          onResumeUpload={handleResumeUpload}
+          uploading={uploading}
         />
 
         {/* Privacy & Visibility */}

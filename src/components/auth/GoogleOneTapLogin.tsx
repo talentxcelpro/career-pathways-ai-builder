@@ -7,6 +7,7 @@ import { resolvePostAuthDestination } from '@/utils/intentRouting';
 interface GoogleOneTapLoginProps {
   disabled?: boolean;
   autoSelect?: boolean;
+  requireValueTrigger?: boolean;
 }
 
 const hasActiveAuthSession = (): boolean => {
@@ -31,22 +32,18 @@ const hasActiveAuthSession = (): boolean => {
   return false;
 };
 
-// Internal routes where Google One Tap must NEVER appear
+// Strictly internal/auth routes where floating auto-auth prompt should not appear
 const APP_ROUTE_PREFIXES = [
-  '/career-map',
+  '/auth',
+  '/login',
+  '/signup',
   '/dashboard',
   '/command-center',
   '/employer',
-  '/passport',
-  '/profile',
   '/settings',
   '/admin',
   '/jobs/manage',
   '/jobs/post',
-  '/network',
-  '/learning/my-',
-  '/resume/editor',
-  '/resume/wizard',
   '/launch',
   '/diagnostics',
   '/debug'
@@ -54,11 +51,23 @@ const APP_ROUTE_PREFIXES = [
 
 export const GoogleOneTapLogin: React.FC<GoogleOneTapLoginProps> = ({ 
   disabled = false,
-  autoSelect = true 
+  autoSelect = true,
+  requireValueTrigger = true,
 }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [valueTriggered, setValueTriggered] = React.useState(!requireValueTrigger);
+
+  useEffect(() => {
+    if (!requireValueTrigger) {
+      setValueTriggered(true);
+      return;
+    }
+    const onTrigger = () => setValueTriggered(true);
+    window.addEventListener('txc:trigger-one-tap', onTrigger);
+    return () => window.removeEventListener('txc:trigger-one-tap', onTrigger);
+  }, [requireValueTrigger]);
 
   const handleSuccess = useCallback(() => {
     console.log('🎉 Google One Tap login successful!');
@@ -89,8 +98,8 @@ export const GoogleOneTapLogin: React.FC<GoogleOneTapLoginProps> = ({
     }
   }, [user]);
 
-  // If user is authenticated in React state or an active unexpired session exists, DO NOT SHOW
-  if (disabled || user || hasActiveAuthSession()) {
+  // If user is authenticated in React state or an active unexpired session exists, or cold visit without value trigger, DO NOT SHOW
+  if (disabled || user || !valueTriggered || hasActiveAuthSession()) {
     return null;
   }
 

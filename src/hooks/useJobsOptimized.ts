@@ -69,8 +69,37 @@ export const useJobsOptimized = (
       });
 
       if (error) {
-        console.error('❌ RPC error:', error);
-        throw error;
+        console.warn('⚠️ RPC error, falling back to direct query:', error.message);
+        let fallbackQuery = supabase
+          .from('jobs')
+          .select('*')
+          .eq('is_active', true)
+          .order('created_at', { ascending: false })
+          .range((pageParam - 1) * pageSize, pageParam * pageSize - 1);
+
+        if (filters.search?.trim()) {
+          const term = filters.search.trim();
+          fallbackQuery = fallbackQuery.or(`title.ilike.%${term}%,company_name.ilike.%${term}%`);
+        }
+        if (filters.location?.trim()) {
+          fallbackQuery = fallbackQuery.ilike('location', `%${filters.location.trim()}%`);
+        }
+        if (filters.is_remote) {
+          fallbackQuery = fallbackQuery.eq('is_remote', true);
+        }
+        if (filters.experience_level?.length) {
+          fallbackQuery = fallbackQuery.in('experience_level', filters.experience_level);
+        }
+
+        const { data: fallbackJobs, error: fallbackError } = await fallbackQuery;
+        if (fallbackError) throw fallbackError;
+
+        return {
+          jobs: fallbackJobs || [],
+          totalCount: (fallbackJobs || []).length,
+          hasMore: (fallbackJobs || []).length === pageSize,
+          page: pageParam
+        };
       }
 
       console.log('✅ RPC result:', data);

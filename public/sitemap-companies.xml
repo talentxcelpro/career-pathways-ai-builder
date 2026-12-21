@@ -56,11 +56,6 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://talentxcel.in/company/south-indian-bank</loc>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
     <loc>https://talentxcel.in/company/zomato</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -77,11 +72,6 @@
   </url>
   <url>
     <loc>https://talentxcel.in/company/raymond</loc>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://talentxcel.in/company/karnataka-bank</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -107,6 +97,78 @@
   </url>
   <url>
     <loc>https://talentxcel.in/company/savantis-solutions</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://talentxcel.in/company/south-indian-bank/careers-2026</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://talentxcel.in/company/mrpl/careers-2026</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://talentxcel.in/company/tata-steel/careers-2026</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://talentxcel.in/company/jindal-steel-power/careers-2026</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://talentxcel.in/company/lnt/careers-2026</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://talentxcel.in/company/bosch/careers-2026</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://talentxcel.in/company/elcot/careers-2026</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://talentxcel.in/company/bhel/careers-2026</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://talentxcel.in/company/sail/careers-2026</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://talentxcel.in/company/hdfc-bank/careers-2026</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://talentxcel.in/company/infosys/careers-2026</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://talentxcel.in/company/tcs/careers-2026</loc>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>

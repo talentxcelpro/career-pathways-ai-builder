@@ -50,6 +50,8 @@ interface MediaItem {
 
 interface EnhancedCreatePostProps {
   onPostCreate?: (post: any) => void;
+  avatarUrl?: string;
+  prefillContent?: string;
 }
 
 const COMMON_TECH_HUBS = [
@@ -65,11 +67,11 @@ const COMMON_TECH_HUBS = [
   'London, UK'
 ];
 
-export const EnhancedCreatePost: React.FC<EnhancedCreatePostProps> = ({ onPostCreate }) => {
+export const EnhancedCreatePost: React.FC<EnhancedCreatePostProps> = ({ onPostCreate, avatarUrl, prefillContent }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  const [content, setContent] = useState('');
+  const [content, setContent] = useState(prefillContent || '');
   const [location, setLocation] = useState('');
   const [showLocationInput, setShowLocationInput] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
@@ -103,7 +105,14 @@ export const EnhancedCreatePost: React.FC<EnhancedCreatePostProps> = ({ onPostCr
 
   // Posting state
   const [isPosting, setIsPosting] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(Boolean(prefillContent));
+
+  useEffect(() => {
+    if (prefillContent) {
+      setContent(prefillContent);
+      setIsExpanded(true);
+    }
+  }, [prefillContent]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
@@ -497,7 +506,7 @@ export const EnhancedCreatePost: React.FC<EnhancedCreatePostProps> = ({ onPostCr
       <Card className="w-full max-w-[680px] mx-auto border border-slate-200/80 dark:border-border/60 shadow-xs bg-white dark:bg-card rounded-2xl p-3 sm:p-4 space-y-2.5">
         <div className="flex items-center gap-3">
           <Avatar className="w-9 h-9 border border-slate-200 dark:border-border shrink-0">
-            <AvatarImage src={user?.user_metadata?.avatar_url} />
+            <AvatarImage src={avatarUrl || user?.user_metadata?.avatar_url || user?.user_metadata?.picture} className="object-cover" />
             <AvatarFallback className="bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-extrabold text-xs">
               {user?.email?.charAt(0).toUpperCase() || 'U'}
             </AvatarFallback>

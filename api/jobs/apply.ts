@@ -25,12 +25,18 @@ export const config = {
   },
 };
 
-const TX_SUPABASE_URL = process.env.TX_SUPABASE_URL || process.env.SUPABASE_URL || 'https://dthlgsnakhoftinssokm.supabase.co';
-const SERVICE_KEY =
-  process.env.TALENTXCEL_SERVICE_ROLE_KEY ||
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  process.env.VITE_SUPABASE_SERVICE_ROLE_KEY ||
-  '';
+function getSupabaseConfig() {
+  const url =
+    process.env.TX_SUPABASE_URL ||
+    process.env.SUPABASE_URL ||
+    'https://dthlgsnakhoftinssokm.supabase.co';
+  const serviceKey =
+    process.env.TALENTXCEL_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.VITE_SUPABASE_SERVICE_ROLE_KEY ||
+    '';
+  return { url, serviceKey };
+}
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -72,6 +78,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const cleanName = fullName.trim();
     const cleanPhone = (phone || '').trim();
 
+    const { url: TX_SUPABASE_URL, serviceKey: SERVICE_KEY } = getSupabaseConfig();
+    if (!SERVICE_KEY) {
+      return res.status(500).json({ error: 'Server configuration error: missing service key' });
+    }
     const supabase = createClient(TX_SUPABASE_URL, SERVICE_KEY, {
       auth: { persistSession: false },
     });

@@ -141,7 +141,7 @@ export const PayScaleProduct: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-400">
             <div>
-              © 2026 TalentXcel Technologies India Pvt Ltd. All salary benchmarks and tax computations are illustrative and statutory compliant.
+              © {new Date().getFullYear()} TalentXcel Technologies India Pvt Ltd. All salary benchmarks and tax computations are illustrative and statutory compliant.
             </div>
             <div className="flex items-center gap-3">
               <a 

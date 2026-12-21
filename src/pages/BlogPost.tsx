@@ -317,7 +317,7 @@ export const BlogPost = () => {
 
       {/* Footer */}
       <footer className="py-12 border-t border-slate-800 text-center text-xs text-slate-500">
-        <p>© 2026 TalentXcel Services Private Limited. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} TalentXcel Services Private Limited. All rights reserved.</p>
         <p className="mt-1">
           <Link to="/blog" className="text-blue-400 hover:underline">All Publications</Link> · 
           <Link to="/about/talentxcel" className="text-blue-400 hover:underline ml-2">About Platform</Link> · 

@@ -15,7 +15,10 @@ export const GoogleAnalytics: React.FC<GoogleAnalyticsProps> = ({
   measurementId = 'G-CMYNTTNT56'
 }) => {
   const location = useLocation();
-  const lastTrackedPathRef = useRef<string>('');
+  // index.html already fires the initial page_view via gtag('config', ...)
+  const lastTrackedPathRef = useRef<string>(
+    typeof window !== 'undefined' ? window.location.pathname + window.location.search : ''
+  );
 
   useEffect(() => {
     if (!measurementId || measurementId === 'G-XXXXXXXXXX' || !isProductionAnalyticsHost()) {

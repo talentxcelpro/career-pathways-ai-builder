@@ -7,8 +7,8 @@ import { GrowthFunnelTracker } from '@/lib/analytics/growthFunnelTracker';
 const FALLBACK_DEFAULT_OG_IMAGE = 'https://talentxcel.in/assets/og/talentxcel-og-default.png';
 const trackedSeoPathsInMemory = new Set<string>();
 const SAFE_OG_IMAGE = typeof DEFAULT_OG_IMAGE !== 'undefined' && DEFAULT_OG_IMAGE ? DEFAULT_OG_IMAGE : FALLBACK_DEFAULT_OG_IMAGE;
-const SAFE_TITLE = typeof DEFAULT_TITLE !== 'undefined' && DEFAULT_TITLE ? DEFAULT_TITLE : 'TalentXcel | Global Professional Talent Network, Jobs & Career Passport';
-const SAFE_DESCRIPTION = typeof DEFAULT_DESCRIPTION !== 'undefined' && DEFAULT_DESCRIPTION ? DEFAULT_DESCRIPTION : 'TalentXcel brings together professional profiles, job listings, career resources, resume tools, and hiring services.';
+const SAFE_TITLE = typeof DEFAULT_TITLE !== 'undefined' && DEFAULT_TITLE ? DEFAULT_TITLE : 'TalentXcel – Verified Jobs Across All Industries & Career Levels';
+const SAFE_DESCRIPTION = typeof DEFAULT_DESCRIPTION !== 'undefined' && DEFAULT_DESCRIPTION ? DEFAULT_DESCRIPTION : 'From freshers to executives across IT, finance, healthcare, manufacturing & more—apply to verified jobs in 1 click and build an ATS-ready resume.';
 
 export interface SEOHeadProps {
   title?: string;

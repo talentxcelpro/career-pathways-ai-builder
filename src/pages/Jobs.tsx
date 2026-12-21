@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+﻿import React, { useEffect, useState, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SEOHead } from '@/components/seo/SEOHead';
@@ -6,7 +6,7 @@ import {
   Search, Brain, Filter, TrendingUp, Building, MapPin, Zap, 
   Star, Heart, Clock, Users, Award, Sparkles, Target, 
   ChevronRight, Play, Mic, Shield, Rocket, Bell, Grid3X3,
-  List, RotateCcw, Briefcase, Coins
+  List, RotateCcw, Briefcase, Coins, ChevronLeft, Globe, Code2, Landmark, Layers, Cloud, GraduationCap, Building2
 } from 'lucide-react';
 import { z } from 'zod';
 
@@ -98,6 +98,9 @@ const Jobs = () => {
   });
 
   const [sortBy, setSortBy] = useState('posted_at');
+  const [directApplyOnly, setDirectApplyOnly] = useState(false);
+  const [salaryDisclosedOnly, setSalaryDisclosedOnly] = useState(false);
+  const [categoriesCollapsed, setCategoriesCollapsed] = useState(true);
   const [savedJobs, setSavedJobs] = useState<string[]>([]);
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [viewMode, setViewMode] = useState<'card' | 'swipe' | 'list'>(() => {
@@ -160,7 +163,7 @@ const Jobs = () => {
   // Real-time job statistics
   const { stats: jobStats } = useRealtimeJobStats();
 
-  // Google Compliant Listing Schema — WebSite & CollectionPage (No individual JobPosting on listing page)
+  // Google Compliant Listing Schema â€” WebSite & CollectionPage (No individual JobPosting on listing page)
   const isJobsSubdomain = typeof window !== 'undefined' && window.location.hostname.includes('jobs.');
   const canonicalUrl = isJobsSubdomain ? 'https://jobs.talentxcel.in/' : 'https://talentxcel.in/jobs';
 
@@ -232,11 +235,28 @@ const Jobs = () => {
     setSavedJobs(savedJobsData);
   }, [savedJobsData]);
 
-  // Sort and categorize jobs
+  // Sort and categorize jobs â€” true job portal ranking:
+  // default puts India + disclosed salary + directApply + newest FIRST
   const { featuredJobs, regularJobs, sortedJobs } = useMemo(() => {
     if (!allJobs) return { featuredJobs: [], regularJobs: [], sortedJobs: [] };
-    
-    const sorted = [...allJobs].sort((a, b) => {
+
+    const indiaRe =
+      /india|bangalore|bengaluru|mumbai|delhi|hyderabad|pune|chennai|noida|gurgaon|gurugram|kolkata|ahmedabad|jaipur|lucknow|chandigarh|kochi|indore|bhopal|nagpur|madurai|thiruvananthapuram|coimbatore|surat|vadodara|mangalore|trichy|salem/i;
+
+    const scoreJob = (j: any) => {
+      const isIndia = indiaRe.test(`${j.location || ''} ${j.location_city || ''} ${j.seo_slug || ''}`) ? 1 : 0;
+      const hasSalary = j.salary_min && j.salary_min > 0 ? 1 : 0;
+      const isDirect = !j.external_url ? 1 : 0;
+      return isIndia * 4 + hasSalary * 2 + isDirect;
+    };
+
+    const sorted = [...allJobs]
+      .filter((j) => {
+        if (directApplyOnly && j.external_url) return false;
+        if (salaryDisclosedOnly && !(j.salary_min && j.salary_min > 0)) return false;
+        return true;
+      })
+      .sort((a, b) => {
       switch (sortBy) {
         case 'salary_max':
           return (b.salary_max || 0) - (a.salary_max || 0);
@@ -244,17 +264,23 @@ const Jobs = () => {
           return (b.views_count || 0) - (a.views_count || 0);
         case 'applications_count':
           return (a.applications_count || 0) - (b.applications_count || 0);
-        default:
+        default: {
+          const sDiff = scoreJob(b) - scoreJob(a);
+          if (sDiff !== 0) return sDiff;
           return new Date(b.posted_at || b.created_at).getTime() - new Date(a.posted_at || a.created_at).getTime();
+        }
       }
     });
 
+    const featured = sorted.filter((job) => job.is_featured).slice(0, 6);
+    const featuredIds = new Set(featured.map((j) => j.id));
+
     return {
-      featuredJobs: sorted.filter(job => job.is_featured),
-      regularJobs: sorted.filter(job => !job.is_featured),
-      sortedJobs: sorted
+      featuredJobs: featured,
+      regularJobs: sorted.filter((job) => !featuredIds.has(job.id)),
+      sortedJobs: sorted,
     };
-  }, [allJobs, sortBy]);
+  }, [allJobs, sortBy, directApplyOnly, salaryDisclosedOnly]);
 
   // Handle job actions
   const handleSaveJob = async (jobId: string) => {
@@ -372,181 +398,168 @@ const Jobs = () => {
         <div className="border-b border-border/10 bg-background/95 backdrop-blur-md sticky top-0 z-20 shadow-xs">
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-2.5 space-y-1.5">
             
-            {/* Top Row: Compact Title + Global Search Bar */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
-              <div className="shrink-0">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-blue-600/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-                    <Briefcase className="h-3 w-3" />
-                    TalentXcel Jobs
-                  </span>
-                  <span className="text-[11px] text-muted-foreground hidden sm:inline">• Active Jobseekers & Professionals</span>
+            {/* Expanded Multi-Field Job Search Bar */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                refetch();
+              }}
+              className="w-full"
+            >
+              <div className="flex flex-col md:flex-row items-stretch md:items-center w-full rounded-2xl md:rounded-full border border-slate-200 dark:border-border bg-white dark:bg-card shadow-sm p-1.5 gap-1.5 md:gap-0">
+                {/* Skills / Designations / Companies */}
+                <div className="flex items-center flex-1 min-w-0 px-3 py-1.5 md:border-r border-slate-200 dark:border-border/70">
+                  <Search className="h-4 w-4 text-slate-400 shrink-0 mr-2" />
+                  <input
+                    type="text"
+                    value={filters.search}
+                    onChange={(e) => updateFilters({ search: e.target.value })}
+                    placeholder="Enter skills / designations / companies"
+                    className="w-full bg-transparent text-sm text-foreground placeholder:text-slate-400 focus:outline-none"
+                  />
                 </div>
-                <h1 className="text-base sm:text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
-                  <span>Discover Jobs That Match Your Ambition</span>
-                </h1>
-                <p className="text-[11px] sm:text-xs text-muted-foreground hidden sm:block">
-                  Search relevant jobs by role, skills, location, experience and salary, and take the next step in your career.
-                </p>
-              </div>
 
-              {/* Compact Global Search Bar */}
-              <div className="w-full md:max-w-xl">
-                <GlobalSearch
-                  value={filters.search}
-                  onChange={(value) => updateFilters({ search: value })}
-                  onSearch={() => refetch()}
-                  onFiltersChange={(newFilters) => {
-                    updateFilters(newFilters);
-                    refetch();
-                  }}
-                  placeholder="Search jobs by role, skills, location, experience..."
-                  buttonText="Search Jobs"
-                  recentJobs={regularJobs.slice(0, 5)}
-                />
-              </div>
-            </div>
+                {/* Select Experience */}
+                <div className="flex items-center md:w-48 shrink-0 px-3 py-1.5 md:border-r border-slate-200 dark:border-border/70">
+                  <select
+                    aria-label="Select experience"
+                    value={filters.experience_level?.[0] || ''}
+                    onChange={(e) =>
+                      updateFilters({
+                        experience_level: e.target.value ? [e.target.value] : [],
+                      })
+                    }
+                    className="w-full bg-transparent text-sm text-foreground focus:outline-none cursor-pointer"
+                  >
+                    <option value="">Select experience</option>
+                    <option value="entry">0-1 Years (Fresher)</option>
+                    <option value="mid">1-3 Years</option>
+                    <option value="senior">3-7 Years</option>
+                    <option value="lead">5-10 Years</option>
+                    <option value="executive">10+ Years</option>
+                  </select>
+                </div>
 
-            {/* Bottom Row: Sleek Horizontal Category Chips */}
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide py-0.5 touch-pan-x text-xs">
-              <Button
-                variant={filters.is_remote ? "default" : "outline"}
-                size="sm"
-                onClick={() => updateFilters({ is_remote: !filters.is_remote })}
-                className="whitespace-nowrap h-6 px-2.5 text-[11px] rounded-full shrink-0 font-medium"
-              >
-                🌐 Remote
-              </Button>
-              <Button
-                variant={filters.search === 'AI' ? "default" : "outline"}
-                size="sm"
-                onClick={() => updateFilters({ search: filters.search === 'AI' ? '' : 'AI' })}
-                className="whitespace-nowrap h-6 px-2.5 text-[11px] rounded-full shrink-0"
-              >
-                ⚡ AI & ML
-              </Button>
-              <Button
-                variant={filters.search === 'Engineer' ? "default" : "outline"}
-                size="sm"
-                onClick={() => updateFilters({ search: filters.search === 'Engineer' ? '' : 'Engineer' })}
-                className="whitespace-nowrap h-6 px-2.5 text-[11px] rounded-full shrink-0"
-              >
-                💻 Tech & Engineering
-              </Button>
-              <Button
-                variant={filters.search === 'Finance' ? "default" : "outline"}
-                size="sm"
-                onClick={() => updateFilters({ search: filters.search === 'Finance' ? '' : 'Finance' })}
-                className="whitespace-nowrap h-6 px-2.5 text-[11px] rounded-full shrink-0"
-              >
-                💳 FinTech
-              </Button>
-              <Button
-                variant={filters.search === 'Product' ? "default" : "outline"}
-                size="sm"
-                onClick={() => updateFilters({ search: filters.search === 'Product' ? '' : 'Product' })}
-                className="whitespace-nowrap h-6 px-2.5 text-[11px] rounded-full shrink-0"
-              >
-                🎯 Product & Design
-              </Button>
-              <Button
-                variant={filters.search === 'Cloud' ? "default" : "outline"}
-                size="sm"
-                onClick={() => updateFilters({ search: filters.search === 'Cloud' ? '' : 'Cloud' })}
-                className="whitespace-nowrap h-6 px-2.5 text-[11px] rounded-full shrink-0"
-              >
-                🏗️ Cloud & DevOps
-              </Button>
-              <Button
-                variant={filters.search === 'Marketing' ? "default" : "outline"}
-                size="sm"
-                onClick={() => updateFilters({ search: filters.search === 'Marketing' ? '' : 'Marketing' })}
-                className="whitespace-nowrap h-6 px-2.5 text-[11px] rounded-full shrink-0"
-              >
-                📈 Marketing
-              </Button>
-              <Button
-                variant={filters.experience_level?.some((l: string) => ['fresher', 'entry-level', '0-1 years'].includes(l.toLowerCase())) ? "default" : "outline"}
-                size="sm"
-                onClick={() => {
-                  const isFiltered = filters.experience_level?.some((l: string) => ['fresher', 'entry-level', '0-1 years'].includes(l.toLowerCase()));
-                  updateFilters({ experience_level: isFiltered ? [] : ['fresher'] });
-                }}
-                className={`whitespace-nowrap h-6 px-2.5 text-[11px] rounded-full shrink-0 font-medium transition-all ${
-                  filters.experience_level?.some((l: string) => ['fresher', 'entry-level', '0-1 years'].includes(l.toLowerCase()))
-                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
-                    : 'border-emerald-500/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10'
-                }`}
-              >
-                🎓 Freshers (0-1 yrs)
-              </Button>
-              <Button
-                variant={filters.company_type?.includes('mnc') ? "default" : "outline"}
-                size="sm"
-                onClick={() => updateFilters({ company_type: filters.company_type?.includes('mnc') ? [] : ['mnc'] })}
-                className="whitespace-nowrap h-6 px-2.5 text-[11px] rounded-full shrink-0"
-              >
-                🏢 Fortune 500
-              </Button>
-              <Button
-                onClick={() => navigate('/career-dashboard')}
-                variant="default"
-                size="sm"
-                className="whitespace-nowrap h-6 px-2.5 text-[11px] rounded-full shrink-0 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-xs"
-              >
-                <Brain className="h-3 w-3 mr-1" />
-                Copilot
-              </Button>
-            </div>
+                {/* Enter Location */}
+                <div className="flex items-center md:w-56 shrink-0 px-3 py-1.5">
+                  <MapPin className="h-4 w-4 text-slate-400 shrink-0 mr-2" />
+                  <input
+                    type="text"
+                    value={filters.location}
+                    onChange={(e) => updateFilters({ location: e.target.value })}
+                    placeholder="Enter location"
+                    className="w-full bg-transparent text-sm text-foreground placeholder:text-slate-400 focus:outline-none"
+                  />
+                </div>
+
+                {/* Search Button */}
+                <button
+                  type="submit"
+                  className="shrink-0 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-6 py-2.5 transition-colors cursor-pointer"
+                >
+                  Search
+                </button>
+              </div>
+            </form>
+
           </div>
         </div>
 
         {/* Main Content Area */}
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2.5 sm:pt-3 pb-8">
-          <div className="flex gap-6">
+          <div className="flex gap-4">
             
-            {/* Left Sidebar - Job Filters (Direct non-blocking card, 0 duplicate headers) */}
-            <aside className="w-72 flex-shrink-0 hidden lg:block" aria-label="Job Filters">
-              <ComprehensiveJobFilters
-                filters={filters}
-                onFiltersChange={updateFilters}
-                onClearFilters={() => {
-                  setFilters({
-                    search: '', location: '', employment_type: [], experience_level: [],
-                    salary_min: 0, salary_max: 0, is_remote: false, skills: [],
-                    department: [], company_type: [], work_mode: [], industry: [],
-                    role_category: [], education: [], posted_by: [], freshness: [], company_id: ''
-                  });
-                  refetch();
-                }}
-                className="sticky top-20 max-h-[calc(100vh-5.5rem)] overflow-y-auto scrollbar-thin shadow-xs border-border/40"
-              />
+            {/* Left Sidebar - Compact Job Filters + Portal Quick Actions */}
+            <aside
+              className="flex-shrink-0 hidden lg:block"
+              style={{ width: 184, minWidth: 184 }}
+              aria-label="Job Filters"
+            >
+              <div className="sticky top-20 max-h-[calc(100vh-5.5rem)] overflow-y-auto scrollbar-thin space-y-2 pr-0.5">
+                <div className="rounded-xl border border-slate-200/80 dark:border-border/60 bg-white/90 dark:bg-card/90 p-2 shadow-xs space-y-1.5">
+                  <div className="flex flex-col gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setDirectApplyOnly((v) => !v)}
+                      className={`w-full inline-flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer border ${
+                        directApplyOnly
+                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                          : 'bg-emerald-50/70 text-emerald-700 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <Zap className="h-3 w-3" />
+                        Direct Apply Only
+                      </span>
+                      {directApplyOnly && <span className="text-[10px]">ON</span>}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSalaryDisclosedOnly((v) => !v)}
+                      className={`w-full inline-flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-all cursor-pointer border ${
+                        salaryDisclosedOnly
+                          ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                          : 'bg-blue-50/70 text-blue-700 border-blue-200 hover:bg-blue-100 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <Coins className="h-3 w-3" />
+                        Salary Disclosed
+                      </span>
+                      {salaryDisclosedOnly && <span className="text-[10px]">ON</span>}
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5 pt-1 border-t border-border/40">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (currentUser) {
+                          toast.success('Instant matching job alerts are active for your account!');
+                          return;
+                        }
+                        window.dispatchEvent(new CustomEvent('txc:trigger-one-tap', { detail: { trigger: 'jobs_portal_alert_strip' } }));
+                        toast.success('Sign in in 1 click to get instant matching job alerts!');
+                      }}
+                      className="inline-flex items-center justify-center gap-1 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 text-white px-1.5 py-1.5 text-[10px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <Bell className="h-3 w-3 shrink-0" />
+                      <span>{currentUser ? 'Alerts On' : 'Job Alerts'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        conversionTelemetry.track('signup_cta_click', { source: 'jobs' });
+                        conversionTelemetry.setAcquisitionContext('jobs', '/jobs');
+                        window.location.href = 'https://talentxcel.in/resume/ats-check?source=jobs';
+                      }}
+                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-blue-500/30 bg-blue-500/5 hover:bg-blue-500/10 text-blue-600 dark:text-blue-400 px-1.5 py-1.5 text-[10px] font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <Sparkles className="h-3 w-3 shrink-0" />
+                      <span>ATS Audit</span>
+                    </button>
+                  </div>
+                </div>
+                <ComprehensiveJobFilters
+                  filters={filters}
+                  onFiltersChange={updateFilters}
+                  onClearFilters={() => {
+                    setFilters({
+                      search: '', location: '', employment_type: [], experience_level: [],
+                      salary_min: 0, salary_max: 0, is_remote: false, skills: [],
+                      department: [], company_type: [], work_mode: [], industry: [],
+                      role_category: [], education: [], posted_by: [], freshness: [], company_id: ''
+                    });
+                    setDirectApplyOnly(false);
+                    setSalaryDisclosedOnly(false);
+                    refetch();
+                  }}
+                  className="shadow-xs border-border/40"
+                />
+              </div>
             </aside>
 
-            {/* Right Main Content */}
+            {/* Right Main Content â€” starts directly with Featured Opportunities */}
             <div className="flex-1 min-w-0">
-              
-              {/* Compact Value Proposition Banner */}
-              <div className="mb-3 bg-blue-500/5 dark:bg-blue-500/10 border border-blue-500/20 rounded-lg px-3 py-1.5 flex items-center justify-between gap-2.5 text-xs">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Sparkles className="h-3.5 w-3.5 text-blue-500 shrink-0" />
-                  <span className="text-foreground truncate text-xs">
-                    <strong className="font-semibold">Optimize Your Application:</strong> Free instant ATS match score against any role.
-                  </span>
-                </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    conversionTelemetry.track('signup_cta_click', { source: 'jobs' });
-                    conversionTelemetry.setAcquisitionContext('jobs', '/jobs');
-                    navigate('/resume/ats-check?source=jobs');
-                  }}
-                  className="h-6 px-2.5 text-[11px] shrink-0 font-semibold border-blue-500/30 text-blue-600 dark:text-blue-400 hover:bg-blue-500/10"
-                >
-                  Free ATS Audit →
-                </Button>
-              </div>
 
               {/* Featured Jobs Section */}
               {featuredJobs.length > 0 && (
@@ -557,7 +570,7 @@ const Jobs = () => {
                     <Badge variant="secondary" className="bg-yellow-100 text-yellow-800 text-[10px] px-1.5 py-0">Premium</Badge>
                   </div>
                   <div className={
-                    viewMode === 'card' ? 'grid grid-cols-1 lg:grid-cols-2 gap-3.5' :
+                    viewMode === 'card' ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5' :
                     viewMode === 'list' ? 'space-y-2' :
                     'space-y-3.5'
                   }>
@@ -650,7 +663,7 @@ const Jobs = () => {
                 ) : allJobs.length === 0 ? (
                   <Card className="p-12 text-center">
                     <div className="space-y-4">
-                      <div className="text-6xl">🔍</div>
+                      <div className="text-6xl">ðŸ”</div>
                       <h3 className="text-2xl font-bold">No jobs found</h3>
                       <p className="text-muted-foreground max-w-md mx-auto">
                         Try adjusting your filters or search terms to find more opportunities.
@@ -719,7 +732,7 @@ const Jobs = () => {
                         
                         {swipeIndex >= regularJobs.length && (
                           <div className="text-center py-8">
-                            <div className="text-6xl mb-4">🎉</div>
+                            <div className="text-6xl mb-4">ðŸŽ‰</div>
                             <h3 className="text-lg font-bold text-gray-900 mb-2">All caught up!</h3>
                             <p className="text-sm text-muted-foreground mb-4">
                               You've seen all available jobs. Check back later for new opportunities.
@@ -733,7 +746,7 @@ const Jobs = () => {
                     ) : (
                       /* Card and List Views */
                       <div className={
-                        viewMode === 'card' ? 'grid grid-cols-1 lg:grid-cols-2 gap-4' :
+                        viewMode === 'card' ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5' :
                         viewMode === 'list' ? 'space-y-2' :
                         'space-y-4'
                       }>
@@ -790,13 +803,188 @@ const Jobs = () => {
                     )}
                     {!hasMore && allJobs.length > 0 && totalCount > 24 && (
                       <div className="text-center py-6 text-xs text-muted-foreground border-t border-border/30 mt-6">
-                        ✓ You have viewed all {totalCount} active verified opportunities.
+                        âœ“ You have viewed all {totalCount} active verified opportunities.
                       </div>
                     )}
                   </>
                 )}
               </div>
             </div>
+
+            {/* Right Collapsible Glassy Category Rail (like /network) */}
+            <aside
+              aria-label="Quick Job Categories"
+              className="hidden lg:block flex-shrink-0 relative select-none transition-all duration-300 ease-out"
+              style={{
+                width: categoriesCollapsed ? 54 : 188,
+                minWidth: categoriesCollapsed ? 54 : 188,
+                maxWidth: categoriesCollapsed ? 54 : 188,
+              }}
+            >
+              <div
+                className={`sticky top-20 relative rounded-[22px] border border-white/85 dark:border-white/15 transition-all duration-300 ${
+                  categoriesCollapsed ? 'px-1.5 py-2.5' : 'p-2.5'
+                }`}
+                style={{
+                  background:
+                    'linear-gradient(155deg, rgba(255, 255, 255, 0.85) 0%, rgba(244, 247, 252, 0.75) 55%, rgba(255, 255, 255, 0.8) 100%)',
+                  backdropFilter: 'blur(24px) saturate(160%)',
+                  WebkitBackdropFilter: 'blur(24px) saturate(160%)',
+                  boxShadow:
+                    '0 16px 40px -12px rgba(15, 23, 42, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.95)',
+                }}
+              >
+                {/* Collapse / Expand pill on left edge */}
+                <button
+                  type="button"
+                  onClick={() => setCategoriesCollapsed((v) => !v)}
+                  aria-label={categoriesCollapsed ? 'Expand categories' : 'Collapse categories'}
+                  title={categoriesCollapsed ? 'Expand categories' : 'Collapse categories'}
+                  className="flex h-6 w-6 items-center justify-center rounded-full border border-white/95 bg-white text-slate-800 shadow-md hover:scale-110 active:scale-95 transition-transform cursor-pointer"
+                  style={{ position: 'absolute', left: -12, top: 18, zIndex: 30 }}
+                >
+                  {categoriesCollapsed ? (
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  ) : (
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  )}
+                </button>
+
+                {!categoriesCollapsed && (
+                  <div className="px-2 mb-2 text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+                    Categories
+                  </div>
+                )}
+
+                <div className={`space-y-1 ${categoriesCollapsed ? 'flex flex-col items-center' : ''}`}>
+                  {[
+                    {
+                      id: 'remote',
+                      label: 'Remote',
+                      icon: Globe,
+                      gradient: 'from-sky-400 to-blue-600',
+                      active: filters.is_remote,
+                      onClick: () => updateFilters({ is_remote: !filters.is_remote }),
+                    },
+                    {
+                      id: 'ai',
+                      label: 'AI & ML',
+                      icon: Zap,
+                      gradient: 'from-violet-400 to-purple-600',
+                      active: filters.search === 'AI',
+                      onClick: () => updateFilters({ search: filters.search === 'AI' ? '' : 'AI' }),
+                    },
+                    {
+                      id: 'eng',
+                      label: 'Tech & Eng',
+                      icon: Code2,
+                      gradient: 'from-blue-400 to-indigo-600',
+                      active: filters.search === 'Engineer',
+                      onClick: () => updateFilters({ search: filters.search === 'Engineer' ? '' : 'Engineer' }),
+                    },
+                    {
+                      id: 'fintech',
+                      label: 'FinTech',
+                      icon: Landmark,
+                      gradient: 'from-emerald-400 to-teal-600',
+                      active: filters.search === 'Finance',
+                      onClick: () => updateFilters({ search: filters.search === 'Finance' ? '' : 'Finance' }),
+                    },
+                    {
+                      id: 'product',
+                      label: 'Product',
+                      icon: Layers,
+                      gradient: 'from-pink-400 to-rose-600',
+                      active: filters.search === 'Product',
+                      onClick: () => updateFilters({ search: filters.search === 'Product' ? '' : 'Product' }),
+                    },
+                    {
+                      id: 'cloud',
+                      label: 'Cloud & DevOps',
+                      icon: Cloud,
+                      gradient: 'from-cyan-400 to-sky-600',
+                      active: filters.search === 'Cloud',
+                      onClick: () => updateFilters({ search: filters.search === 'Cloud' ? '' : 'Cloud' }),
+                    },
+                    {
+                      id: 'marketing',
+                      label: 'Marketing',
+                      icon: TrendingUp,
+                      gradient: 'from-orange-400 to-amber-600',
+                      active: filters.search === 'Marketing',
+                      onClick: () => updateFilters({ search: filters.search === 'Marketing' ? '' : 'Marketing' }),
+                    },
+                    {
+                      id: 'freshers',
+                      label: 'Freshers',
+                      icon: GraduationCap,
+                      gradient: 'from-emerald-500 to-green-600',
+                      active: filters.experience_level?.some((l: string) =>
+                        ['fresher', 'entry-level', '0-1 years'].includes(l.toLowerCase())
+                      ),
+                      onClick: () => {
+                        const isFiltered = filters.experience_level?.some((l: string) =>
+                          ['fresher', 'entry-level', '0-1 years'].includes(l.toLowerCase())
+                        );
+                        updateFilters({ experience_level: isFiltered ? [] : ['fresher'] });
+                      },
+                    },
+                    {
+                      id: 'mnc',
+                      label: 'Fortune 500',
+                      icon: Building2,
+                      gradient: 'from-slate-500 to-slate-700',
+                      active: filters.company_type?.includes('mnc'),
+                      onClick: () =>
+                        updateFilters({ company_type: filters.company_type?.includes('mnc') ? [] : ['mnc'] }),
+                    },
+                    {
+                      id: 'copilot',
+                      label: 'Copilot',
+                      icon: Brain,
+                      gradient: 'from-purple-500 to-blue-600',
+                      active: false,
+                      onClick: () => navigate('/career-dashboard'),
+                    },
+                  ].map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={item.onClick}
+                        className={`group relative flex items-center transition-all duration-150 cursor-pointer ${
+                          categoriesCollapsed
+                            ? `h-9 w-9 justify-center rounded-xl ${
+                                item.active ? 'ring-2 ring-blue-500 scale-105' : 'hover:scale-105'
+                              }`
+                            : `w-full gap-2.5 px-2 py-1.5 rounded-xl text-left ${
+                                item.active
+                                  ? 'bg-white shadow-sm border border-blue-200 text-slate-900 font-bold'
+                                  : 'hover:bg-white/60 text-slate-700'
+                              }`
+                        }`}
+                      >
+                        <div
+                          className={`flex shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${item.gradient} text-white shadow-sm`}
+                          style={{ width: categoriesCollapsed ? 30 : 24, height: categoriesCollapsed ? 30 : 24 }}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                        </div>
+                        {!categoriesCollapsed && (
+                          <span className="text-[11.5px] font-semibold truncate">{item.label}</span>
+                        )}
+                        {categoriesCollapsed && (
+                          <span className="pointer-events-none absolute right-[calc(100%+10px)] top-1/2 -translate-y-1/2 z-50 whitespace-nowrap rounded-lg border border-white/85 bg-white/95 backdrop-blur-xl px-2.5 py-1 text-[11px] font-bold text-slate-900 shadow-lg opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150">
+                            {item.label}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
         

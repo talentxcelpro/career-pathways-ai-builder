@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -78,6 +79,18 @@ const Network: React.FC = () => {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [postFilter, setPostFilter] = useState<'all' | 'latest' | 'trending' | 'following'>('all');
+  const [composerPrefill, setComposerPrefill] = useState<string>(() => {
+    const mode = searchParams.get('compose');
+    if (mode === 'referral') {
+      const role = searchParams.get('role') || 'this role';
+      const company = searchParams.get('company') || 'a top company';
+      return `Just applied for ${role} at ${company} on TalentXcel! Would love to connect with hiring managers or team members for a referral or insights. #OpenToWork #TalentXcel`;
+    }
+    if (mode === 'intro') {
+      return `Hi TalentXcel Network! Excited to connect with hiring leaders and peers here. Open to new opportunities and collaborations. #Networking #TalentXcel`;
+    }
+    return '';
+  });
   const queryClient = useQueryClient();
   
   const handleRefreshFeed = () => {
@@ -221,31 +234,41 @@ const Network: React.FC = () => {
                       <Menu className="h-5 w-5" />
                     </button>
                   </SheetTrigger>
-                  <SheetContent side="left" className="p-3 w-[85%] max-w-xs overflow-y-auto z-[100]">
-                    <SheetHeader className="mb-2 text-left">
-                      <SheetTitle className="text-xs font-extrabold flex items-center justify-between uppercase tracking-wider text-slate-800 dark:text-slate-100">
-                        <div className="flex items-center gap-1.5">
-                          <Layers className="h-3.5 w-3.5 text-blue-600" />
-                          <span>Network Navigation</span>
-                        </div>
-                        <Badge variant="outline" className="text-[10px] bg-blue-50 text-blue-600 border-blue-200">
-                          9 Hubs
-                        </Badge>
-                      </SheetTitle>
-                    </SheetHeader>
-                    <NetworkSidebarNav 
-                      activeTab={activeTab} 
-                      onTabChange={(tab) => {
-                        handleTabChange(tab);
-                        setMobileDrawerOpen(false);
-                      }} 
-                      onNavigate={() => setMobileDrawerOpen(false)}
-                      connectionCount={connectionCount} 
-                      articleCount={articleCount}
-                      pendingRequestsCount={pendingRequestsCount}
-                    />
-                  </SheetContent>
                 </Sheet>
+                {mobileDrawerOpen &&
+                  typeof document !== 'undefined' &&
+                  createPortal(
+                    <div
+                      className="fixed inset-0 z-[9999] flex items-center justify-start p-4"
+                      style={{
+                        backgroundColor: 'rgba(15, 23, 42, 0.28)',
+                        backdropFilter: 'blur(6px)',
+                        WebkitBackdropFilter: 'blur(6px)',
+                      }}
+                      onClick={() => setMobileDrawerOpen(false)}
+                    >
+                      <div
+                        className="relative max-h-[calc(100vh-32px)] overflow-visible animate-in slide-in-from-left-4 duration-200"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <NetworkSidebarNav
+                          activeTab={activeTab}
+                          onTabChange={(tab) => {
+                            handleTabChange(tab);
+                            setMobileDrawerOpen(false);
+                          }}
+                          onNavigate={() => setMobileDrawerOpen(false)}
+                          onCloseDrawer={() => setMobileDrawerOpen(false)}
+                          connectionCount={connectionCount}
+                          articleCount={articleCount}
+                          pendingRequestsCount={pendingRequestsCount}
+                          defaultCollapsed={false}
+                          collapsible={true}
+                        />
+                      </div>
+                    </div>,
+                    document.body
+                  )}
                 <div className="flex items-center gap-1.5">
                   <TalentXcelLogo iconSize={20} textSize="text-sm font-extrabold" theme="light" />
                 </div>
@@ -307,7 +330,50 @@ const Network: React.FC = () => {
                 </div>
 
                 {/* Enhanced Create Post Card */}
-                <EnhancedCreatePost />
+                <EnhancedCreatePost
+                  avatarUrl={liveProfile?.profile_picture_url || liveProfile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture}
+                  prefillContent={composerPrefill}
+                />
+
+                {/* Quick 1-Click Starter Prompts to Kickstart Network Posting */}
+                {user && (
+                  <div className="flex flex-wrap items-center gap-1.5 px-1">
+                    <span className="text-[11px] font-semibold text-muted-foreground mr-1">Quick post:</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setComposerPrefill(
+                          `Hi TalentXcel Network! I'm ${liveProfile?.full_name || 'a professional'} (${liveProfile?.title || 'Open to Opportunities'}) based in ${liveProfile?.location || 'India'}. Looking to connect with recruiters and peers! #OpenToWork #TalentXcel`
+                        )
+                      }
+                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200/80 transition-colors"
+                    >
+                      👋 Introduce Yourself
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setComposerPrefill(
+                          `Looking for referrals in ${liveProfile?.title || 'Tech & Growth'} roles across ${liveProfile?.location || 'India / Remote'}. Happy to share my Career Passport & resume—let's connect! #Hiring #Referrals`
+                        )
+                      }
+                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/80 transition-colors"
+                    >
+                      🚀 Ask for Referral
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setComposerPrefill(
+                          `Sharing a quick career milestone: exploring new challenges in ${liveProfile?.title || 'my field'}. What skills are hiring teams prioritizing most in 2026? #CareerGrowth`
+                        )
+                      }
+                      className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200/80 transition-colors"
+                    >
+                      💡 Start Discussion
+                    </button>
+                  </div>
+                )}
 
                 {/* Feed Controls Bar: All Posts | Trending | Following */}
                 <div className="flex items-center justify-between pt-0.5">

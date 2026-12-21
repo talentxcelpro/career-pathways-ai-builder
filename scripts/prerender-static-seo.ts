@@ -224,7 +224,7 @@ async function prerender() {
         <div class="max-w-6xl mx-auto space-y-6 text-xs text-slate-400">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
             <div>
-              <div class="text-sm font-bold text-white uppercase tracking-wider">TalentXcel Specialized Career &amp; Employment Ecosystem</div>
+              <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Explore TalentXcel</div>
             <p class="text-slate-400 text-xs mt-0.5">Explore TalentXcel job, salary, resume, education, and career sections.</p>
             </div>
           </div>

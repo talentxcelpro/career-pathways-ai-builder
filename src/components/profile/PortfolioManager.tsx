@@ -56,7 +56,7 @@ export const PortfolioManager: React.FC<PortfolioManagerProps> = ({ userId }) =>
         .from('portfolio_items')
         .select('*')
         .eq('user_id', userId)
-        .order('display_order', { ascending: true });
+        .order('created_at', { ascending: false });
       
       if (error) throw error;
       return data as PortfolioItem[];
@@ -195,20 +195,22 @@ export const PortfolioManager: React.FC<PortfolioManagerProps> = ({ userId }) =>
   }
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="border border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 shadow-xs rounded-2xl">
+      <CardHeader className="p-4 sm:p-5 pb-3">
         <div className="flex items-center justify-between">
-          <CardTitle>Portfolio & Projects</CardTitle>
-          <Button 
+          <CardTitle className="text-sm font-bold text-slate-900 dark:text-white">Portfolio &amp; Projects</CardTitle>
+          <Button
+            size="sm"
             onClick={() => setShowAddForm(true)}
             disabled={showAddForm}
+            className="h-8 px-3 text-xs font-semibold rounded-lg"
           >
-            <Plus className="h-4 w-4 mr-2" />
+            <Plus className="h-3.5 w-3.5 mr-1.5" />
             Add Item
           </Button>
         </div>
       </CardHeader>
-      <CardContent className="space-y-6">
+      <CardContent className="p-4 sm:p-5 pt-0 space-y-4">
         {/* Add/Edit Form */}
         {showAddForm && (
           <div className="p-4 border rounded-lg bg-gray-50 space-y-4">
